@@ -20,49 +20,6 @@ var TYPES = ['visite', 'debut', 'reponse', 'indices', 'fin', 'atelier', 'option'
 var RESULTATS = ['', 'juste', 'faux', 'oui', 'non', 'nsp', 'ecouter', 'lecture-auto', 'agrandir', 'sons-coupes'];
 var ENTETES = ['Date', 'Semaine', 'Jeu', 'Type', 'Question', 'Résultat', 'Valeur', 'Max', 'Juste (1/0)', 'Provenance'];
 
-/* ------------------------------------------------------------------ Réception */
-function doPost(e) {
-  try {
-    var id = PropertiesService.getScriptProperties().getProperty('SHEET_ID');
-    if (!id || !e || !e.postData) return reponse();
-    var data = JSON.parse(e.postData.contents);
-    var liste = Array.isArray(data) ? data.slice(0, 20) : [data];
-    var maintenant = new Date();
-    var jour = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate());
-    var lundi = new Date(jour); lundi.setDate(jour.getDate() - ((jour.getDay() + 6) % 7));
-    var lignes = [];
-    liste.forEach(function (v) {
-      var l = nettoyer(v);
-      if (l) lignes.push([jour, lundi].concat(l));
-    });
-    if (!lignes.length) return reponse();
-    var verrou = LockService.getScriptLock();
-    verrou.waitLock(10000);
-    try {
-      var f = SpreadsheetApp.openById(id).getSheetByName('Événements');
-      f.getRange(f.getLastRow() + 1, 1, lignes.length, ENTETES.length).setValues(lignes);
-    } finally { verrou.releaseLock(); }
-  } catch (err) { /* on ignore les envois invalides */ }
-  return reponse();
-}
-function doGet() { return reponse(); }
-function reponse() { return ContentService.createTextOutput('ok'); }
-
-// N'accepte que des valeurs connues : rien de personnel ne peut entrer.
-function nettoyer(v) {
-  if (!v || typeof v !== 'object') return null;
-  if (JEUX.indexOf(v.jeu) === -1 || TYPES.indexOf(v.type) === -1) return null;
-  var res = RESULTATS.indexOf(v.resultat) === -1 ? '' : v.resultat;
-  var q = String(v.question || '').slice(0, 60);
-  if (q && !/^[A-Za-zÀ-ÿ0-9][A-Za-zÀ-ÿ0-9 '’(),:.?\/-]*$/.test(q)) q = '';
-  var val = entier(v.valeur), max = entier(v.max);
-  var src = String(v.source || '');
-  if (!/^[a-z0-9-]{1,30}$/.test(src)) src = 'direct';
-  var juste = v.type === 'reponse' ? (res === 'juste' ? 1 : 0) : '';
-  return [v.jeu, v.type, q, res, val, max, juste, src];
-}
-function entier(x) { var n = Math.round(Number(x)); return isFinite(n) && n >= 0 && n <= 100 ? n : 0; }
-
 /* ------------------------------------------------------------------ Installation */
 function installer() {
   var props = PropertiesService.getScriptProperties();
@@ -181,6 +138,49 @@ function installer() {
 
   Logger.log('Google Sheet créé : ' + ss.getUrl());
 }
+
+/* ------------------------------------------------------------------ Réception */
+function doPost(e) {
+  try {
+    var id = PropertiesService.getScriptProperties().getProperty('SHEET_ID');
+    if (!id || !e || !e.postData) return reponse();
+    var data = JSON.parse(e.postData.contents);
+    var liste = Array.isArray(data) ? data.slice(0, 20) : [data];
+    var maintenant = new Date();
+    var jour = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate());
+    var lundi = new Date(jour); lundi.setDate(jour.getDate() - ((jour.getDay() + 6) % 7));
+    var lignes = [];
+    liste.forEach(function (v) {
+      var l = nettoyer(v);
+      if (l) lignes.push([jour, lundi].concat(l));
+    });
+    if (!lignes.length) return reponse();
+    var verrou = LockService.getScriptLock();
+    verrou.waitLock(10000);
+    try {
+      var f = SpreadsheetApp.openById(id).getSheetByName('Événements');
+      f.getRange(f.getLastRow() + 1, 1, lignes.length, ENTETES.length).setValues(lignes);
+    } finally { verrou.releaseLock(); }
+  } catch (err) { /* on ignore les envois invalides */ }
+  return reponse();
+}
+function doGet() { return reponse(); }
+function reponse() { return ContentService.createTextOutput('ok'); }
+
+// N'accepte que des valeurs connues : rien de personnel ne peut entrer.
+function nettoyer(v) {
+  if (!v || typeof v !== 'object') return null;
+  if (JEUX.indexOf(v.jeu) === -1 || TYPES.indexOf(v.type) === -1) return null;
+  var res = RESULTATS.indexOf(v.resultat) === -1 ? '' : v.resultat;
+  var q = String(v.question || '').slice(0, 60);
+  if (q && !/^[A-Za-zÀ-ÿ0-9][A-Za-zÀ-ÿ0-9 '’(),:.?\/-]*$/.test(q)) q = '';
+  var val = entier(v.valeur), max = entier(v.max);
+  var src = String(v.source || '');
+  if (!/^[a-z0-9-]{1,30}$/.test(src)) src = 'direct';
+  var juste = v.type === 'reponse' ? (res === 'juste' ? 1 : 0) : '';
+  return [v.jeu, v.type, q, res, val, max, juste, src];
+}
+function entier(x) { var n = Math.round(Number(x)); return isFinite(n) && n >= 0 && n <= 100 ? n : 0; }
 
 /* Pour vérifier l'installation sans passer par le site */
 function testerEnvoi() {
