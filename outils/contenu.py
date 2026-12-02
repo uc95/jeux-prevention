@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Contenu des jeux. Les indices s’écrivent [[texte affiché|titre de l’indice|explication]]."""
 
-STATS_URL = ""  # URL de l’application Web Apps Script (outils/stats.gs) ; vide = statistiques désactivées
+STATS_URL = "https://script.google.com/macros/s/AKfycbxM2wRbySovp392WQsWbw1XVbSUN-f_F96eNWDMAVYTXHd7f4Xieg6RP2pJLwb0bJOQxw/exec"  # URL de l’application Web Apps Script (outils/stats.gs) ; vide = statistiques désactivées
 
 T = {
     "atelierQuestion": "Une petite question pour nous aider, c’est anonyme : avez-vous participé à un atelier Unis-Cité ?",
