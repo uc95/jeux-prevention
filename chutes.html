@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les chutes – Jeux de prévention Unis-Cité</title>
+<meta name="description" content="Petits jeux pour apprendre à éviter les arnaques, les chutes et les pièges de l’intelligence artificielle. Proposés par les volontaires Unis-Cité du Val-d’Oise.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bandeau">
+  <a class="accueil" href="index.html">🏠 Jeux de prévention</a>
+  <div class="outils">
+    <button type="button" class="btn-outil" id="btn-taille" aria-pressed="false">A+ Agrandir</button>
+    <button type="button" class="btn-outil" id="btn-voix">🔊 Écouter</button>
+  </div>
+</header>
+<main id="contenu">
+<div data-lire>
+<h1>🏠 Repérez les dangers</h1>
+<p class="intro">Voici le salon de Mme Martin. <b>6 dangers</b> peuvent la faire tomber. Touchez-les sur le dessin !</p>
+</div>
+<div id="etape-salon">
+  <p class="compteur" id="compteur" aria-live="polite">Dangers trouvés : 0 sur 6</p>
+  <div class="salon-cadre" id="salon">
+    <svg viewBox="0 0 1100 620" role="img" aria-label="Dessin d’un salon avec plusieurs dangers cachés"><rect width="1100" height="420" fill="#F6E7D2"/>
+<rect y="420" width="1100" height="200" fill="#D8B48C"/>
+<line x1="0" y1="470" x2="1100" y2="470" stroke="#C49A6C" stroke-width="3"/>
+<line x1="0" y1="530" x2="1100" y2="530" stroke="#C49A6C" stroke-width="3"/>
+<line x1="0" y1="590" x2="1100" y2="590" stroke="#C49A6C" stroke-width="3"/>
+<rect y="408" width="1100" height="14" fill="#E9D3B5"/>
+<rect x="90" y="60" width="230" height="180" fill="#CFE6F5" stroke="#9B7653" stroke-width="10"/>
+<line x1="205" y1="60" x2="205" y2="240" stroke="#9B7653" stroke-width="6"/>
+<line x1="90" y1="150" x2="320" y2="150" stroke="#9B7653" stroke-width="6"/>
+<rect x="520" y="90" width="150" height="100" fill="#FFFDF9" stroke="#9B7653" stroke-width="8"/>
+<polygon points="530,180 580,120 615,160 635,140 660,180" fill="#9CC5A1"/>
+<rect x="760" y="120" width="270" height="16" fill="#8B5E3C"/>
+<rect x="780" y="70" width="50" height="50" fill="#6C8EBF"/>
+<rect x="850" y="80" width="40" height="40" fill="#E0A458"/>
+<rect x="920" y="60" width="30" height="60" fill="#B5651D"/>
+<rect x="955" y="66" width="30" height="54" fill="#5B7DB1"/>
+<line x1="845" y1="350" x2="828" y2="470" stroke="#7A2626" stroke-width="10" stroke-linecap="round"/>
+<line x1="925" y1="350" x2="942" y2="470" stroke="#7A2626" stroke-width="10" stroke-linecap="round"/>
+<line x1="885" y1="350" x2="885" y2="460" stroke="#7A2626" stroke-width="10" stroke-linecap="round"/>
+<rect x="825" y="330" width="120" height="24" rx="10" fill="#B23A3A"/>
+<rect x="110" y="250" width="220" height="150" rx="30" fill="#5B7DB1"/>
+<rect x="100" y="360" width="240" height="80" rx="20" fill="#4A6A9E"/>
+<rect x="78" y="320" width="50" height="130" rx="20" fill="#3F5B8A"/>
+<rect x="312" y="320" width="50" height="130" rx="20" fill="#3F5B8A"/>
+<rect x="105" y="448" width="18" height="24" fill="#3B2A1E"/>
+<rect x="318" y="448" width="18" height="24" fill="#3B2A1E"/>
+<line x1="420" y1="150" x2="420" y2="452" stroke="#555555" stroke-width="8"/>
+<ellipse cx="420" cy="456" rx="40" ry="10" fill="#555555"/>
+<polygon points="365,150 475,150 452,88 388,88" fill="#BDBDBD" stroke="#8A8A8A" stroke-width="4"/>
+<polygon points="480,490 800,490 840,600 440,600" fill="#C0504D"/>
+<polygon points="500,505 785,505 815,585 465,585" fill="none" stroke="#F2C99B" stroke-width="6"/>
+<polygon points="790,600 840,600 818,556" fill="#E8908D" stroke="#9E3B38" stroke-width="3"/>
+<rect x="650" y="425" width="90" height="60" fill="#C89B5E" stroke="#9B7653" stroke-width="4"/>
+<line x1="650" y1="445" x2="740" y2="445" stroke="#E9D3B5" stroke-width="8"/>
+<rect x="1040" y="378" width="26" height="34" rx="4" fill="#FFFDF9" stroke="#999999" stroke-width="3"/>
+<path d="M420 456 C 520 560, 640 470, 760 545 S 960 520, 1050 400" fill="none" stroke="#1F2A44" stroke-width="6" stroke-linecap="round"/>
+<path d="M195 545 Q 150 515 175 488" fill="none" stroke="#4A4A4A" stroke-width="12" stroke-linecap="round"/>
+<ellipse cx="250" cy="545" rx="58" ry="30" fill="#4A4A4A"/>
+<circle cx="305" cy="515" r="27" fill="#4A4A4A"/>
+<polygon points="286,500 292,474 306,494" fill="#4A4A4A"/>
+<polygon points="306,494 320,474 326,502" fill="#4A4A4A"/>
+<circle cx="297" cy="512" r="4" fill="#F2C99B"/>
+<circle cx="315" cy="512" r="4" fill="#F2C99B"/>
+<rect x="215" y="565" width="14" height="22" rx="6" fill="#4A4A4A"/>
+<rect x="270" y="565" width="14" height="22" rx="6" fill="#4A4A4A"/></svg>
+    <button type="button" class="zone" data-id="tapis" aria-label="Le tapis qui glisse" style="left:40.00%;top:78.71%;width:36.36%;height:18.55%;"><span class="num"></span></button><button type="button" class="zone" data-id="fil" aria-label="Le fil électrique au sol" style="left:85.00%;top:67.74%;width:10.00%;height:16.13%;"><span class="num"></span></button><button type="button" class="zone" data-id="carton" aria-label="Le carton qui traîne" style="left:58.18%;top:66.94%;width:10.00%;height:12.90%;"><span class="num"></span></button><button type="button" class="zone" data-id="tabouret" aria-label="Le tabouret pour attraper en hauteur" style="left:74.09%;top:8.87%;width:12.27%;height:58.06%;"><span class="num"></span></button><button type="button" class="zone" data-id="chat" aria-label="Le chat dans les pieds" style="left:14.55%;top:75.00%;width:16.36%;height:20.16%;"><span class="num"></span></button><button type="button" class="zone" data-id="lampe" aria-label="La lampe éteinte" style="left:32.73%;top:12.90%;width:10.91%;height:61.29%;"><span class="num"></span></button>
+  </div>
+  <div id="retour-salon" class="retour cache" role="status" aria-live="polite"></div>
+  <h2>Les dangers trouvés</h2>
+  <ol class="liste-dangers" id="liste-dangers"><li class="intro">Aucun pour l’instant.</li></ol>
+  <div class="actions cache" id="suite"><button type="button" class="btn btn-principal" id="btn-suite">Bravo ! Continuer : 5 questions vrai ou faux →</button></div>
+  <p class="intro" style="margin-top:14px;">Vous bloquez ? <button type="button" class="btn-outil" id="btn-indice">💡 Un indice</button></p>
+</div>
+<div id="jeu"></div>
+</main>
+<footer>
+  <div class="logos">
+    <img src="img/unis-cite.png" alt="Unis-Cité">
+    <img src="img/service-civique.png" alt="Service civique">
+  </div>
+  <p>Proposé par les volontaires en service civique d’Unis-Cité (Val-d’Oise). Gratuit, sans inscription, aucune donnée collectée.</p>
+  <p><a href="numeros.html">Numéros utiles</a></p>
+</footer>
+<script src="app.js"></script>
+<script>
+(function () {
+  var infos = {"tapis": {"titre": "Le tapis qui glisse", "texte": "Le tapis a un coin relevé : on s’y prend les pieds. Je le fixe avec un antidérapant ou je l’enlève."}, "fil": {"titre": "Le fil électrique au sol", "texte": "Le fil traverse le passage. Je le range le long du mur."}, "carton": {"titre": "Le carton qui traîne", "texte": "Les objets par terre font trébucher. Je dégage les passages."}, "tabouret": {"titre": "Le tabouret pour attraper en hauteur", "texte": "Monter sur un tabouret ou une chaise, c’est une cause fréquente de chute grave. Je range à hauteur de main, ou j’utilise un escabeau stable avec une rampe."}, "chat": {"titre": "Le chat dans les pieds", "texte": "Un animal peut passer dans les jambes. Je regarde où il est avant de me déplacer."}, "lampe": {"titre": "La lampe éteinte", "texte": "Se déplacer dans la pénombre fait rater un obstacle. J’allume avant de traverser la pièce, et je garde une veilleuse la nuit."}};
+  var trouves = [];
+  var total = Object.keys(infos).length;
+  var compteur = document.getElementById('compteur');
+  var retour = document.getElementById('retour-salon');
+  var liste = document.getElementById('liste-dangers');
+  function montrer(classe, titre, texte) {
+    retour.className = 'retour ' + classe;
+    retour.innerHTML = '';
+    var p1 = document.createElement('p'); p1.className = 'verdict'; p1.textContent = titre;
+    var p2 = document.createElement('p'); p2.textContent = texte;
+    retour.appendChild(p1); retour.appendChild(p2);
+  }
+  document.querySelectorAll('.zone').forEach(function (z) {
+    z.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var id = z.getAttribute('data-id');
+      var info = infos[id];
+      if (trouves.indexOf(id) === -1) {
+        trouves.push(id);
+        z.classList.add('trouve');
+        z.querySelector('.num').textContent = trouves.length;
+        if (trouves.length === 1) liste.innerHTML = '';
+        var li = document.createElement('li');
+        li.innerHTML = '<b></b> : <span></span>';
+        li.querySelector('b').textContent = info.titre;
+        li.querySelector('span').textContent = info.texte;
+        liste.appendChild(li);
+      }
+      compteur.textContent = 'Dangers trouvés : ' + trouves.length + ' sur ' + total;
+      montrer('bon', '✔ ' + info.titre, info.texte);
+      if (trouves.length === total) document.getElementById('suite').classList.remove('cache');
+    });
+  });
+  document.querySelector('#salon svg').addEventListener('click', function () {
+    montrer('mauvais', 'Pas de danger ici…', 'Cherchez encore : regardez par terre, en hauteur et autour du fauteuil.');
+  });
+  document.getElementById('btn-indice').addEventListener('click', function () {
+    var reste = Object.keys(infos).filter(function (k) { return trouves.indexOf(k) === -1; });
+    if (!reste.length) return;
+    var z = document.querySelector('.zone[data-id="' + reste[0] + '"]');
+    z.style.outline = '4px dashed #B45309';
+    setTimeout(function () { z.style.outline = ''; }, 2500);
+    montrer('bon', '💡 Indice', 'Regardez la zone entourée en pointillés.');
+  });
+  document.getElementById('btn-suite').addEventListener('click', function () {
+    document.getElementById('etape-salon').classList.add('cache');
+    document.querySelector('[data-lire] h1').textContent = '🏠 Les chutes : vrai ou faux ?';
+    document.querySelector('[data-lire] .intro').textContent = '5 petites phrases sur la prévention des chutes.';
+    lancerQuiz({
+      racine: 'jeu',
+      consigne: 'Vrai ou faux ?',
+      choix: [{id:'vrai', label:'✔ Vrai'}, {id:'faux', label:'✖ Faux'}],
+      questions: [{"texte": "« Je me lève vite du lit, pour ne pas perdre de temps. »", "reponse": "faux", "explication": "Faux. Se lever d’un coup peut donner un vertige. On se lève en 3 temps : je m’assois au bord du lit, j’attends quelques secondes, puis je me lève en prenant appui."}, {"texte": "« Certains médicaments peuvent faire tomber. »", "reponse": "vrai", "explication": "Vrai. Somnifères, calmants ou médicaments de la tension peuvent endormir ou donner des vertiges. On en parle à son médecin ou à son pharmacien, et on n’arrête jamais un traitement seul."}, {"texte": "« À mon âge, c’est trop tard pour faire du sport. »", "reponse": "faux", "explication": "Faux. Bouger renforce les muscles et l’équilibre à tout âge : marcher, jardiner, danser… Des ateliers équilibre gratuits existent près de chez vous."}, {"texte": "« Si je tombe et que je n’arrive pas à me relever, j’attends sans rien dire pour ne déranger personne. »", "reponse": "faux", "explication": "Faux. On appelle tout de suite : bouton de téléassistance, ou 15 / 112. Rester longtemps au sol est dangereux. En attendant, on se couvre."}, {"texte": "« Des chaussures fermées qui tiennent bien le talon évitent des chutes. »", "reponse": "vrai", "explication": "Vrai. Les pantoufles ouvertes et les semelles usées font glisser. On préfère des chaussures fermées, avec une semelle antidérapante."}],
+      titreFin: 'Bravo, vous avez fini !',
+      reflexes: ['J’enlève ou je fixe les tapis, je range les fils et je dégage les passages.', 'J’allume avant d’entrer dans une pièce, et je garde une veilleuse la nuit.', 'Je me lève en 3 temps.', 'Je bouge un peu chaque jour.', 'Si je tombe : je respire, j’appelle (téléassistance, 15 ou 112), je me couvre.']
+    });
+  });
+})();
+</script>
+</body>
+</html>

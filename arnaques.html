@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les arnaques – Jeux de prévention Unis-Cité</title>
+<meta name="description" content="Petits jeux pour apprendre à éviter les arnaques, les chutes et les pièges de l’intelligence artificielle. Proposés par les volontaires Unis-Cité du Val-d’Oise.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bandeau">
+  <a class="accueil" href="index.html">🏠 Jeux de prévention</a>
+  <div class="outils">
+    <button type="button" class="btn-outil" id="btn-taille" aria-pressed="false">A+ Agrandir</button>
+    <button type="button" class="btn-outil" id="btn-voix">🔊 Écouter</button>
+  </div>
+</header>
+<main id="contenu">
+<div data-lire>
+<h1>📞 Arnaque ou pas ?</h1>
+<p class="intro">Lisez chaque message, puis dites si c’est une arnaque. Une explication s’affiche après chaque réponse.</p>
+</div>
+<div id="jeu"></div>
+</main>
+<footer>
+  <div class="logos">
+    <img src="img/unis-cite.png" alt="Unis-Cité">
+    <img src="img/service-civique.png" alt="Service civique">
+  </div>
+  <p>Proposé par les volontaires en service civique d’Unis-Cité (Val-d’Oise). Gratuit, sans inscription, aucune donnée collectée.</p>
+  <p><a href="numeros.html">Numéros utiles</a></p>
+</footer>
+<script src="app.js"></script>
+<script>
+lancerQuiz({
+  racine: 'jeu',
+  consigne: 'Est-ce une arnaque ?',
+  choix: [{id:'oui', label:'⚠️ C’est une arnaque'}, {id:'non', label:'👍 Pas d’arnaque'}],
+  questions: [{"support": {"type": "sms", "de": "INFO-COLIS", "texte": "Votre colis est bloqué. Payez 1,99 € de frais sous 24 h ici : colis-suivi.info"}, "reponse": "oui", "explication": "C’est une arnaque. La petite somme sert à récupérer votre numéro de carte bancaire. L’urgence (« sous 24 h ») et le lien inconnu sont des signaux d’alerte. Le bon réflexe : ne pas cliquer, vérifier sur le site officiel du transporteur."}, {"support": {"type": "sms", "de": "Pharmacie du Centre", "texte": "Bonjour, votre commande est prête. Vous pouvez passer la chercher aux horaires d’ouverture."}, "reponse": "non", "explication": "Pas d’arnaque visible : il n’y a ni lien, ni argent demandé, ni urgence. En cas de doute, on peut toujours appeler la pharmacie avec le numéro qu’on connaît."}, {"support": {"type": "appel", "de": "BANQUE X", "texte": "« Ici le service fraude. Un paiement suspect est en cours. Lisez-moi le code que vous allez recevoir par SMS pour l’annuler, vite ! »"}, "reponse": "oui", "explication": "C’est une arnaque. Une banque ne demande jamais un code reçu par SMS, et le nom affiché peut être falsifié. Le bon réflexe : raccrocher et rappeler le numéro au dos de votre carte."}, {"support": {"type": "sms", "de": "+33 6 12 87 44 30", "texte": "Coucou maman, c’est mon nouveau numéro. J’ai un paiement urgent, tu peux m’aider ?"}, "reponse": "oui", "explication": "C’est une arnaque. Pas de prénom, un « nouveau numéro » et de l’argent à envoyer vite. Le bon réflexe : ne pas répondre et appeler votre enfant sur son numéro habituel."}, {"support": {"type": "mail", "de": "Assurance Maladie <contact@ameli-renouv.com>", "texte": "Votre carte Vitale expire. Renouvelez-la avant demain pour éviter la suspension de vos remboursements."}, "reponse": "oui", "explication": "C’est une arnaque. La carte Vitale n’expire pas, et l’adresse n’est pas celle d’ameli. Le bon réflexe : ne pas cliquer et aller vous-même sur votre compte ameli."}, {"support": {"type": "sms", "de": "Dr Martin", "texte": "Rappel : rendez-vous demain à 10 h au cabinet. En cas d’empêchement, merci d’appeler le secrétariat."}, "reponse": "non", "explication": "Pas d’arnaque visible : c’est un simple rappel, sans lien ni demande d’argent. Si vous n’avez pas de rendez-vous, appelez le cabinet avec le numéro que vous connaissez."}, {"support": {"type": "porte", "de": "Un homme en gilet", "texte": "« Bonjour, je viens pour un contrôle obligatoire des canalisations. Je dois entrer tout de suite. »"}, "reponse": "oui", "explication": "Méfiance : c’est très probablement une arnaque. Sans rendez-vous prévu, on ne fait entrer personne. Le bon réflexe : demander une carte professionnelle et appeler soi-même l’organisme ou la mairie. En cas de danger : 17."}, {"support": {"type": "appel", "de": "POLICE", "texte": "« Votre argent est en danger. Un de nos agents va passer récupérer vos bijoux pour les mettre à l’abri. N’en parlez à personne. »"}, "reponse": "oui", "explication": "C’est une arnaque. La vraie police ne vient jamais chercher vos bijoux ou votre argent, et ne vous demande pas de garder le secret. Le bon réflexe : raccrocher et appeler vous-même le 17."}, {"support": {"type": "video", "de": "Un présentateur télé connu", "texte": "« Grâce à cette plateforme, je gagne 3 000 € par mois sans rien faire ! Plus que 10 places ! »"}, "reponse": "oui", "explication": "C’est une arnaque. Ces vidéos sont souvent fabriquées par intelligence artificielle avec le visage et la voix d’une personnalité. Argent facile + urgence = arnaque. On ne clique pas, on signale la publicité."}, {"support": {"type": "sms", "de": "Josette (club de belote)", "texte": "On se retrouve jeudi à 14 h comme d’habitude ? Je ramène le gâteau 🙂"}, "reponse": "non", "explication": "Pas d’arnaque : c’est un message d’une personne que vous connaissez, sans lien ni argent demandé. Tous les messages ne sont pas des pièges !"}],
+  titreFin: 'Bravo, vous avez fini !',
+  reflexes: ['Au téléphone : je raccroche, je vérifie, je rappelle le numéro officiel.', 'Je ne donne jamais un code reçu par SMS.', 'Je ne clique pas sur un lien reçu par SMS ou par mail.', 'Urgence + secret + argent = arnaque.', 'Je ne fais entrer personne sans rendez-vous.']
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accueil – Jeux de prévention Unis-Cité</title>
+<meta name="description" content="Petits jeux pour apprendre à éviter les arnaques, les chutes et les pièges de l’intelligence artificielle. Proposés par les volontaires Unis-Cité du Val-d’Oise.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bandeau">
+  <a class="accueil" href="index.html">🏠 Jeux de prévention</a>
+  <div class="outils">
+    <button type="button" class="btn-outil" id="btn-taille" aria-pressed="false">A+ Agrandir</button>
+    <button type="button" class="btn-outil" id="btn-voix">🔊 Écouter</button>
+  </div>
+</header>
+<main id="contenu">
+<div data-lire>
+<h1>Bienvenue !</h1>
+<p class="intro">Des petits jeux pour réviser ce qu’on a vu pendant les ateliers. Choisissez un thème : il n’y a pas de chrono, et on peut rejouer autant qu’on veut.</p>
+</div>
+<nav class="jeux" aria-label="Choisir un jeu">
+  <a class="carte-jeu" href="arnaques.html"><span class="emoji" aria-hidden="true">📞</span><strong>Les arnaques</strong><span class="sous">Arnaque ou pas ? 10 situations</span></a>
+  <a class="carte-jeu" href="chutes.html"><span class="emoji" aria-hidden="true">🏠</span><strong>Les chutes</strong><span class="sous">Repérez les dangers du salon</span></a>
+  <a class="carte-jeu" href="ia.html"><span class="emoji" aria-hidden="true">🤖</span><strong>L’intelligence artificielle</strong><span class="sous">Vrai ou faux ? 8 questions</span></a>
+</nav>
+<p class="intro">Astuce : le bouton <b>A+</b> agrandit le texte, et le bouton <b>🔊 Écouter</b> lit la page à voix haute.</p>
+<a class="carte-jeu" href="numeros.html" style="flex-direction:row;justify-content:center;gap:14px;padding:16px;"><span aria-hidden="true">☎️</span><strong>Numéros utiles en cas de problème</strong></a>
+
+</main>
+<footer>
+  <div class="logos">
+    <img src="img/unis-cite.png" alt="Unis-Cité">
+    <img src="img/service-civique.png" alt="Service civique">
+  </div>
+  <p>Proposé par les volontaires en service civique d’Unis-Cité (Val-d’Oise). Gratuit, sans inscription, aucune donnée collectée.</p>
+  <p><a href="numeros.html">Numéros utiles</a></p>
+</footer>
+<script src="app.js"></script>
+
+</body>
+</html>

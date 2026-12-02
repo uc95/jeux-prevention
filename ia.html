@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L’intelligence artificielle – Jeux de prévention Unis-Cité</title>
+<meta name="description" content="Petits jeux pour apprendre à éviter les arnaques, les chutes et les pièges de l’intelligence artificielle. Proposés par les volontaires Unis-Cité du Val-d’Oise.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bandeau">
+  <a class="accueil" href="index.html">🏠 Jeux de prévention</a>
+  <div class="outils">
+    <button type="button" class="btn-outil" id="btn-taille" aria-pressed="false">A+ Agrandir</button>
+    <button type="button" class="btn-outil" id="btn-voix">🔊 Écouter</button>
+  </div>
+</header>
+<main id="contenu">
+<div data-lire>
+<h1>🤖 L’IA : vrai ou faux ?</h1>
+<p class="intro">8 petites phrases sur l’intelligence artificielle. Vrai ou faux ? À vous de jouer !</p>
+</div>
+<div id="jeu"></div>
+</main>
+<footer>
+  <div class="logos">
+    <img src="img/unis-cite.png" alt="Unis-Cité">
+    <img src="img/service-civique.png" alt="Service civique">
+  </div>
+  <p>Proposé par les volontaires en service civique d’Unis-Cité (Val-d’Oise). Gratuit, sans inscription, aucune donnée collectée.</p>
+  <p><a href="numeros.html">Numéros utiles</a></p>
+</footer>
+<script src="app.js"></script>
+<script>
+lancerQuiz({
+  racine: 'jeu',
+  consigne: 'Vrai ou faux ?',
+  choix: [{id:'vrai', label:'✔ Vrai'}, {id:'faux', label:'✖ Faux'}],
+  questions: [{"texte": "« L’intelligence artificielle a toujours raison. »", "reponse": "faux", "explication": "Faux. L’IA peut se tromper, ou même inventer une réponse avec beaucoup d’assurance (un faux numéro de téléphone, par exemple). On vérifie toujours sur un site officiel."}, {"texte": "« Je peux demander à l’IA de m’expliquer un courrier compliqué, en cachant d’abord mes numéros personnels. »", "reponse": "vrai", "explication": "Vrai. L’IA est très utile pour expliquer un texte difficile. Mais on enlève d’abord ses numéros (sécurité sociale, compte…) et son nom."}, {"texte": "« Une IA peut imiter la voix d’un de mes proches. »", "reponse": "vrai", "explication": "Vrai. Quelques secondes de voix (une vidéo ou un message vocal publié en ligne) peuvent suffire. Si un proche vous appelle en détresse, raccrochez et rappelez-le sur son numéro habituel."}, {"texte": "« Je peux donner mon code de carte bancaire à une IA, puisque c’est un robot. »", "reponse": "faux", "explication": "Faux. Ce qu’on écrit à une IA peut être conservé. On ne lui donne jamais de codes, de mots de passe ni de numéros bancaires."}, {"support": {"type": "video", "de": "Un présentateur télé connu", "texte": "« Ce placement miracle m’a rendu riche ! Inscrivez-vous vite ! »"}, "texte": "« Cette vidéo est sûrement vraie, puisqu’on voit la personne parler. »", "reponse": "faux", "explication": "Faux. L’IA sait fabriquer de fausses vidéos très réalistes (des « hypertrucages »). Une célébrité qui vante un placement, c’est presque toujours une arnaque."}, {"texte": "« Pour avoir une bonne réponse, je donne des détails dans ma question. »", "reponse": "vrai", "explication": "Vrai. « Une recette facile pour 2 personnes avec des courgettes, sans four » marche bien mieux que « Recette ? ». Et on peut toujours demander « plus simple, s’il te plaît »."}, {"texte": "« L’IA peut remplacer mon médecin ou mon pharmacien. »", "reponse": "faux", "explication": "Faux. L’IA peut aider à comprendre un mot, mais pour la santé, l’argent ou le droit, c’est un professionnel qui décide."}, {"texte": "« Une application “IA” qui demande un abonnement payant, je lis bien avant d’accepter. »", "reponse": "vrai", "explication": "Vrai. Les versions gratuites suffisent pour commencer. Certaines fausses applis imitent les vraies pour faire payer : on installe seulement depuis le magasin officiel du téléphone."}],
+  titreFin: 'Bravo, vous avez fini !',
+  reflexes: ['Je vérifie ce que dit l’IA sur un site officiel.', 'Je ne lui confie jamais de codes ni de numéros personnels.', 'Trop beau ou trop urgent : je me méfie, même en vidéo.', 'Un proche en détresse au téléphone : je raccroche et je le rappelle.', 'Pour la santé, l’argent ou le droit : je demande à un professionnel.']
+});
+</script>
+</body>
+</html>
