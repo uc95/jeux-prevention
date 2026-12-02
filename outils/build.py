@@ -8,6 +8,7 @@ Seules les phrases nouvelles ou modifiées sont enregistrées ; les autres sont 
 import json, os, re, sys, hashlib, wave, subprocess, tempfile
 sys.path.insert(0, os.path.dirname(__file__))
 from contenu import *
+STATS_URL = os.environ.get("STATS_URL_TEST", STATS_URL)
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VOIX = os.environ.get('PIPER_VOIX', os.path.join(R, 'outils', 'voix'))
@@ -114,7 +115,7 @@ def collecter(o, acc):
         for x in o: collecter(x, acc)
     elif isinstance(o, dict):
         for k, v in o.items():
-            if k in ('id', 'type', 'reponse', 'icone', 'classe', 'couleur', 'initiale', 'carte', 'logo', 'svg', 'bon', 'envoi', 't', 'support', 'nom', 'i'): continue
+            if k in ('id', 'type', 'reponse', 'icone', 'classe', 'couleur', 'initiale', 'carte', 'logo', 'svg', 'bon', 'envoi', 't', 'support', 'nom', 'i', 'stat'): continue
             collecter(v, acc)
 
 # ---------- Synthèse vocale ----------
@@ -141,7 +142,7 @@ def fichier_audio(texte):
     return nom
 
 # ---------- Gabarit de page ----------
-def page(fichier, titre, h1, intro, corps, phrases, script='', jeu=False, lecture_page=None):
+def page(fichier, titre, h1, intro, corps, phrases, script='', jeu=False, lecture_page=None, jeu_id='accueil'):
     phrases = list(phrases) + phrases_T() + [h1, intro] + (lecture_page or [])
     manifeste = {}
     for p in phrases:
@@ -186,7 +187,7 @@ def page(fichier, titre, h1, intro, corps, phrases, script='', jeu=False, lectur
     <img src="img/unis-cite.png" alt="Unis-Cité">
     <img src="img/service-civique.png" alt="Service civique">
   </div>
-  <p>Proposé par les volontaires en service civique d’Unis-Cité (Val-d’Oise). Gratuit, sans inscription, aucune donnée collectée.</p>
+  <p>Proposé par les volontaires en service civique d’Unis-Cité (Val-d’Oise). Gratuit, sans inscription, sans cookie. Statistiques anonymes pour améliorer nos ateliers : <a href="accessibilite.html#statistiques">en savoir plus</a>.</p>
   <nav aria-label="Liens utiles"><a href="index.html">Accueil</a> <a href="numeros.html">Numéros utiles</a> <a href="accessibilite.html">Accessibilité et lecture à voix haute</a></nav>
 </footer>
 <div id="annonce" class="vh" aria-live="polite"></div>
@@ -194,6 +195,8 @@ def page(fichier, titre, h1, intro, corps, phrases, script='', jeu=False, lectur
 window.T = {json.dumps(T, ensure_ascii=False)};
 window.AUDIO = {json.dumps(manifeste, ensure_ascii=False)};
 window.LECTURE_PAGE = {json.dumps(lecture_page, ensure_ascii=False)};
+window.JEU_ID = {json.dumps(jeu_id)};
+window.STATS_URL = {json.dumps(STATS_URL)};
 </script>
 <script src="app.js"></script>
 {script}
@@ -230,7 +233,7 @@ perdu_t, perdu = "Vous avez perdu de l’argent ?", "Appelez tout de suite votre
 corps += f'<h2>{perdu_t}</h2><p>{perdu}</p>'
 h1, intro = "Numéros utiles", "À garder près du téléphone."
 lp = [h1, intro] + [f"{n} : {t}" for n, t in NUMS] + [perdu_t, perdu]
-tous['numeros'] = page('numeros.html', 'Numéros utiles', h1, intro, corps, lp, lecture_page=lp)
+tous['numeros'] = page('numeros.html', 'Numéros utiles', h1, intro, corps, lp, lecture_page=lp, jeu_id='numeros')
 
 # ================= ACCESSIBILITÉ =================
 ACC = [
@@ -240,13 +243,13 @@ ACC = [
  ("Les sons", "Un petit son indique une bonne ou une mauvaise réponse. On peut les couper avec le bouton Sons."),
  ("Avec un lecteur d’écran", "Le site fonctionne avec VoiceOver sur iPhone et iPad, TalkBack sur Android, et NVDA ou le Narrateur sur ordinateur. Tous les jeux se jouent avec des boutons, au clavier comme au toucher. Après chaque réponse, le lecteur d’écran est placé directement sur l’explication. Dans le salon, chaque objet est un bouton nommé. Si vous utilisez un lecteur d’écran, laissez Lecture auto sur non, pour que les deux voix ne parlent pas en même temps."),
  ("Au clavier", "La touche Tabulation passe d’un bouton à l’autre, la touche Entrée ou Espace appuie sur le bouton. Un lien caché « Aller au contenu » permet de sauter le haut de la page."),
- ("Vos données", "Aucune donnée n’est collectée : pas d’inscription, pas de cookies, pas de statistiques. Vos réglages restent sur votre appareil."),
+ ("Statistiques anonymes", "Pour améliorer nos ateliers, le site compte de façon anonyme les parties jouées, les bonnes et mauvaises réponses et le score, avec la date du jour. Il ne garde ni nom, ni adresse IP, ni identifiant, et n’utilise aucun cookie : impossible de savoir qui a joué. Les chiffres sont enregistrés dans un tableau de l’association Unis-Cité Val-d’Oise. Ils servent à adapter nos ateliers et à rendre compte de leur utilité. Vous pouvez refuser avec le bouton ci-dessous. Si votre navigateur demande à ne pas être pisté, rien n’est envoyé."),
  ("La voix", "La voix est la voix française libre « Siwis », de Piper, sous licence Creative Commons Attribution 4.0."),
 ]
-corps = ''.join(f'<h2>{a}</h2><p>{b}</p>' for a, b in ACC)
+corps = ''.join((f'<h2 id="statistiques">{a}</h2><p>{b}</p><p><button type="button" class="btn" id="btn-stats" aria-pressed="true">Participer aux statistiques anonymes : oui</button></p>' if a == 'Statistiques anonymes' else f'<h2>{a}</h2><p>{b}</p>') for a, b in ACC)
 h1, intro = "Accessibilité et lecture à voix haute", "Ce site est pensé pour être utilisé par tout le monde, y compris les personnes aveugles ou malvoyantes."
 lp = [h1, intro] + [x for ab in ACC for x in ab]
-tous['acc'] = page('accessibilite.html', 'Accessibilité', h1, intro, corps, lp, lecture_page=lp)
+tous['acc'] = page('accessibilite.html', 'Accessibilité', h1, intro, corps, lp, lecture_page=lp, jeu_id='accessibilite')
 
 # ================= ARNAQUES =================
 QA = preparer_questions(ARNAQUES)
@@ -263,7 +266,7 @@ window.DEMARRER = function () {{
     lectureAvant: window.LECTURE_PAGE }});
 }};
 </script>'''
-tous['arnaques'] = page('arnaques.html', 'Les arnaques', h1, intro, '', acc, script, jeu=True)
+tous['arnaques'] = page('arnaques.html', 'Les arnaques', h1, intro, '', acc, script, jeu=True, jeu_id='arnaques')
 
 # ================= IA =================
 QI = preparer_questions(VF_IA)
@@ -284,7 +287,7 @@ window.DEMARRER = function () {{
   }} }});
 }};
 </script>'''
-tous['ia'] = page('ia.html', 'L’intelligence artificielle', h1, intro, '', acc, script, jeu=True)
+tous['ia'] = page('ia.html', 'L’intelligence artificielle', h1, intro, '', acc, script, jeu=True, jeu_id='ia')
 
 # ================= CHUTES =================
 g = open(os.path.join(R, 'outils', 'salon.svg.part')).read()
@@ -321,7 +324,7 @@ window.DEMARRER = function () {{
   }} }});
 }};
 </script>'''
-tous['chutes'] = page('chutes.html', 'Les chutes', h1, intro, '', acc, script, jeu=True)
+tous['chutes'] = page('chutes.html', 'Les chutes', h1, intro, '', acc, script, jeu=True, jeu_id='chutes')
 
 # Nettoyage des fichiers audio qui ne servent plus
 utilises = set(v for m in tous.values() for v in m.values())

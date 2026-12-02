@@ -54,7 +54,30 @@
   /* ---------- Réglages mémorisés ---------- */
   function lirePref(k, def) { try { var v = localStorage.getItem('jp-' + k); return v === null ? def : v === '1'; } catch (e) { return def; } }
   function ecrirePref(k, v) { try { localStorage.setItem('jp-' + k, v ? '1' : '0'); } catch (e) { /* rien */ } }
-  var prefs = { grand: lirePref('grand', false), auto: lirePref('auto', false), sons: lirePref('sons', true) };
+  var prefs = { grand: lirePref('grand', false), auto: lirePref('auto', false), sons: lirePref('sons', true), stats: lirePref('stats', true) };
+
+  /* ---------- Statistiques anonymes ----------
+     Envoie seulement : jeu, type d'événement, nom court de la question, juste/faux, score,
+     provenance (?src= du QR code d'atelier). Aucun identifiant, aucun cookie.
+     Désactivées si l'utilisateur refuse ou si le navigateur demande « ne pas me pister ». */
+  var JEU = window.JEU_ID || 'accueil';
+  function pasDePistage() { return navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl === true; }
+  function statsActives() { return !!window.STATS_URL && prefs.stats && !pasDePistage(); }
+  var provenance = (function () {
+    var m = /[?&]src=([a-z0-9-]{1,30})/.exec(location.search), s = m ? m[1] : '';
+    try { if (s) sessionStorage.setItem('jp-src', s); else s = sessionStorage.getItem('jp-src') || ''; } catch (e) { /* rien */ }
+    return s;
+  })();
+  var dejaEnvoye = {};
+  function stat(type, question, resultat, valeur, max, uneFois) {
+    if (!statsActives()) return;
+    if (uneFois) { if (dejaEnvoye[uneFois]) return; dejaEnvoye[uneFois] = true; }
+    var d = JSON.stringify({ jeu: JEU, type: type, question: question || '', resultat: resultat || '', valeur: valeur || 0, max: max || 0, source: provenance });
+    try {
+      if (navigator.sendBeacon && navigator.sendBeacon(window.STATS_URL, new Blob([d], { type: 'text/plain' }))) return;
+      fetch(window.STATS_URL, { method: 'POST', mode: 'no-cors', body: d, keepalive: true, headers: { 'Content-Type': 'text/plain' } });
+    } catch (e) { /* tant pis */ }
+  }
 
   /* ---------- Annonces et messages ---------- */
   function annoncer(t) {
@@ -196,21 +219,33 @@
     if ((b = document.getElementById('btn-taille'))) { b.textContent = prefs.grand ? 'A– Texte normal' : 'A+ Agrandir'; b.setAttribute('aria-pressed', String(prefs.grand)); }
     if ((b = document.getElementById('btn-auto'))) { b.textContent = 'Lecture auto : ' + (prefs.auto ? 'oui' : 'non'); b.setAttribute('aria-pressed', String(prefs.auto)); }
     if ((b = document.getElementById('btn-sons'))) { b.textContent = '🔔 Sons : ' + (prefs.sons ? 'oui' : 'non'); b.setAttribute('aria-pressed', String(prefs.sons)); }
+    if ((b = document.getElementById('btn-stats'))) {
+      var actif = prefs.stats && !pasDePistage();
+      b.textContent = 'Participer aux statistiques anonymes : ' + (actif ? 'oui' : 'non') + (pasDePistage() ? ' (votre navigateur demande à ne pas être pisté)' : '');
+      b.setAttribute('aria-pressed', String(actif));
+      if (pasDePistage()) b.disabled = true;
+    }
   }
   document.addEventListener('DOMContentLoaded', function () {
     majBoutons();
     var b;
-    if ((b = document.getElementById('btn-taille'))) b.addEventListener('click', function () { prefs.grand = !prefs.grand; ecrirePref('grand', prefs.grand); majBoutons(); });
-    if ((b = document.getElementById('btn-sons'))) b.addEventListener('click', function () { prefs.sons = !prefs.sons; ecrirePref('sons', prefs.sons); majBoutons(); son('neutre'); });
+    if ((b = document.getElementById('btn-taille'))) b.addEventListener('click', function () { prefs.grand = !prefs.grand; ecrirePref('grand', prefs.grand); majBoutons(); if (prefs.grand) stat('option', '', 'agrandir', 0, 0, 'agrandir'); });
+    if ((b = document.getElementById('btn-sons'))) b.addEventListener('click', function () { prefs.sons = !prefs.sons; ecrirePref('sons', prefs.sons); majBoutons(); son('neutre'); if (!prefs.sons) stat('option', '', 'sons-coupes', 0, 0, 'sons'); });
+    if ((b = document.getElementById('btn-stats'))) b.addEventListener('click', function () {
+      if (pasDePistage()) return;
+      prefs.stats = !prefs.stats; ecrirePref('stats', prefs.stats); majBoutons();
+      annoncer(prefs.stats ? 'Statistiques anonymes activées.' : 'Statistiques désactivées : plus rien ne sera envoyé depuis cet appareil.');
+    });
     if ((b = document.getElementById('btn-auto'))) b.addEventListener('click', function () {
       prefs.auto = !prefs.auto; ecrirePref('auto', prefs.auto); majBoutons();
-      if (prefs.auto) dire(partiesCourantes); else arreter();
+      if (prefs.auto) { dire(partiesCourantes); stat('option', '', 'lecture-auto', 0, 0, 'auto'); } else arreter();
     });
     if ((b = document.getElementById('btn-voix'))) b.addEventListener('click', function () {
-      if (enCours) arreter(); else dire(partiesCourantes);
+      if (enCours) arreter(); else { dire(partiesCourantes); stat('option', '', 'ecouter', 0, 0, 'ecouter'); }
     });
     if (!partiesCourantes.length && window.LECTURE_PAGE) aLire(window.LECTURE_PAGE, false);
-    if (window.DEMARRER) window.DEMARRER();
+    stat('visite');
+    if (window.DEMARRER) { window.DEMARRER(); stat('debut'); }
   });
 
   /* ---------- Score commun à la page ---------- */
@@ -386,6 +421,7 @@
 
     function repondre(q, id, boutons, bloc, ctx, sup) {
       var juste = id === q.reponse;
+      stat('reponse', q.stat, juste ? 'juste' : 'faux');
       marquer(boutons, q.reponse, id);
       if (juste) { gagner(); son('bon'); } else son('mauvais');
       var verdict = juste ? T.bravo : T.rate;
@@ -422,7 +458,7 @@
     }
 
     function chasse(q, bloc, ctx, sup, actions) {
-      var total = ctx.indices.length, trouves = 0;
+      var total = ctx.indices.length, trouves = 0, parLeJoueur = 0;
       var compteur = el('p', { class: 'compteur', 'aria-live': 'polite', text: f(T.missionCompteur, { x: 0, n: total }) });
       var liste = el('ol', { class: 'liste-indices' });
       var mission = el('div', { class: 'mission' }, [
@@ -438,6 +474,7 @@
       } });
       actions.appendChild(montrer);
       actions.appendChild(suite);
+      suite.addEventListener('click', function () { stat('indices', q.stat, '', parLeJoueur, total); });
 
       // Les indices restent du texte normal (aucun effet au survol) : il faut vraiment les chercher.
       // Pour le clavier et les lecteurs d'écran, ce sont des boutons (role="button").
@@ -464,7 +501,7 @@
         x.noeud.appendChild(deco('span', { class: 'pastille', text: String(trouves) }));
         x.noeud.appendChild(vh(' (indice trouvé)'));
         liste.appendChild(el('li', null, [el('b', { text: x.data.titre }), ' : ' + x.data.i]));
-        if (parJoueur) { gagner(); son('trouve'); }
+        if (parJoueur) { gagner(); son('trouve'); parLeJoueur++; }
         compteur.textContent = trouves === total ? T.indicesTous : f(T.missionCompteur, { x: trouves, n: total });
         if (parJoueur) {
           annoncer(x.data.titre + ' : ' + x.data.i);
@@ -486,6 +523,7 @@
         b._id = c.id;
         b.addEventListener('click', function () {
           var juste = c.id === a.reponse;
+          stat('reponse', q.stat ? q.stat + ' : que faire' : '', juste ? 'juste' : 'faux');
           marquer(boutons, a.reponse, c.id);
           if (juste) { gagner(); son('bon'); } else son('mauvais');
           var verdict = juste ? T.bravo : T.rate;
@@ -538,13 +576,36 @@
         el('a', { class: 'btn', href: 'index.html', text: T.accueil })
       ])
     ]);
+    stat('fin', '', '', score.n, score.max);
+    var lireAtelier = [];
+    var dejaRepondu = false;
+    try { dejaRepondu = sessionStorage.getItem('jp-atelier') === '1'; } catch (e) { /* rien */ }
+    if (statsActives() && !dejaRepondu) {
+      var zoneAtelier = el('div', { class: 'retour info question-atelier' });
+      var qa = el('p', { class: 'verdict', text: T.atelierQuestion });
+      var boutonsA = el('div', { class: 'choix' });
+      [['oui', T.atelierOui], ['non', T.atelierNon], ['nsp', T.atelierNsp]].forEach(function (x) {
+        boutonsA.appendChild(el('button', { class: 'btn', type: 'button', text: x[1], onclick: function () {
+          stat('atelier', '', x[0]);
+          try { sessionStorage.setItem('jp-atelier', '1'); } catch (e) { /* rien */ }
+          zoneAtelier.innerHTML = '';
+          var merci = el('p', { class: 'verdict', text: T.atelierMerci });
+          zoneAtelier.appendChild(merci);
+          focusSur(merci);
+          aLire([T.atelierMerci]);
+        } }));
+      });
+      zoneAtelier.appendChild(qa); zoneAtelier.appendChild(boutonsA);
+      bloc.insertBefore(zoneAtelier, bloc.lastChild);
+      lireAtelier = [T.atelierQuestion, T.atelierOui, T.atelierNon, T.atelierNsp];
+    }
     racine.appendChild(bloc);
     son('fin');
     if (pct >= 0.6) confettis();
     focusSur(titre);
     var lire = [o.titreFin || T.termine, txtScore, niv.titre, niv.message];
     if (o.reflexes) { lire.push(T.reflexesTitre); lire = lire.concat(o.reflexes); }
-    aLire(lire);
+    aLire(lire.concat(lireAtelier));
   }
 
   /* =====================================================================
@@ -601,6 +662,7 @@
           var cls = p.bon === true ? 'bon' : (p.bon === false ? 'mauvais' : 'info');
           var verdict = p.bon === true ? T.coachBon : (p.bon === false ? T.coachStop : T.coachBof);
           if (p.bon === true && premierEssai) gagner();
+          if (premierEssai) stat('reponse', t.stat, p.bon === true ? 'juste' : 'faux');
           son(p.bon === true ? 'bon' : (p.bon === false ? 'mauvais' : 'neutre'));
           var retour = el('div', { class: 'retour ' + cls }, [el('p', { class: 'verdict', text: verdict }), el('p', { text: p.coach })]);
           bloc.appendChild(retour);
@@ -764,6 +826,7 @@
     function choisir(e, b) {
       if (e === etapes[k]) {
         if (!rate) gagner();
+        stat('reponse', 'Se relever : étape ' + (k + 1), rate ? 'faux' : 'juste');
         son('bon');
         fait.appendChild(el('li', { text: e.texte }));
         restants.splice(restants.indexOf(e), 1);

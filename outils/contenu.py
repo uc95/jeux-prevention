@@ -1,7 +1,14 @@
 # -*- coding: utf-8 -*-
 """Contenu des jeux. Les indices s’écrivent [[texte affiché|titre de l’indice|explication]]."""
 
+STATS_URL = ""  # URL de l’application Web Apps Script (outils/stats.gs) ; vide = statistiques désactivées
+
 T = {
+    "atelierQuestion": "Une petite question pour nous aider, c’est anonyme : avez-vous participé à un atelier Unis-Cité ?",
+    "atelierOui": "Oui",
+    "atelierNon": "Non",
+    "atelierNsp": "Je préfère ne pas répondre",
+    "atelierMerci": "Merci pour votre réponse !",
     "pasDeVoix": "La lecture à voix haute n’a pas pu démarrer sur cet appareil. Vérifiez que le son est allumé.",
     "toucherEncore": "Votre appareil a bloqué le son : appuyez encore une fois sur Écouter.",
     "question": "Question {i} sur {n}.",
@@ -259,3 +266,15 @@ NIVEAUX_CHUTES = [
 REFLEXES_CHUTES = ["J’enlève ou je fixe les tapis, je range les fils et je dégage les passages.",
   "J’allume avant d’entrer dans une pièce, et je garde une veilleuse la nuit.", "Je me lève en trois temps.",
   "Je bouge un peu chaque jour.", "Si je tombe : je respire, j’appelle la téléassistance, le 15 ou le 112, et je me couvre."]
+
+# Noms courts des questions dans les statistiques anonymes
+STAT_ARNAQUES = ["SMS colis", "SMS pharmacie", "Appel faux conseiller bancaire", "SMS faux proche", "Mail carte Vitale",
+  "SMS rendez-vous médecin", "Faux agent à la porte", "Appel faux policiers", "Vidéo de célébrité", "SMS club de belote"]
+STAT_CHAT = ["IA : donner des détails", "IA : courrier des impôts", "IA : code de carte", "IA : numéro inventé",
+  "IA : médicaments", "IA : demander plus simple"]
+STAT_VF_IA = ["V/F IA : toujours raison", "V/F IA : cacher ses numéros", "V/F IA : imiter une voix", "V/F IA : code de carte",
+  "V/F IA : fausse vidéo", "V/F IA : donner des détails", "V/F IA : remplacer le médecin", "V/F IA : abonnement payant"]
+STAT_VF_CHUTES = ["V/F chutes : se lever vite", "V/F chutes : médicaments", "V/F chutes : trop tard pour bouger",
+  "V/F chutes : attendre au sol", "V/F chutes : chaussures fermées"]
+for _l, _s in ((ARNAQUES, STAT_ARNAQUES), (CHAT, STAT_CHAT), (VF_IA, STAT_VF_IA), (VF_CHUTES, STAT_VF_CHUTES)):
+    for _q, _n in zip(_l, _s): _q["stat"] = _n
