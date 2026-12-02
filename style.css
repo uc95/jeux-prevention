@@ -142,11 +142,8 @@ p { margin: 0.5em 0; }
 .mission { margin-top: 18px; background: #FFF6D6; border: 3px dashed var(--orange-fonce); border-radius: 18px; padding: 16px 18px; }
 .mission .titre-mission { font-weight: 900; font-size: 1.1em; margin: 0; }
 .compteur { font-weight: 800; }
-button.indice {
-  font: inherit; color: inherit; background: none; border: none; padding: 0 2px; margin: 0;
-  cursor: pointer; border-radius: 6px; text-align: inherit; line-height: inherit; display: inline;
-}
-button.indice:hover { background: rgba(243,146,0,.18); }
+.indice { border-radius: 4px; }
+.en-chasse, .en-chasse * { cursor: pointer; }
 .indice.trouve { color: var(--bleu-nuit) !important; background: var(--jaune) !important; box-shadow: 0 0 0 3px var(--orange-fonce); cursor: default; }
 .indice .pastille, .pastille {
   display: inline-block; min-width: 1.5em; height: 1.5em; line-height: 1.5em; border-radius: 1em;
@@ -202,7 +199,7 @@ button.indice:hover { background: rgba(243,146,0,.18); }
 .mail .corps-mail { padding: 14px 16px 18px; }
 .mail .logo-faux { display: inline-block; background: #0C419A; color: #fff; font-weight: 900; padding: 4px 10px; border-radius: 6px; font-size: .75em; margin-bottom: 8px; }
 .faux-bouton { display: inline-block; margin-top: 12px; background: #0C419A; color: #fff; font-weight: 800; padding: 10px 18px; border-radius: 10px; }
-.faux-bouton button.indice { color: #fff; }
+.faux-bouton .indice { color: #fff; }
 
 /* Vidéo */
 .video { max-width: 600px; margin: 6px auto; background: #0F172A; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(31,42,68,.25); color: #fff; }
@@ -239,10 +236,9 @@ button.indice:hover { background: rgba(243,146,0,.18); }
 .proposition .icone-prop { font-size: 1.3em; }
 
 /* ===== Salon ===== */
-.salon-cadre { position: relative; border-radius: 22px; overflow: hidden; border: 3px solid var(--bord); background: #F6E7D2; }
+.salon-cadre { cursor: pointer; position: relative; border-radius: 22px; overflow: hidden; border: 3px solid var(--bord); background: #F6E7D2; }
 .salon-cadre svg { display: block; width: 100%; height: auto; }
 .zone { position: absolute; background: transparent; border: 0; padding: 0; cursor: pointer; border-radius: 16px; }
-.zone:hover { background: rgba(255,255,255,.18); }
 .zone:focus-visible { outline: 5px solid var(--bleu-nuit); box-shadow: 0 0 0 9px var(--jaune); }
 .zone.trouve { border: 5px solid var(--vert); background: rgba(34,112,58,.12); }
 .zone.sans-danger { border: 4px dashed var(--bleu); }

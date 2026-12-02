@@ -439,13 +439,20 @@
       actions.appendChild(montrer);
       actions.appendChild(suite);
 
+      // Les indices restent du texte normal (aucun effet au survol) : il faut vraiment les chercher.
+      // Pour le clavier et les lecteurs d'écran, ce sont des boutons (role="button").
       ctx.indices.forEach(function (x, k) {
-        var b = el('button', { class: 'indice', type: 'button', text: x.data.t, onclick: function (e) { e.stopPropagation(); trouver(k, true); } });
+        var b = el('span', { class: 'indice', role: 'button', tabindex: '0', text: x.data.t });
+        b.addEventListener('click', function (e) { e.stopPropagation(); trouver(k, true); });
+        b.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); trouver(k, true); }
+        });
         x.noeud.replaceWith(b);
         x.noeud = b;
       });
+      sup.classList.add('en-chasse');
       sup.addEventListener('click', function (e) {
-        if (trouves < total && !e.target.closest('button.indice')) { son('neutre'); toast(T.pasIndice); }
+        if (trouves < total && !e.target.closest('.indice')) { son('neutre'); toast(T.pasIndice); }
       });
 
       function trouver(k, parJoueur) {
@@ -465,7 +472,7 @@
           if (trouves === total) { son('bon'); lire.push(T.indicesTous); }
           aLire(lire);
         }
-        if (trouves === total) { if (montrer.parentNode) montrer.remove(); }
+        if (trouves === total) { if (montrer.parentNode) montrer.remove(); sup.classList.remove('en-chasse'); }
       }
     }
 
