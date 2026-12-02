@@ -21,6 +21,18 @@ var RESULTATS = ['', 'juste', 'faux', 'oui', 'non', 'nsp', 'ecouter', 'lecture-a
 var ENTETES = ['Date', 'Semaine', 'Jeu', 'Type', 'Question', 'Résultat', 'Valeur', 'Max', 'Juste (1/0)', 'Provenance'];
 
 /* ------------------------------------------------------------------ Installation */
+// Reconstruit le tableau de bord du fichier existant et vide les lignes de test.
+function reparerTableauDeBord() {
+  var id = PropertiesService.getScriptProperties().getProperty('SHEET_ID');
+  if (!id) { installer(); return; }
+  var ss = SpreadsheetApp.openById(id);
+  var ev = ss.getSheetByName('Événements');
+  if (ev && ev.getLastRow() > 1 && ev.getLastRow() <= 10) ev.deleteRows(2, ev.getLastRow() - 1);
+  ['Tableau de bord', 'Mode d’emploi'].forEach(function (n) { var f = ss.getSheetByName(n); if (f) ss.deleteSheet(f); });
+  construire(ss);
+  Logger.log('Tableau de bord reconstruit : ' + ss.getUrl());
+}
+
 function installer() {
   var props = PropertiesService.getScriptProperties();
   if (props.getProperty('SHEET_ID')) {
@@ -28,20 +40,28 @@ function installer() {
     return;
   }
   var ss = SpreadsheetApp.create(NOM_FICHIER);
-  ss.setSpreadsheetLocale('fr_FR');
   ss.setSpreadsheetTimeZone('Europe/Paris');
   props.setProperty('SHEET_ID', ss.getId());
+  construire(ss);
+  Logger.log('Google Sheet créé : ' + ss.getUrl());
+}
 
+// Les formules s'écrivent au format anglais (virgules), puis le fichier repasse en français.
+function construire(ss) {
+  ss.setSpreadsheetLocale('en_US');
   var ORANGE = '#F39200', CREME = '#FFF8F0', NUIT = '#1F2A44', CARTE = '#FFEBD2';
 
   // --- Événements (données brutes)
-  var ev = ss.getSheets()[0].setName('Événements');
+  var ev = ss.getSheetByName('Événements');
+  if (!ev) {
+  ev = ss.getSheets()[0].setName('Événements');
   ev.getRange(1, 1, 1, ENTETES.length).setValues([ENTETES]).setFontWeight('bold').setBackground(NUIT).setFontColor('#FFFFFF');
   ev.setFrozenRows(1);
   ev.getRange('A:B').setNumberFormat('dd/MM/yyyy');
   ev.setColumnWidths(1, ENTETES.length, 120);
   ev.setColumnWidth(5, 260);
   ev.getRange(1, 1, 1, ENTETES.length).protect().setWarningOnly(true);
+  }
 
   // --- Tableau de bord
   var tb = ss.insertSheet('Tableau de bord', 0);
@@ -76,29 +96,29 @@ function installer() {
 
   // Par jeu (A8)
   titre('A7', 'Par jeu');
-  tb.getRange('A8').setFormula('=QUERY(' + R + ",\"select C, count(D) where D = 'debut' and C <> '' group by C order by count(D) desc label C 'Jeu', count(D) 'Parties commencées'\",0)");
-  tb.getRange('D8').setFormula('=QUERY(' + R + ",\"select C, sum(G)/sum(H) where D = 'fin' group by C label C 'Jeu', sum(G)/sum(H) 'Score moyen'\",0)");
+  tb.getRange('A8').setFormula('=IFERROR(QUERY(' + R + ",\"select C, count(D) where D = 'debut' and C <> '' group by C order by count(D) desc label C 'Jeu', count(D) 'Parties commencées'\",0),\"Pas encore de données\")");
+  tb.getRange('D8').setFormula('=IFERROR(QUERY(' + R + ",\"select C, sum(G)/sum(H) where D = 'fin' group by C label C 'Jeu', sum(G)/sum(H) 'Score moyen'\",0),\"Pas encore de données\")");
 
   // Questions les plus difficiles (A16)
   titre('A15', 'Les questions, de la plus difficile à la plus facile');
-  tb.getRange('A16').setFormula('=QUERY(' + R + ",\"select E, C, count(I), avg(I) where D = 'reponse' and E <> '' group by E, C order by avg(I) asc label E 'Question', C 'Jeu', count(I) 'Réponses', avg(I) 'Bonnes réponses'\",0)");
+  tb.getRange('A16').setFormula('=IFERROR(QUERY(' + R + ",\"select E, C, count(I), avg(I) where D = 'reponse' and E <> '' group by E, C order by avg(I) asc label E 'Question', C 'Jeu', count(I) 'Réponses', avg(I) 'Bonnes réponses'\",0),\"Pas encore de données\")");
   tb.getRange('D17:D60').setNumberFormat('0%');
   tb.getRange('E9:E14').setNumberFormat('0%');
 
   // Mission loupe (G16)
   titre('G15', 'Mission loupe : indices trouvés');
-  tb.getRange('G16').setFormula('=QUERY(' + R + ",\"select E, sum(G)/sum(H) where D = 'indices' group by E order by sum(G)/sum(H) asc label E 'Message', sum(G)/sum(H) 'Indices trouvés'\",0)");
+  tb.getRange('G16').setFormula('=IFERROR(QUERY(' + R + ",\"select E, sum(G)/sum(H) where D = 'indices' group by E order by sum(G)/sum(H) asc label E 'Message', sum(G)/sum(H) 'Indices trouvés'\",0),\"Pas encore de données\")");
   tb.getRange('H17:H40').setNumberFormat('0%');
 
   // Par semaine, provenance, atelier, options (A64…)
   titre('A63', 'Visites par semaine');
-  tb.getRange('A64').setFormula('=QUERY(' + R + ",\"select B, count(D) where D = 'visite' group by B order by B label B 'Semaine du', count(D) 'Visites'\",0)");
+  tb.getRange('A64').setFormula('=IFERROR(QUERY(' + R + ",\"select B, count(D) where D = 'visite' group by B order by B label B 'Semaine du', count(D) 'Visites'\",0),\"Pas encore de données\")");
   titre('D63', 'Provenance');
-  tb.getRange('D64').setFormula('=QUERY(' + R + ",\"select J, count(D) where D = 'visite' group by J order by count(D) desc label J 'Provenance', count(D) 'Visites'\",0)");
+  tb.getRange('D64').setFormula('=IFERROR(QUERY(' + R + ",\"select J, count(D) where D = 'visite' group by J order by count(D) desc label J 'Provenance', count(D) 'Visites'\",0),\"Pas encore de données\")");
   titre('G63', 'A participé à un atelier ?');
-  tb.getRange('G64').setFormula('=QUERY(' + R + ",\"select F, count(D) where D = 'atelier' group by F label F 'Réponse', count(D) 'Personnes'\",0)");
+  tb.getRange('G64').setFormula('=IFERROR(QUERY(' + R + ",\"select F, count(D) where D = 'atelier' group by F label F 'Réponse', count(D) 'Personnes'\",0),\"Pas encore de données\")");
   titre('J63', 'Options d’accessibilité');
-  tb.getRange('J64').setFormula('=QUERY(' + R + ",\"select F, count(D) where D = 'option' group by F label F 'Option', count(D) 'Utilisations'\",0)");
+  tb.getRange('J64').setFormula('=IFERROR(QUERY(' + R + ",\"select F, count(D) where D = 'option' group by F label F 'Option', count(D) 'Utilisations'\",0),\"Pas encore de données\")");
   ['A8:B8', 'D8:E8', 'A16:D16', 'G16:H16', 'A64:B64', 'D64:E64', 'G64:H64', 'J64:K64'].forEach(entete);
   tb.getRange('A64:A120').setNumberFormat('dd/MM/yyyy');
 
@@ -136,7 +156,8 @@ function installer() {
   me.getRange('A1').setFontSize(16).setFontWeight('bold');
   me.getRange('A1:A12').setWrap(true);
 
-  Logger.log('Google Sheet créé : ' + ss.getUrl());
+  SpreadsheetApp.flush();
+  ss.setSpreadsheetLocale('fr_FR');
 }
 
 /* ------------------------------------------------------------------ Réception */
