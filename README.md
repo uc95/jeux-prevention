@@ -6,29 +6,33 @@ Petits jeux en ligne pour les seniors, en prolongement des ateliers de préventi
 
 | Page | Jeu |
 |---|---|
-| `arnaques.html` | « Arnaque ou pas ? » : 10 messages (SMS, appels, mails, porte) |
-| `chutes.html` | « Repérez les dangers » dans un salon, puis 5 questions vrai ou faux |
-| `ia.html` | « L’IA : vrai ou faux ? » : 8 questions |
+| `arnaques.html` | « Arnaque ou pas ? » : 10 messages réalistes (SMS, appels, mails, vidéo, porte), puis la « mission loupe » pour trouver les indices, et « que faites-vous ? » |
+| `chutes.html` | Le salon piégé (6 dangers et 3 objets sans danger), les étapes pour se relever, puis 5 questions vrai ou faux |
+| `ia.html` | Une discussion simulée avec une IA (6 situations), puis 8 questions vrai ou faux |
 | `numeros.html` | Numéros utiles (17, 15, 112, 114, 33700, 17Cyber) |
+| `accessibilite.html` | Comment utiliser le site avec la lecture à voix haute ou un lecteur d’écran |
 
-Le QR code qui mène au site est dans `img/qr-site.png`.
+QR codes : `img/qr-site.png` (le site) et `img/qr-questionnaire-ia.png` (le questionnaire de l’atelier IA).
 
-## Principes
+## Accessibilité
 
-- Gros caractères, fort contraste, gros boutons, aucun chrono.
-- Bouton **A+** pour agrandir le texte, bouton **🔊 Écouter** pour la lecture à voix haute.
-- Pas d’inscription, pas de cookies, aucune donnée collectée, aucun service extérieur.
+- Gros caractères, fort contraste, gros boutons, aucun chrono, étoiles et petits sons pour encourager.
+- **Écouter** lit la question, les réponses et les explications avec des fichiers audio enregistrés à l’avance (`audio/`) : ça marche sur tous les appareils, même sans voix installée. **Lecture auto** lit chaque nouvelle étape toute seule.
+- Compatible lecteurs d’écran (VoiceOver, TalkBack, NVDA, Narrateur) et clavier : tout est en boutons, le focus va sur chaque explication, les dessins décoratifs sont masqués, un lien « Aller au contenu ».
+- Vérifié avec axe-core (WCAG 2.1 AA) : aucune erreur.
+- Pas d’inscription, pas de cookies, aucune donnée collectée.
 
-## Modifier le site
+## Modifier le contenu
 
-Tout est en HTML, CSS et JavaScript simples, sans outil à installer :
+Les pages HTML et les fichiers audio sont **générés** : ne les modifiez pas à la main.
 
-- `style.css` : couleurs et mise en page ;
-- `app.js` : boutons A+ et Écouter, et le moteur des quiz ;
-- les questions sont écrites directement dans chaque page (`questions: [...]`), avec la bonne réponse et l’explication.
+1. Modifiez les textes dans `outils/contenu.py`. Les indices de la « mission loupe » s’écrivent `[[texte affiché|titre de l’indice|explication]]`.
+2. Installez la synthèse vocale : `pip install piper-tts`, et placez la voix `fr_FR-siwis-medium.onnx` et `fr_FR-siwis-medium.onnx.json` dans `outils/voix/`. On les trouve dans les voix Piper (rhasspy/piper-voices).
+3. Lancez `python3 outils/build.py`. Seules les phrases nouvelles ou modifiées sont enregistrées.
+4. Poussez sur `main` : GitHub Pages publie en une ou deux minutes.
 
-Pour ajouter une question, copiez un bloc `{ ... }` existant dans la page et changez le texte. Les modifications poussées sur la branche `main` sont publiées automatiquement par GitHub Pages en une ou deux minutes.
+Les moteurs de jeu sont dans `app.js`, l’apparence dans `style.css`.
 
-## Publication
+## Crédits
 
-GitHub Pages : *Settings → Pages → Build and deployment → Deploy from a branch → `main` / `(root)`*.
+Voix : « Siwis », voix française libre de Piper, sous licence Creative Commons Attribution 4.0.
