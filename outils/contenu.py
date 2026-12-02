@@ -3,6 +3,7 @@
 
 T = {
     "pasDeVoix": "La lecture à voix haute n’a pas pu démarrer sur cet appareil. Vérifiez que le son est allumé.",
+    "toucherEncore": "Votre appareil a bloqué le son : appuyez encore une fois sur Écouter.",
     "question": "Question {i} sur {n}.",
     "situation": "Situation {i} sur {n}.",
     "etape": "Étape {i} sur {n}.",

@@ -152,7 +152,7 @@
       lecteur.src = 'audio/' + fichier;
       var p = lecteur.play();
       if (p && p.catch) p.catch(function (e) {
-        if (e && e.name === 'NotAllowedError') { arreter(); return; }
+        if (e && e.name === 'NotAllowedError') { arreter(); toast(T.toucherEncore); return; }
         synthese(partEnCours);
       });
     } else {
