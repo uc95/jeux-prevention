@@ -20,7 +20,17 @@ QR codes : `img/qr-site.png` (le site) et `img/qr-questionnaire-ia.png` (le ques
 - **Écouter** lit la question, les réponses et les explications avec des fichiers audio enregistrés à l’avance (`audio/`) : ça marche sur tous les appareils, même sans voix installée. **Lecture auto** lit chaque nouvelle étape toute seule.
 - Compatible lecteurs d’écran (VoiceOver, TalkBack, NVDA, Narrateur) et clavier : tout est en boutons, le focus va sur chaque explication, les dessins décoratifs sont masqués, un lien « Aller au contenu ».
 - Vérifié avec axe-core (WCAG 2.1 AA) : aucune erreur.
-- Pas d’inscription, pas de cookies, aucune donnée collectée.
+- Pas d’inscription, pas de cookies.
+
+## Statistiques anonymes
+
+Le site envoie des statistiques anonymes au Google Sheet « Stats – Jeux de prévention (anonymes) » du compte Unis-Cité (prevuc95), via le script Apps Script `outils/stats.gs` (projet « Stats anonymes – Jeux de prévention »).
+
+- Envoyé : jeu, juste/faux par question, indices trouvés, score, date du jour, provenance (`?src=atelier-…` des QR codes des diaporamas), réponse à « Avez-vous participé à un atelier ? », options d’accessibilité utilisées.
+- Jamais envoyé : nom, adresse IP, identifiant, cookie, texte libre. Le script refuse toute valeur non prévue.
+- Les visiteurs peuvent refuser sur la page Accessibilité ; « Ne pas me pister » est respecté.
+- QR codes par atelier : `img/qr-site-atelier-arnaques.png`, `img/qr-site-atelier-chutes.png`, `img/qr-site-atelier-ia.png`.
+- Pour couper les statistiques : vider `STATS_URL` dans `outils/contenu.py` et relancer `outils/build.py`.
 
 ## Modifier le contenu
 
