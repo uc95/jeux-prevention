@@ -15,9 +15,18 @@
  */
 
 var NOM_FICHIER = 'Stats – Jeux de prévention (anonymes)';
-var JEUX = ['accueil', 'arnaques', 'chutes', 'ia', 'numeros', 'accessibilite'];
+// Pages et modules du site (généré par outils/build.py).
+var JEUX = [
+  'accessibilite', 'accueil', 'achats', 'achats-annonces', 'arnaques',
+  'arnaques-sms', 'arnaques-tel', 'atelier', 'chutes', 'chutes-relever',
+  'chutes-salon', 'chutes-vf', 'demarchage', 'demarchage-droits', 'demarches',
+  'demarches-sites', 'gestes', 'gestes-33700', 'gestes-bloquer', 'gestes-site',
+  'ia', 'ia-discussion', 'ia-vf', 'messageries', 'messageries-whatsapp',
+  'motsdepasse', 'motsdepasse-vf', 'numeros'
+];
 var TYPES = ['visite', 'debut', 'reponse', 'indices', 'fin', 'atelier', 'option'];
-var RESULTATS = ['', 'juste', 'faux', 'oui', 'non', 'nsp', 'ecouter', 'lecture-auto', 'agrandir', 'sons-coupes'];
+var RESULTATS = ['', 'juste', 'faux', 'oui', 'non', 'nsp', 'ecouter', 'lecture-auto', 'agrandir', 'sons-coupes',
+  'vitesse-voix', 'facile-a-lire', 'police-dyslexie', 'installation'];
 var ENTETES = ['Date', 'Semaine', 'Jeu', 'Type', 'Question', 'Résultat', 'Valeur', 'Max', 'Juste (1/0)', 'Provenance'];
 
 /* ------------------------------------------------------------------ Installation */

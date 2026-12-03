@@ -4,13 +4,31 @@ Petits jeux en ligne pour les seniors, en prolongement des ateliers de préventi
 
 **Adresse du site :** https://uc95.github.io/jeux-prevention/
 
-| Page | Jeu |
+Le site est découpé en **9 thèmes** et **15 modules courts** (5 à 10 minutes chacun). Chaque module est **validé** à partir de 60 % des étoiles. La progression est gardée dans le navigateur (stockage local, rien n’est envoyé) et s’affiche sur l’accueil.
+
+| Thème (page) | Modules |
 |---|---|
-| `arnaques.html` | « Arnaque ou pas ? » : 10 messages réalistes (SMS, appels, mails, vidéo, porte), puis la « mission loupe » pour trouver les indices, et « que faites-vous ? » |
-| `chutes.html` | Le salon piégé (6 dangers et 3 objets sans danger), les étapes pour se relever, puis 5 questions vrai ou faux |
-| `ia.html` | Une discussion simulée avec une IA (6 situations), puis 8 questions vrai ou faux |
-| `numeros.html` | Numéros utiles (17, 15, 112, 114, 33700, 17Cyber) |
-| `accessibilite.html` | Comment utiliser le site avec la lecture à voix haute ou un lecteur d’écran |
+| `arnaques.html` | Arnaques par SMS et mail · Arnaques au téléphone |
+| `chutes.html` | Le salon piégé · Se relever après une chute · Vrai ou faux |
+| `ia.html` | Discuter avec une IA · Vrai ou faux |
+| `demarches.html` | Trouver le vrai site officiel (démarches administratives) |
+| `achats.html` | Petites annonces et faux sites |
+| `messageries.html` | Pièges sur WhatsApp |
+| `motsdepasse.html` | Mots de passe : vrai ou faux |
+| `demarchage.html` | Démarchage : vos droits (règles en vigueur fin 2026) |
+| `gestes.html` | Bons gestes en simulation : signaler au 33700 · bloquer un numéro · trouver le site officiel |
+
+Les modules sont générés en `m-<module>.html`. Les questions sont **tirées au hasard** à chaque partie (« Rejouer avec d’autres questions »).
+
+Autres pages : `numeros.html` (numéros utiles), `atelier.html` (mode atelier), `accessibilite.html` (réglages, statistiques, progression, installation).
+
+## Mode atelier (projection)
+
+`atelier.html` ouvre chaque module avec `?projection=1` : texte très grand, bouton plein écran, ligne « Votez à main levée » sous chaque question. En projection, la progression n’est pas enregistrée et seules les visites, débuts et fins de module partent dans les statistiques (provenance « projection »).
+
+## Application installable
+
+Le site s’installe comme une application (Android, ordinateur avec Chrome ou Edge ; sur iPhone : Partager → « Sur l’écran d’accueil »). Il marche ensuite hors connexion pour les pages et les sons déjà ouverts (`sw.js`, `manifest.webmanifest`).
 
 QR codes : `img/qr-site.png` (le site) et `img/qr-questionnaire-ia.png` (le questionnaire de l’atelier IA).
 
@@ -20,6 +38,7 @@ QR codes : `img/qr-site.png` (le site) et `img/qr-questionnaire-ia.png` (le ques
 - **Écouter** lit la question, les réponses et les explications avec des fichiers audio enregistrés à l’avance (`audio/`) : ça marche sur tous les appareils, même sans voix installée. **Lecture auto** lit chaque nouvelle étape toute seule.
 - Compatible lecteurs d’écran (VoiceOver, TalkBack, NVDA, Narrateur) et clavier : tout est en boutons, le focus va sur chaque explication, les dessins décoratifs sont masqués, un lien « Aller au contenu ».
 - Vérifié avec axe-core (WCAG 2.1 AA) : aucune erreur.
+- **Réglages** : vitesse de la voix (lente, normale, rapide), **Facile à lire** (explications courtes, une phrase par ligne ; inspiré du FALC, non validé officiellement), **police pour la dyslexie** (OpenDyslexic), sons, lecture auto.
 - Pas d’inscription, pas de cookies.
 
 ## Statistiques anonymes
@@ -30,13 +49,14 @@ Le site envoie des statistiques anonymes au Google Sheet « Stats – Jeux de pr
 - Jamais envoyé : nom, adresse IP, identifiant, cookie, texte libre. Le script refuse toute valeur non prévue.
 - Les visiteurs peuvent refuser sur la page Accessibilité ; « Ne pas me pister » est respecté.
 - QR codes par atelier : `img/qr-site-atelier-arnaques.png`, `img/qr-site-atelier-chutes.png`, `img/qr-site-atelier-ia.png`.
+- Si vous ajoutez un module, ajoutez son identifiant à la liste `JEUX` de `outils/stats.gs` et republiez le script (Déployer → Gérer les déploiements → modifier → nouvelle version).
 - Pour couper les statistiques : vider `STATS_URL` dans `outils/contenu.py` et relancer `outils/build.py`.
 
 ## Modifier le contenu
 
 Les pages HTML et les fichiers audio sont **générés** : ne les modifiez pas à la main.
 
-1. Modifiez les textes dans `outils/contenu.py`. Les indices de la « mission loupe » s’écrivent `[[texte affiché|titre de l’indice|explication]]`.
+1. Modifiez les textes dans `outils/contenu.py` (questions de base) et `outils/modules.py` (thèmes, modules, simulations, versions « Facile à lire »). Les indices de la « mission loupe » s’écrivent `[[texte affiché|titre de l’indice|explication]]`.
 2. Installez la synthèse vocale : `pip install piper-tts`, et placez la voix `fr_FR-siwis-medium.onnx` et `fr_FR-siwis-medium.onnx.json` dans `outils/voix/`. On les trouve dans les voix Piper (rhasspy/piper-voices).
 3. Lancez `python3 outils/build.py`. Seules les phrases nouvelles ou modifiées sont enregistrées.
 4. Poussez sur `main` : GitHub Pages publie en une ou deux minutes.
@@ -46,3 +66,4 @@ Les moteurs de jeu sont dans `app.js`, l’apparence dans `style.css`.
 ## Crédits
 
 Voix : « Siwis », voix française libre de Piper, sous licence Creative Commons Attribution 4.0.
+Police : OpenDyslexic, sous licence SIL Open Font License (`fonts/OFL-OpenDyslexic.txt`).

@@ -186,7 +186,7 @@ p { margin: 0.5em 0; }
 .appel .refuser { background: #DC2626; }
 .appel .accepter { background: #16A34A; animation: sonne 1.4s infinite; }
 .paroles { max-width: 560px; margin: 14px auto 0; background: var(--carte); border-radius: 18px; padding: 12px 16px; position: relative; }
-.paroles .qui { font-size: .78em; font-weight: 800; color: var(--orange-fonce); margin: 0 0 2px; }
+.paroles .qui { font-size: .78em; font-weight: 800; color: #92400E; margin: 0 0 2px; }
 
 /* Mail */
 .mail { max-width: 640px; margin: 6px auto; background: #fff; border: 3px solid #CBD5E1; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(31,42,68,.15); }
@@ -291,3 +291,99 @@ footer nav a { margin: 0 8px; display: inline-block; padding: 6px 2px; }
   .telephone { border-width: 9px; }
 }
 .question-atelier { text-align: left; margin-top: 18px; }
+
+/* ===== Police adaptée à la dyslexie (OpenDyslexic, licence SIL OFL) ===== */
+@font-face { font-family: 'OpenDyslexic'; src: url('fonts/opendyslexic-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'OpenDyslexic'; src: url('fonts/opendyslexic-latin-700-normal.woff2') format('woff2'); font-weight: 700 900; font-display: swap; }
+html.dys body, html.dys button, html.dys .btn { font-family: 'OpenDyslexic', Verdana, sans-serif; letter-spacing: 0.03em; word-spacing: 0.12em; }
+html.dys body { line-height: 1.7; }
+html.dys .texte-explication, html.dys p, html.dys li { text-align: left; }
+
+/* ===== Facile à lire : une idée par ligne, plus d'espace ===== */
+html.falc .texte-explication { white-space: pre-line; line-height: 1.8; font-size: 1.05em; }
+html.falc .intro { color: var(--bleu-nuit); }
+
+/* ===== Réglages ===== */
+.reglages { background: var(--blanc); border-bottom: 3px solid var(--bord); padding: 14px 20px; }
+.reglages[hidden] { display: none; }
+.reglages .outils { max-width: 920px; margin: 0 auto; }
+.reglages p { max-width: 920px; margin: 0 auto 8px; font-weight: 800; }
+
+/* ===== Accueil et pages thème ===== */
+.etat { display: inline-block; font-size: 0.75em; font-weight: 800; border-radius: 999px; padding: 3px 12px; background: var(--carte); color: var(--gris); }
+.etat.valide { background: var(--vert-clair); color: var(--vert); }
+.etat.retenter { background: #FFF6D6; color: var(--orange-fonce); }
+.carte-jeu .duree { font-size: 0.75em; color: var(--gris); font-weight: 700; }
+.modules { display: grid; gap: 16px; margin: 20px 0; }
+.carte-module { display: flex; align-items: center; gap: 16px; text-align: left; flex-direction: row; justify-content: flex-start; padding: 18px 20px; }
+.carte-module .emoji { font-size: 2.4em; }
+.carte-module .infos { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.liens-bas { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0; }
+
+/* ===== Mode projection ===== */
+html.projection { font-size: calc(14px + 1.1vw); }
+html.projection body { --taille: calc(16px + 1.1vw); }
+html.projection footer, html.projection .evitement { display: none; }
+html.projection main { max-width: 1400px; }
+html.projection .telephone { max-width: min(560px, 90vw); }
+html.projection .choix { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+.vote { font-weight: 800; color: var(--orange-fonce); text-align: center; margin-top: 14px; }
+html.projection .bandeau-projection { background: var(--bleu-nuit); color: var(--blanc); padding: 8px 20px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-weight: 800; }
+.bandeau-projection .btn-outil { min-height: 44px; }
+
+/* ===== Page internet ===== */
+.navigateur { max-width: 640px; margin: 6px auto; background: #fff; border: 3px solid #CBD5E1; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(31,42,68,.15); }
+.barre-nav { background: #E2E8F0; padding: 8px 12px; display: flex; gap: 10px; align-items: center; }
+.barre-nav .points { display: inline-flex; gap: 5px; }
+.barre-nav .points i { width: .7em; height: .7em; border-radius: 50%; background: #94A3B8; display: inline-block; }
+.barre-nav .adresse { flex: 1; margin: 0; background: #fff; border-radius: 999px; padding: 4px 14px; font-size: .8em; font-weight: 700; word-break: break-all; }
+.page-site { padding: 16px 18px 20px; }
+.page-site .titre-site { font-weight: 900; font-size: 1.1em; margin-top: 0; }
+.drapeau { display: flex; width: 54px; height: 36px; margin-bottom: 10px; border: 1px solid #CBD5E1; }
+.drapeau i { flex: 1; }
+.drapeau i:nth-child(1) { background: #002395; } .drapeau i:nth-child(2) { background: #fff; } .drapeau i:nth-child(3) { background: #ED2939; }
+
+/* ===== Petite annonce ===== */
+.annonce { max-width: 560px; margin: 6px auto; background: #fff; border: 3px solid #CBD5E1; border-radius: 16px; overflow: hidden; display: grid; grid-template-columns: 140px 1fr; box-shadow: 0 10px 30px rgba(31,42,68,.15); }
+.photo-annonce { background: #F1F5F9; display: flex; align-items: center; justify-content: center; font-size: 3.4em; }
+.infos-annonce { padding: 12px 16px; }
+.infos-annonce p { margin: 2px 0; }
+.titre-annonce { font-weight: 800; }
+.prix-annonce { font-weight: 900; font-size: 1.3em; color: var(--orange-fonce); }
+.lieu-annonce { font-size: .8em; color: var(--gris); }
+.message-annonce { grid-column: 1 / -1; background: var(--carte); padding: 10px 16px; }
+.message-annonce .qui { font-size: .78em; font-weight: 800; color: #92400E; margin: 0; }
+@media (max-width: 560px) { .annonce { grid-template-columns: 90px 1fr; } .photo-annonce { font-size: 2.4em; } }
+
+/* ===== WhatsApp ===== */
+.telephone.whatsapp .sms-tete { background: #075E54; color: #fff; }
+.telephone.whatsapp .sms-tete .sous-nom, .telephone.whatsapp .sms-tete .retour-fleche { color: #E8F5E9; }
+.telephone.whatsapp .sms-corps { background: #ECE5DD; }
+.telephone.whatsapp .sms-bulle { background: #fff; }
+.telephone.whatsapp .sms-saisie b { background: #128C7E; }
+
+/* ===== Simulation (faux téléphone) ===== */
+.simu-tete { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: #F9FAFB; border-bottom: 1px solid #E5E7EB; font-weight: 900; }
+.simu-corps { padding: 12px; min-height: 260px; display: flex; flex-direction: column; gap: 10px; }
+.simu-texte { margin: 0; font-weight: 700; }
+.simu-requete { margin: 0; background: #fff; border: 2px solid #CBD5E1; border-radius: 999px; padding: 6px 14px; font-weight: 700; }
+.simu-options { display: flex; flex-direction: column; gap: 8px; }
+.simu-opt { font: inherit; color: var(--bleu-nuit); text-align: left; cursor: pointer; border: 2px solid transparent; min-height: 52px; }
+.simu-opt:hover { border-color: var(--orange); }
+.simu-opt.bon { border-color: var(--vert); background: var(--vert-clair) !important; }
+.simu-ligne, .simu-menu { background: #fff; border-radius: 14px; padding: 10px 14px; display: flex; flex-direction: column; box-shadow: 0 1px 0 #E5E7EB; }
+.simu-menu { border-radius: 10px; font-weight: 800; }
+.simu-label { font-weight: 800; }
+.simu-sous { font-size: .8em; color: var(--gris); }
+.simu-bulle { background: #E5E7EB; border-radius: 22px 22px 22px 6px; padding: 12px 16px; max-width: 92%; }
+.simu-bouton { background: var(--bleu); color: #fff; border-radius: 999px; padding: 10px 18px; font-weight: 800; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.simu-bouton .simu-sous { color: #E3EEFA; }
+.simu-resultat { background: #fff; border-radius: 12px; padding: 10px 14px; display: flex; flex-direction: column; gap: 2px; }
+.simu-tag { align-self: flex-start; font-size: .7em; font-weight: 900; background: #111827; color: #fff; border-radius: 6px; padding: 1px 8px; }
+.simu-url { font-size: .78em; color: #166534; }
+.simu-titre { color: #1D4ED8; font-weight: 800; text-decoration: underline; }
+.simu-dialogue .simu-texte { background: #fff; border-radius: 14px; padding: 14px; }
+.simu-corps .bulle-moi, .simu-corps .sms-bulle { margin: 0; }
+.etat-module { font-weight: 900; color: var(--orange-fonce); }
+.etat-module.valide { color: var(--vert); }
+.bandeau-projection { display: none; } html.projection .bandeau-projection { display: flex; }
