@@ -4,19 +4,22 @@ Petits jeux en ligne pour les seniors, en prolongement des ateliers de préventi
 
 **Adresse du site :** https://uc95.github.io/jeux-prevention/
 
-Le site est découpé en **9 thèmes** et **15 modules courts** (5 à 10 minutes chacun). Chaque module est **validé** à partir de 60 % des étoiles. La progression est gardée dans le navigateur (stockage local, rien n’est envoyé) et s’affiche sur l’accueil.
+Le site est découpé en **10 thèmes** et **26 modules courts** (2 à 4 minutes chacun). Chaque module est **validé** à partir de 60 % des étoiles. La progression est gardée dans le navigateur (stockage local, rien n’est envoyé) et s’affiche sur l’accueil.
 
 | Thème (page) | Modules |
 |---|---|
-| `arnaques.html` | Arnaques par SMS et mail · Arnaques au téléphone |
+| `arnaques.html` | Arnaques par SMS et mail · Arnaques au téléphone · Déjouer le faux conseiller bancaire (simulation) · Codes reçus par SMS · QR codes piégés · Arnaques aux sentiments |
 | `chutes.html` | Le salon piégé · Se relever après une chute · Vrai ou faux |
-| `ia.html` | Discuter avec une IA · Vrai ou faux |
+| `ia.html` | Discuter avec une IA · Vrai ou faux · Voix et vidéos truquées |
 | `demarches.html` | Trouver le vrai site officiel (démarches administratives) |
 | `achats.html` | Petites annonces et faux sites |
 | `messageries.html` | Pièges sur WhatsApp |
 | `motsdepasse.html` | Mots de passe : vrai ou faux |
-| `demarchage.html` | Démarchage : vos droits (règles en vigueur fin 2026) |
-| `gestes.html` | Bons gestes en simulation : signaler au 33700 · bloquer un numéro · trouver le site officiel |
+| `demarchage.html` | Démarchage : vos droits (règles en vigueur fin 2026) · Faux agents à domicile |
+| `gestes.html` | Simulations : signaler au 33700 · bloquer un numéro · trouver le site officiel · fausse alerte virus · mises à jour · FranceConnect |
+| `urgences.html` | Appeler les secours (simulation) · Monoxyde de carbone : vrai ou faux |
+
+Les sources des faits (sites officiels, vérifiés le 3 décembre 2026) sont notées en tête de `outils/nouveaux.py` et dans les commentaires de `outils/modules.py`.
 
 Les modules sont générés en `m-<module>.html`. Les questions sont **tirées au hasard** à chaque partie (« Rejouer avec d’autres questions »).
 
@@ -56,7 +59,7 @@ Le site envoie des statistiques anonymes au Google Sheet « Stats – Jeux de pr
 
 Les pages HTML et les fichiers audio sont **générés** : ne les modifiez pas à la main.
 
-1. Modifiez les textes dans `outils/contenu.py` (questions de base) et `outils/modules.py` (thèmes, modules, simulations, versions « Facile à lire »). Les indices de la « mission loupe » s’écrivent `[[texte affiché|titre de l’indice|explication]]`.
+1. Modifiez les textes dans `outils/contenu.py` (questions de base) et `outils/modules.py` (thèmes, modules, simulations, versions « Facile à lire ») et `outils/nouveaux.py` (modules de décembre 2026). Les indices de la « mission loupe » s’écrivent `[[texte affiché|titre de l’indice|explication]]`.
 2. Installez la synthèse vocale : `pip install piper-tts`, et placez la voix `fr_FR-siwis-medium.onnx` et `fr_FR-siwis-medium.onnx.json` dans `outils/voix/`. On les trouve dans les voix Piper (rhasspy/piper-voices).
 3. Lancez `python3 outils/build.py`. Seules les phrases nouvelles ou modifiées sont enregistrées.
 4. Poussez sur `main` : GitHub Pages publie en une ou deux minutes.

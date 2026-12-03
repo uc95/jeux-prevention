@@ -37,6 +37,11 @@ def prononcer(s):
     s = re.sub(r'\b[\w-]+(?:\.(?:info|com|fr|gouv))+\b', adresse, s)
     s = re.sub(r'\bameli\b', 'améli', s)
     s = re.sub(r'\bIA\b', 'intelligence artificielle', s)
+    s = re.sub(r'\bQR\b', 'ku-erre', s).replace('cfspart', 'cé effe esse part').replace('Wi-Fi', 'wifi')
+    s = re.sub(r'\bMSA\b', 'emme, esse, a', s)
+    s = s.replace('FranceConnect', 'France Connècte').replace('impots', 'impôts')
+    s = re.sub(r'\bgouv\b', 'gouve', s)
+    s = re.sub(r'\bANTS\b', 'a-enne-té-esse', s)
     s = re.sub(r'\bSMS\b', 'esse-aime-esse', s)
     s = re.sub(r'\b([A-ZÉÈ]{4,})\b', lambda m: m.group(1).capitalize(), s)
     s = re.sub(r'\s+', ' ', s).strip()
@@ -73,6 +78,8 @@ def preparer_support(s):
         lect = [f"Message WhatsApp de {plat(s['de'])}.", plat(s['texte'])]
     elif s['type'] == 'site':
         lect = [f"Page internet à l’adresse {plat(s['adresse'])}.", plat(s['titre']), plat(s['texte'])] + ([f"Bouton : {plat(s['bouton'])}."] if s.get('bouton') else [])
+    elif s['type'] == 'qr':
+        lect = [f"{s.get('lieu','')} : une affiche avec un QR code.", plat(s['titre']), plat(s['texte']), f"En le scannant, le téléphone ouvre l’adresse : {plat(s['adresse'])}."]
     elif s['type'] == 'annonce':
         lect = [f"Petite annonce : {plat(s['titre'])}, prix {plat(s['prix'])}, {s.get('lieu','')}.", f"Vendeur : {plat(s['de'])}."] + ([f"Message du vendeur : {plat(s['message'])}"] if s.get('message') else [])
     indices = []

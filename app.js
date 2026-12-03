@@ -445,6 +445,28 @@
       ])
     ]);
   };
+  // Petit QR code décoratif (motif fixe, il ne mène nulle part).
+  function svgQR() {
+    var n = 21, r = '', graine = 7;
+    function oeil(x, y) { return '<rect x="' + x + '" y="' + y + '" width="7" height="7" fill="#111827"/><rect x="' + (x + 1) + '" y="' + (y + 1) + '" width="5" height="5" fill="#fff"/><rect x="' + (x + 2) + '" y="' + (y + 2) + '" width="3" height="3" fill="#111827"/>'; }
+    for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
+      if ((x < 8 && y < 8) || (x > 12 && y < 8) || (x < 8 && y > 12)) continue;
+      graine = (graine * 73 + 41) % 101;
+      if (graine % 2) r += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="#111827"/>';
+    }
+    return '<svg viewBox="-1 -1 23 23" class="qr-dessin"><rect x="-1" y="-1" width="23" height="23" fill="#fff"/>' + oeil(0, 0) + oeil(14, 0) + oeil(0, 14) + r + '</svg>';
+  }
+  maquettes.qr = function (s, ctx) {
+    return el('div', { class: 'affiche-qr', role: 'group', 'aria-label': 'Affiche avec un QR code' }, [
+      el('p', { class: 'lieu-qr' }, [deco('span', { text: (s.emoji || '📍') + ' ' }), s.lieu || '']),
+      el('div', { class: 'carte-qr' }, [
+        deco('div', { class: 'qr-image', html: svgQR() }),
+        el('div', null, [el('p', { class: 'titre-qr' }, [segments(s.titre, ctx)]), el('p', null, [segments(s.texte, ctx)])])
+      ]),
+      el('div', { class: 'ouvre-qr' }, [el('p', { class: 'qui', text: 'En scannant, votre téléphone ouvre :' }),
+        el('p', { class: 'adresse' }, [deco('span', { text: '🌐 ' }), vh('Adresse : '), segments(s.adresse, ctx)])])
+    ]);
+  };
   maquettes.annonce = function (s, ctx) {
     return el('div', { class: 'annonce', role: 'group', 'aria-label': 'Petite annonce' }, [
       deco('div', { class: 'photo-annonce', text: s.photo || '📦' }),

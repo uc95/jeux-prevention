@@ -387,3 +387,26 @@ html.projection .bandeau-projection { background: var(--bleu-nuit); color: var(-
 .etat-module { font-weight: 900; color: var(--orange-fonce); }
 .etat-module.valide { color: var(--vert); }
 .bandeau-projection { display: none; } html.projection .bandeau-projection { display: flex; }
+
+/* ===== QR codes ===== */
+.affiche-qr { max-width: 440px; margin: 0 auto; background: #FFFBEB; border: 3px solid #F59E0B; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.lieu-qr { margin: 0; font-weight: 800; color: #92400E; }
+.carte-qr { display: flex; gap: 14px; align-items: center; background: #fff; border-radius: 12px; padding: 12px; }
+.qr-image { flex: 0 0 96px; }
+.qr-dessin { width: 96px; height: 96px; display: block; }
+.titre-qr { margin: 0 0 4px; font-weight: 900; }
+.carte-qr p { margin: 0; }
+.ouvre-qr { background: #F3F4F6; border-radius: 12px; padding: 8px 12px; }
+.ouvre-qr .qui { margin: 0; font-size: .85em; font-weight: 800; color: #374151; }
+.ouvre-qr .adresse { margin: 4px 0 0; font-weight: 800; color: #166534; word-break: break-all; }
+@media (max-width: 420px) { .carte-qr { flex-direction: column; } }
+
+/* ===== Simulations : écran d'appel et alerte ===== */
+.simu-texte { white-space: pre-line; }
+.simu-corps.simu-appel { background: linear-gradient(#1F2937, #0F172A); }
+.simu-appel .simu-texte { color: #fff; text-align: center; font-size: 1.1em; padding: 10px 0; }
+.simu-corps.simu-alerte { background: #B91C1C; }
+.simu-alerte .simu-texte { color: #fff; font-weight: 900; text-align: center; font-size: 1.05em; padding: 6px 0; }
+.simu-alerte .simu-bouton { background: #fff; color: #7F1D1D; }
+.simu-appel .simu-bouton { background: #fff; color: var(--bleu-nuit); }
+.simu-appel .simu-bouton .simu-sous, .simu-alerte .simu-bouton .simu-sous { color: #4B5563; }

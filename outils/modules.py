@@ -13,7 +13,7 @@ T.update({
     "scorePre": "Score :",
     "sur": "sur",
     "moduleValide": "✔ Module validé !",
-    "moduleAretenter": "Module terminé. Il faut 6 bonnes réponses sur 10 pour le valider : rejouez quand vous voulez !",
+    "moduleAretenter": "Module terminé. Il faut un peu plus de bonnes réponses pour le valider : rejouez quand vous voulez !",
     "moduleSuivant": "Module suivant →",
     "retourTheme": "← Tous les modules du thème",
     "rejouerNouveau": "↺ Rejouer avec d’autres questions",
@@ -21,7 +21,7 @@ T.update({
     "simuBravo": "✔ Bien joué !",
     "simuPasCa": "Ce n’est pas ce bouton. Indice :",
 })
-PLAGES.update({"question": range(1, 11), "situation": range(1, 11), "etape": range(1, 11)})
+PLAGES.update({"question": range(1, 11), "situation": range(1, 11), "etape": range(1, 11), "reponseNum": 6})
 
 C_PIEGE = [
     {"id": "oui", "label": "C’est un piège", "icone": "⚠️", "classe": "btn-arnaque"},
@@ -456,6 +456,8 @@ for _s in (SIMU_33700, SIMU_BLOQUER, SIMU_SITE):
     for _i, _e in enumerate(_s["etapes"]):
         _e["stat"] = None  # rempli plus bas
 
+from nouveaux import *
+
 # ---------------------------------------------------------------- THÈMES ET MODULES
 NIVEAUX = [
  {"min": 0.85, "badge": "🏆", "titre": "Excellent !", "message": "Module validé avec les honneurs. Bravo !"},
@@ -469,7 +471,7 @@ def M(id, titre, emoji, type_, duree, intro, **k):
     d.update(k); return d
 
 THEMES = [
- {"id": "arnaques", "titre": "Les arnaques", "emoji": "📞", "sous": "SMS, mails, appels et porte", "modules": [
+ {"id": "arnaques", "titre": "Les arnaques", "emoji": "📞", "sous": "SMS, appels, codes, QR codes, rencontres", "modules": [
    M("arnaques-sms", "Arnaques par SMS et mail", "✉️", "quiz", "3 min",
      "Lisez chaque message et dites si c’est une arnaque. Puis jouez au détective : trouvez les indices !",
      consigne="Est-ce une arnaque ?", choix=CHOIX_ARNAQUE, tirage=5,
@@ -480,6 +482,20 @@ THEMES = [
      consigne="Est-ce une arnaque ?", choix=CHOIX_ARNAQUE, tirage=4,
      questions=[ARNAQUES[i] for i in (2, 6, 7, 8)] + ARNAQUES_TEL_PLUS,
      reflexes=["Au téléphone : je raccroche et je rappelle moi-même le numéro officiel.", "Je ne fais entrer personne sans rendez-vous.", "Un secret demandé, c’est une arnaque."]),
+   M("arnaques-banque", "Déjouer le faux conseiller bancaire", "🏦", "simulation", "2 min", SIMU_BANQUE["intro"], simu=SIMU_BANQUE,
+     reflexes=["Le numéro affiché peut être truqué : je raccroche.", "Je rappelle le numéro au dos de ma carte.", "Je ne donne jamais un code, ni ma carte."]),
+   M("arnaques-codes", "Codes reçus par SMS : je le donne ?", "🔢", "quiz", "3 min",
+     "Un code arrive par SMS. Dans chaque situation : je ne le donne pas, ou je peux l’utiliser moi-même ?",
+     consigne="Ce code, que faites-vous ?", choix=C_CODE, tirage=5, questions=CODES,
+     reflexes=["Un code ne se dit à personne, même à un proche ou à un conseiller.", "Je le tape moi-même, seulement pour ce que j’ai commencé moi-même.", "Un code reçu sans rien demander : je change mon mot de passe."]),
+   M("arnaques-qr", "QR codes piégés", "🔳", "quiz", "3 min",
+     "Parcmètre, boîte aux lettres, mail, restaurant : ce QR code est-il piégé ?",
+     consigne="Est-ce une arnaque ?", choix=CHOIX_ARNAQUE, tirage=5, questions=QR,
+     reflexes=["Avant d’ouvrir, je lis l’adresse qui s’affiche.", "Je ne scanne pas un QR code reçu par mail ou collé par-dessus.", "Un QR code qui demande ma carte : je me méfie."]),
+   M("arnaques-sentiments", "Arnaques aux sentiments", "💔", "quiz", "3 min",
+     "Rencontres en ligne : sincère ou arnaque ? Lisez les messages.",
+     consigne="Est-ce une arnaque ?", choix=CHOIX_ARNAQUE, tirage=5, questions=SENTIMENTS,
+     reflexes=["Je n’envoie jamais d’argent à quelqu’un que je n’ai jamais vu en vrai.", "Amour très rapide et refus de vidéo : je me méfie.", "J’en parle à un proche de confiance."]),
  ]},
  {"id": "chutes", "titre": "Les chutes", "emoji": "🏠", "sous": "Le salon piégé et les bons gestes", "modules": [
    M("chutes-salon", "Le salon piégé", "🛋️", "salon", "2 min",
@@ -500,6 +516,10 @@ THEMES = [
      reflexes=["Je donne des détails dans ma question.", "Je ne lui confie jamais de codes ni de numéros personnels.", "Je vérifie ce qu’elle dit sur un site officiel."]),
    M("ia-vf", "L’IA : vrai ou faux ?", "✔", "quiz", "2 min", "5 petites phrases sur l’intelligence artificielle. Vrai ou faux ?",
      consigne="Vrai ou faux ?", choix=CHOIX_VF, tirage=5, questions=VF_IA, reflexes=REFLEXES_IA[:4]),
+   M("ia-voix", "Voix et vidéos truquées", "🎭", "quiz", "3 min",
+     "Avec l’IA, on peut copier une voix ou un visage. Vrai proche ou arnaque ?",
+     consigne="Est-ce une arnaque ?", choix=CHOIX_ARNAQUE, tirage=5, questions=VOIX_IA,
+     reflexes=["Même si c’est sa voix : je raccroche et je rappelle mon proche.", "On choisit un mot de passe familial.", "Une célébrité qui vend un produit miracle : c’est une fausse vidéo."]),
  ]},
  {"id": "demarches", "titre": "Démarches en ligne", "emoji": "🏛️", "sous": "Faux sites administratifs et faux messages", "modules": [
    M("demarches-sites", "Vrai ou faux site officiel ?", "🔎", "quiz", "3 min",
@@ -524,10 +544,14 @@ THEMES = [
      consigne="Vrai ou faux ?", choix=CHOIX_VF, tirage=5, questions=MOTS_DE_PASSE,
      reflexes=["Un mot de passe long et différent pour chaque site.", "J’active la double authentification.", "Je ne donne jamais un code, à personne."]),
  ]},
- {"id": "demarchage", "titre": "Démarchage", "emoji": "🚪", "sous": "À la porte et au téléphone : vos droits", "modules": [
+ {"id": "demarchage", "titre": "Démarchage", "emoji": "🚪", "sous": "Vos droits et les faux agents à domicile", "modules": [
    M("demarchage-droits", "Démarchage : connaître ses droits", "⚖️", "quiz", "3 min", "Vendeurs à la porte, appels commerciaux : vrai, faux ou arnaque ?",
      consigne="Vrai ou faux ?", choix=CHOIX_VF, tirage=5, questions=DEMARCHAGE,
      reflexes=["Je ne paie rien à un vendeur à domicile pendant 7 jours.", "J’ai 14 jours pour changer d’avis.", "Je peux refuser d’ouvrir et raccrocher."]),
+   M("demarchage-faux-agents", "Faux agents à domicile", "🪪", "quiz", "3 min",
+     "Faux policiers, faux agents du gaz ou des eaux : on sonne chez vous. Arnaque ou pas ?",
+     consigne="Est-ce une arnaque ?", choix=CHOIX_ARNAQUE, tirage=5, questions=FAUX_AGENTS,
+     reflexes=["Je regarde avant d’ouvrir et je demande la carte professionnelle.", "Pas de rendez-vous : je n’ouvre pas.", "En cas de doute, j’appelle le 17."]),
  ]},
  {"id": "gestes", "titre": "Les bons gestes", "emoji": "👆", "sous": "S’entraîner sur un faux téléphone", "modules": [
    M("gestes-33700", "Signaler un SMS au 33700", "📨", "simulation", "2 min", SIMU_33700["intro"], simu=SIMU_33700,
@@ -536,6 +560,19 @@ THEMES = [
      reflexes=["Récents, puis le numéro, puis « Bloquer ».", "Un volontaire peut me montrer sur mon téléphone."]),
    M("gestes-site", "Trouver le vrai site officiel", "🔎", "simulation", "2 min", SIMU_SITE["intro"], simu=SIMU_SITE,
      reflexes=["Les « Annonces » en haut de la recherche sont des publicités.", "Le site de l’État finit par .gouv.fr.", "Je passe par service-public.gouv.fr."]),
+   M("gestes-alerte", "Fausse alerte virus", "🚨", "simulation", "2 min", SIMU_ALERTE["intro"], simu=SIMU_ALERTE,
+     reflexes=["Je n’appelle jamais un numéro affiché par une alerte.", "Si la page bloque, je redémarre.", "En cas de souci : 17cyber.gouv.fr."]),
+   M("gestes-majs", "Faire les mises à jour", "🔄", "simulation", "2 min", SIMU_MAJ["intro"], simu=SIMU_MAJ,
+     reflexes=["Réglages, puis Général ou Système, puis Mise à jour.", "Téléphone branché et Wi-Fi.", "Jamais de mise à jour par un lien reçu."]),
+   M("gestes-franceconnect", "Se connecter avec FranceConnect", "🔗", "simulation", "2 min", SIMU_FC["intro"], simu=SIMU_FC,
+     reflexes=["FranceConnect est gratuit.", "J’utilise un compte que j’ai déjà, comme impots.gouv.fr ou ameli.fr.", "Je me déconnecte sur un ordinateur partagé."]),
+ ]},
+ {"id": "urgences", "titre": "Urgences et maison", "emoji": "🚑", "sous": "Appeler les secours, monoxyde de carbone", "modules": [
+   M("urgences-appel", "Appeler les secours", "📞", "simulation", "2 min", SIMU_SECOURS["intro"], simu=SIMU_SECOURS,
+     reflexes=["15 SAMU, 18 pompiers, 17 police, 112 partout en Europe.", "Adresse exacte, ce qui se passe, numéro de rappel.", "Je ne raccroche pas le premier."]),
+   M("urgences-co", "Monoxyde de carbone : vrai ou faux ?", "🔥", "quiz", "2 min", "Le monoxyde de carbone ne se voit pas et ne se sent pas. 5 phrases : vrai ou faux ?",
+     consigne="Vrai ou faux ?", choix=CHOIX_VF, tirage=5, questions=MONOXYDE,
+     reflexes=["J’aère 10 minutes par jour et je ne bouche pas les aérations.", "Chauffage vérifié chaque année.", "Maux de tête près d’un chauffage : j’aère, je sors, j’appelle le 15, 18 ou 112."]),
  ]},
 ]
 
