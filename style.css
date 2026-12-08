@@ -464,3 +464,7 @@ html.integre .evitement, html.integre .bandeau-projection, html.integre footer, 
 html.integre #btn-reglages, html.integre #reglages, html.integre #entete-page .intro { display: none !important; }
 html.integre .bandeau { justify-content: flex-end; padding: 6px 12px; }
 html.integre #entete-page h1 { font-size: 1.5rem; margin: 6px 0; }
+@media (max-width: 760px) {
+  .diapo-scene.type-exercice:not(.ouvert), .diapo-scene.type-video { aspect-ratio: auto; min-height: 300px; }
+  .diapo-carte { padding: 18px 16px; }
+}
