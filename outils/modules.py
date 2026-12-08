@@ -10,6 +10,16 @@ from contenu import *
 
 T.update({
     "missionConsigne1": "Touchez l’indice suspect dans le message.",
+    "diapoNum": "Diapo {n} sur {total}",
+    "lancerVideo": "▶ Lancer la vidéo",
+    "videoYoutube": "La vidéo vient de YouTube : elle ne se charge que si vous appuyez sur le bouton.",
+    "commencerExercice": "🎮 Commencer l’exercice",
+    "exercice": "Exercice",
+    "aVousDeJouer": "À vous de jouer !",
+    "texteDiapo": "Texte de la diapo",
+    "notesAnimateur": "Notes de l’animateur",
+    "pasDeNotes": "Pas de notes pour cette diapo.",
+    "continuerDiapo": "Continuer le diaporama ▶",
     "scorePre": "Score :",
     "sur": "sur",
     "moduleValide": "✔ Module validé !",

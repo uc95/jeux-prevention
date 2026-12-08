@@ -8,6 +8,7 @@ Seules les phrases nouvelles ou modifiées sont enregistrées ; les autres sont 
 import json, os, re, sys, hashlib, wave, subprocess, tempfile
 sys.path.insert(0, os.path.dirname(__file__))
 from modules import *
+import diaporamas as DIAPOS
 STATS_URL = os.environ.get("STATS_URL_TEST", STATS_URL)
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -187,7 +188,7 @@ PIED = '''<footer>
     <img src="img/service-civique.png" alt="Service civique">
   </div>
   <p>Proposé par les volontaires en service civique d’Unis-Cité (Val-d’Oise). Gratuit, sans inscription, sans cookie. Statistiques anonymes pour améliorer nos ateliers : <a href="accessibilite.html#statistiques">en savoir plus</a>.</p>
-  <nav aria-label="Liens utiles"><a href="index.html">Accueil</a> <a href="numeros.html">Numéros utiles</a> <a href="atelier.html">Mode atelier</a> <a href="accessibilite.html">Accessibilité et réglages</a></nav>
+  <nav aria-label="Liens utiles"><a href="index.html">Accueil</a> <a href="numeros.html">Numéros utiles</a> <a href="diaporamas.html">Diaporamas</a> <a href="atelier.html">Mode atelier</a> <a href="accessibilite.html">Accessibilité et réglages</a></nav>
 </footer>'''
 
 PAGES = []
@@ -306,7 +307,9 @@ for t in THEMES:
         f'<a class="carte-jeu carte-module" href="m-{m["id"]}.html" data-module="{m["id"]}"><span class="emoji" aria-hidden="true">{m["emoji"]}</span>'
         f'<span class="infos"><strong>{esc(m["titre"])}</strong><span class="duree">⏱ {m["duree"]} · {esc(m["intro"])}</span></span><span class="etat">À faire</span></a>'
         for m in t['modules'])
-    corps = f'<nav class="modules" aria-label="Modules du thème">{cartes}</nav><div class="liens-bas"><a class="btn" href="index.html">← Tous les thèmes</a></div>'
+    deck = next((d for d in DIAPOS.DECKS if d['theme'] == t['id']), None)
+    lien_diapo = f'<a class="btn" href="diapo-{deck["id"]}.html">📽️ Revoir le diaporama de l’atelier</a>' if deck else ''
+    corps = f'<nav class="modules" aria-label="Modules du thème">{cartes}</nav><div class="liens-bas">{lien_diapo}<a class="btn" href="index.html">← Tous les thèmes</a></div>'
     h1 = f"{t['emoji']} {t['titre']}"
     intro = f"{t['sous']}. Choisissez un module : chacun dure 2 à 4 minutes, et se valide avec 6 bonnes réponses sur 10."
     lp = [h1, intro] + [f"{m['titre']} : {m['intro']}" for m in t['modules']]
@@ -320,6 +323,7 @@ astuce = "Astuce : le bouton Écouter lit la page à voix haute. Le bouton Régl
 corps = (f'<nav class="jeux" aria-label="Choisir un thème">{cartes}</nav><p class="intro">{astuce}</p>'
          '<div class="jeux"><a class="carte-jeu carte-ligne" href="numeros.html"><span aria-hidden="true">☎️</span><strong>Numéros utiles</strong></a>'
          '<a class="carte-jeu carte-ligne" href="accessibilite.html#installer"><span aria-hidden="true">📲</span><strong>Installer sur mon téléphone</strong></a>'
+         '<a class="carte-jeu carte-ligne" href="diaporamas.html"><span aria-hidden="true">🖼️</span><strong>Revoir les diaporamas des ateliers</strong></a>'
          '<a class="carte-jeu carte-ligne" href="atelier.html"><span aria-hidden="true">📽️</span><strong>Mode atelier (bénévoles)</strong></a></div>')
 h1, intro = "Bienvenue !", "Des petits jeux pour réviser ce qu’on a vu pendant les ateliers. Choisissez un thème : chaque module dure quelques minutes, sans chrono, et vos modules validés sont gardés sur cet appareil."
 lp = [h1, intro, "Choisissez un thème :"] + [f"{t['titre']} : {t['sous']}." for t in THEMES] + [astuce]
@@ -332,9 +336,50 @@ liste = ''.join(f'<h2>{t["emoji"]} {esc(t["titre"])}</h2><div class="modules">' 
 aide_atelier = ("Comment faire : branchez l’ordinateur au vidéoprojecteur, choisissez un module, puis touchez « Plein écran ». "
                 "Pour chaque question, le groupe vote à main levée, et vous touchez la réponse choisie par la majorité. "
                 "Les questions changent à chaque partie. En mode atelier, les réponses du groupe ne sont pas comptées dans les statistiques, seulement le nombre de séances.")
-corps = f'<p>{aide_atelier}</p>{liste}'
+aide_diapos = ("Les diaporamas des ateliers sont aussi sur le site, avec les exercices glissés au bon moment : "
+               "ouvrez-en un, touchez « Plein écran », puis avancez avec les flèches du clavier ou les boutons. "
+               "Vos notes d’animateur s’affichent avec le bouton « Notes de l’animateur ».")
+liens_diapos = '<div class="modules">' + ''.join(
+    f'<a class="carte-jeu carte-module" href="diapo-{d["id"]}.html"><span class="emoji" aria-hidden="true">{d["emoji"]}</span><span class="infos"><strong>▶ {esc(d["titre"])}</strong><span class="duree">{esc(d["sous"])}</span></span></a>'
+    for d in DIAPOS.DECKS) + '</div>'
+corps = f'<h2>🖼️ Les diaporamas</h2><p>{aide_diapos}</p>{liens_diapos}<h2>🎮 Projeter un module seul</h2><p>{aide_atelier}</p>{liste}'
 h1, intro = "📽️ Mode atelier", "Pour les bénévoles et les volontaires : projetez un module sur grand écran et jouez avec tout le groupe."
-tous['atelier'] = page('atelier.html', 'Mode atelier', h1, intro, corps, [aide_atelier], lecture_page=[h1, intro, aide_atelier], jeu_id='atelier')
+tous['atelier'] = page('atelier.html', 'Mode atelier', h1, intro, corps, [aide_atelier, aide_diapos], lecture_page=[h1, intro, aide_diapos, aide_atelier], jeu_id='atelier')
+
+# ---------------- diaporamas des ateliers
+mods_par_id = {m['id']: m for m in TOUS_MODULES}
+VISIONNEUSE = '''<section class="visionneuse" id="visionneuse" aria-label="Diaporama">
+<div class="diapo-scene" id="diapo-scene" role="group" aria-roledescription="diapo" aria-live="off"></div>
+<div class="diapo-commandes" role="group" aria-label="Changer de diapo">
+  <button type="button" class="btn" id="diapo-prec">◀ Précédente</button>
+  <p class="diapo-compteur" id="diapo-compteur"></p>
+  <button type="button" class="btn btn-principal" id="diapo-suiv">Suivante ▶</button>
+</div>
+<div class="diapo-outils" role="group" aria-label="Options du diaporama">
+  <button type="button" class="btn-outil" id="diapo-sommaire-btn" aria-expanded="false" aria-controls="diapo-sommaire">☰ Sommaire</button>
+  <button type="button" class="btn-outil" id="diapo-texte-btn" aria-pressed="false" aria-controls="diapo-texte">📄 Texte de la diapo</button>
+  <button type="button" class="btn-outil" id="diapo-notes-btn" aria-pressed="false" aria-controls="diapo-notes">📝 Notes de l’animateur</button>
+  <button type="button" class="btn-outil" id="diapo-plein">⛶ Plein écran</button>
+</div>
+<nav class="diapo-panneau diapo-sommaire" id="diapo-sommaire" aria-label="Sommaire du diaporama" hidden></nav>
+<div class="diapo-panneau" id="diapo-texte" hidden></div>
+<div class="diapo-panneau notes" id="diapo-notes" hidden></div>
+</section>'''
+aide_clavier = "Flèches du clavier ou boutons pour avancer. Les exercices se jouent directement dans le diaporama."
+for d in DIAPOS.DECKS:
+    L = DIAPOS.charger(d, mods_par_id)
+    phrases = [p for x in L for p in x['parties']] + [x['titre'] for x in L]
+    h1 = f"{d['emoji']} {d['titre']}"
+    intro = f"{d['sous']} {aide_clavier}"
+    tous['diapo-' + d['id']] = page(f"diapo-{d['id']}.html", 'Diaporama : ' + d['titre'], h1, intro, VISIONNEUSE, phrases,
+        lecture_page=[h1, intro], jeu_id='diapo-' + d['id'], extra_js={"DIAPO": {"id": d['id'], "diapos": L}})
+cartes = ''.join(
+    f'<a class="carte-jeu carte-diaporama" href="diapo-{d["id"]}.html"><img src="diapos/{d["id"]}/01.webp" alt="" width="1600" height="900" loading="lazy">'
+    f'<strong>{d["emoji"]} {esc(d["titre"])}</strong><span class="sous">{esc(d["sous"])}</span></a>' for d in DIAPOS.DECKS)
+h1, intro = "🖼️ Les diaporamas des ateliers", "Revoyez les diapos de l’atelier, à votre rythme, avec les exercices au bon moment."
+corps = f'<nav class="jeux" aria-label="Choisir un diaporama">{cartes}</nav><p class="intro">{aide_clavier}</p>'
+lp = [h1, intro] + [f"{d['titre']} : {d['sous']}" for d in DIAPOS.DECKS]
+tous['diaporamas'] = page('diaporamas.html', 'Diaporamas des ateliers', h1, intro, corps, lp, lecture_page=lp, jeu_id='diaporamas')
 
 # ---------------- numéros
 NUMS = [("17", "Police secours : danger immédiat, quelqu’un chez vous."),

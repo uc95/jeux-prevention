@@ -410,3 +410,57 @@ html.projection .bandeau-projection { background: var(--bleu-nuit); color: var(-
 .simu-alerte .simu-bouton { background: #fff; color: #7F1D1D; }
 .simu-appel .simu-bouton { background: #fff; color: var(--bleu-nuit); }
 .simu-appel .simu-bouton .simu-sous, .simu-alerte .simu-bouton .simu-sous { color: #4B5563; }
+
+/* ===== Diaporamas des ateliers ===== */
+.visionneuse { display: flex; flex-direction: column; gap: 12px; }
+.diapo-scene { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #1F2A44; border-radius: 14px; overflow: hidden; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 22px rgba(31, 42, 68, .18); touch-action: pan-y; }
+.diapo-scene:focus { outline: 4px solid var(--orange, #F39200); outline-offset: 3px; }
+.diapo-img { width: 100%; height: 100%; object-fit: contain; display: block; background: #FFF8F0; user-select: none; }
+.diapo-scene.type-exercice.ouvert { aspect-ratio: auto; height: min(82vh, 900px); min-height: 540px; background: #FFF8F0; }
+.diapo-cadre { width: 100%; height: 100%; border: 0; background: #FFF8F0; }
+.diapo-video { width: 100%; height: 100%; border: 0; }
+.diapo-carte { color: #1F2A44; align-self: stretch; width: 100%; height: 100%; box-sizing: border-box; padding: 4% 8%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 6px; background: #FFF8F0; overflow: auto; }
+.diapo-carte h2 { margin: 0; font-size: clamp(1.3rem, 3.2vw, 2.4rem); }
+.diapo-carte p { margin: 0; max-width: 46em; font-size: clamp(1rem, 1.8vw, 1.3rem); }
+.diapo-carte .petit { font-size: .95rem; color: #4A5568; }
+.diapo-carte.carte-exercice { background: linear-gradient(160deg, #FFF8F0 0%, #FFE7C7 100%); }
+.diapo-carte.carte-video { background: linear-gradient(160deg, #FFF8F0 0%, #E3EEFA 100%); }
+.diapo-emoji { font-size: clamp(2.4rem, 7vw, 4.5rem) !important; line-height: 1; }
+.diapo-jouer { font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: #9A3412; }
+.btn-grand { font-size: 1.2rem; padding: 14px 26px; }
+.diapo-commandes { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.diapo-commandes .btn { min-width: 9.5em; }
+.diapo-compteur { margin: 0; font-weight: 800; text-align: center; }
+.diapo-outils { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.diapo-outils .btn-outil { background: #fff; color: var(--bleu-nuit, #1F2A44); border: 2px solid #E5D3BC; }
+.diapo-outils .btn-outil[aria-pressed="true"], .diapo-outils .btn-outil[aria-expanded="true"] { background: #1F2A44; color: #fff; border-color: #1F2A44; }
+.diapo-panneau { background: #fff; border: 2px solid #E5D3BC; border-radius: 12px; padding: 12px 18px; }
+.diapo-panneau h2 { font-size: 1.1rem; margin: 0 0 6px; }
+.diapo-panneau.notes { background: #FFFBEB; border-color: #F59E0B; }
+.texte-notes { white-space: pre-line; margin: 0; }
+.diapo-sommaire ol { margin: 0; padding-left: 2.2em; columns: 2 18em; column-gap: 2em; }
+.lien-sommaire { background: none; border: 0; padding: 4px 0; font: inherit; color: var(--bleu-nuit, #1F2A44); text-align: left; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.lien-sommaire[aria-current="true"] { font-weight: 900; text-decoration: none; background: #FFE7C7; border-radius: 6px; padding: 4px 6px; }
+.btn-principal.attire { animation: attire 1.2s ease-in-out 3; }
+@keyframes attire { 50% { transform: scale(1.08); box-shadow: 0 0 0 6px rgba(243, 146, 0, .35); } }
+@media (prefers-reduced-motion: reduce) { .btn-principal.attire { animation: none; outline: 4px solid #F39200; } }
+/* Plein écran : la diapo prend toute la place, les boutons restent en bas */
+.visionneuse.plein { background: #111827; padding: 10px; gap: 8px; height: 100vh; box-sizing: border-box; }
+.visionneuse.plein .diapo-scene { flex: 1; aspect-ratio: auto; border-radius: 0; box-shadow: none; }
+.visionneuse.plein .diapo-scene.type-exercice.ouvert { height: auto; }
+.visionneuse.plein .diapo-compteur { color: #fff; }
+.visionneuse.plein .diapo-panneau { max-height: 30vh; overflow: auto; }
+.visionneuse.plein .diapo-outils { display: none; }
+@media (max-width: 600px) {
+  .diapo-commandes .btn { min-width: 0; padding: 10px 12px; }
+  .diapo-scene.type-exercice.ouvert { height: 85vh; min-height: 480px; }
+}
+/* Page « Diaporamas » */
+.carte-diaporama { padding: 0 0 14px; overflow: hidden; }
+.carte-diaporama img { width: 100%; height: auto; display: block; margin-bottom: 10px; border-bottom: 3px solid #F39200; }
+.carte-diaporama strong, .carte-diaporama .sous { padding: 0 14px; }
+/* Exercice ouvert dans un diaporama : on garde seulement le jeu et le bouton Écouter */
+html.integre .evitement, html.integre .bandeau-projection, html.integre footer, html.integre .bandeau .accueil,
+html.integre #btn-reglages, html.integre #reglages, html.integre #entete-page .intro { display: none !important; }
+html.integre .bandeau { justify-content: flex-end; padding: 6px 12px; }
+html.integre #entete-page h1 { font-size: 1.5rem; margin: 6px 0; }

@@ -1,0 +1,516 @@
+{
+ "id": "chutes",
+ "revision": "gsfGGH2USq9zDA",
+ "diapos": [
+  {
+   "n": 1,
+   "id": "p1",
+   "masquee": false,
+   "textes": [
+    "UNIS-CITÉ",
+    "ATELIER DE PRÉVENTION SENIORS",
+    "Prévention des chutes",
+    "Restons debout ! 🚶‍♀️ Les bons réflexes à la maison, dehors… et si on tombe."
+   ],
+   "notes": "Accueil et présentation générale : qui nous sommes (volontaires en service civique chez Unis-Cité), pourquoi on parle des chutes aujourd’hui. Prévoir des chaises stables pour l’exercice d’équilibre plus tard.",
+   "video": null
+  },
+  {
+   "n": 2,
+   "id": "p2",
+   "masquee": false,
+   "textes": [
+    "Les chutes : restons debout !",
+    "Aujourd’hui, on fait le tour de 4 situations",
+    "🏠",
+    "À la maison",
+    "💊",
+    "Ma santé",
+    "🌧️",
+    "Dehors",
+    "🆘",
+    "Si je tombe"
+   ],
+   "notes": "Les quatre thèmes de l’atelier. Préciser que c’est interactif : on pose des questions, on fait des petites mises en situation et un exercice d’équilibre sur chaise.",
+   "video": null
+  },
+  {
+   "n": 3,
+   "id": "p3",
+   "masquee": false,
+   "textes": [
+    "🙋 Parlons-en",
+    "Avez-vous déjà chuté, ou eu peur de tomber ?",
+    "Ça arrive souvent pour des choses toutes simples :",
+    "🧶 Un tapis qui glisse",
+    "🪜 Une marche ratée",
+    "🍂 Un trottoir mouillé",
+    "💫 Un vertige en se levant",
+    "🙋",
+    "Levez la main !"
+   ],
+   "notes": "Oui / non à main levée. Laisser 2 ou 3 personnes raconter brièvement si elles le souhaitent (sans insister). Rappeler que la peur de tomber est fréquente et normale, et qu’elle peut pousser à moins bouger, ce qui augmente justement le risque.",
+   "video": null
+  },
+  {
+   "n": 4,
+   "id": "p4",
+   "masquee": false,
+   "textes": [
+    "📊 Les chutes en chiffres",
+    "1 sur 5",
+    "personne de 65 ans et plus chute chaque année",
+    "175 000",
+    "hospitalisations liées à une chute en 2024",
+    "20 000",
+    "décès (au moins) liés à une chute en 2024",
+    "Et c’est en hausse : +20 % d’hospitalisations entre 2019 et 2024.",
+    "La bonne nouvelle : des gestes simples réduisent le risque.",
+    "Source : Santé publique France, personnes de 65 ans et plus, données 2024 (publiées en mars 2026)."
+   ],
+   "notes": "La chute est la première cause de décès accidentel chez les plus de 65 ans. Ne pas faire peur : insister sur le fait qu’on peut agir, et que c’est le but de l’atelier. Le « +20 % » est le taux d’hospitalisation (corrigé de l’âge) entre 2019 et 2024.",
+   "video": null
+  },
+  {
+   "n": 5,
+   "id": "p5",
+   "masquee": false,
+   "textes": [
+    "🤔 Pourquoi tombe-t-on ?",
+    "💪",
+    "Mon corps",
+    "Muscles moins forts\nÉquilibre plus fragile\nVue qui baisse\nPieds douloureux",
+    "💊",
+    "Ma santé",
+    "Certains médicaments\nVertiges en se levant\nFatigue\nNe pas assez boire",
+    "🏠",
+    "Ce qui m’entoure",
+    "Tapis, fils, objets au sol\nMauvais éclairage\nChaussures usées\nTrottoirs glissants",
+    "Souvent, ce sont plusieurs petites causes en même temps. On peut agir sur chacune !"
+   ],
+   "notes": "Faire deviner les causes avant d’afficher les cartes (elles apparaissent à l’arrivée de la diapo, on peut aussi juste les lire ensemble). Point important : se presser (le téléphone qui sonne, le bus qui arrive) est un déclencheur classique.",
+   "video": null
+  },
+  {
+   "n": 6,
+   "id": "p6",
+   "masquee": false,
+   "textes": [
+    "🏠 À la maison",
+    "MISE EN SITUATION",
+    "Voici le salon de Mme Martin.",
+    "Combien de dangers voyez-vous ?"
+   ],
+   "notes": "Laisser le groupe chercher 1 à 2 minutes et compter à voix haute. Il y a 6 dangers : le tapis au coin relevé, le fil électrique au sol, le carton qui traîne, le tabouret pour attraper l’étagère, le chat dans les pieds, la lampe éteinte (on traverse dans la pénombre). La réponse est sur la diapo suivante.",
+   "video": null
+  },
+  {
+   "n": 7,
+   "id": "p7",
+   "masquee": false,
+   "textes": [
+    "🏠 Les 6 dangers du salon",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "1",
+    "Le tapis qui glisse ou se relève",
+    "→ Je le fixe avec un antidérapant, ou je l’enlève.",
+    "2",
+    "Le fil électrique au sol",
+    "→ Je le range le long du mur.",
+    "3",
+    "Les objets qui traînent",
+    "→ Je dégage les passages.",
+    "4",
+    "Le tabouret pour attraper en hauteur",
+    "→ Je range à hauteur de main, ou escabeau stable avec rampe.",
+    "5",
+    "Le chat dans les pieds",
+    "→ Je regarde où il est avant de me déplacer.",
+    "6",
+    "La lampe éteinte",
+    "→ J’allume avant de traverser la pièce."
+   ],
+   "notes": "Reprendre chaque danger et demander : « Et chez vous, il y a ça ? ». Le tabouret ou la chaise pour attraper en hauteur est une cause très fréquente de chute grave : mieux vaut ranger ce qui sert souvent à hauteur de main.",
+   "video": null
+  },
+  {
+   "n": 8,
+   "id": "p8",
+   "masquee": false,
+   "textes": [
+    "🏠 Pièce par pièce",
+    "🛁 Salle de bain",
+    "Barres d’appui près de la douche et des toilettes\nTapis antidérapant\nSiège de douche, douche de plain-pied",
+    "🛏️ Chambre",
+    "Lampe à portée de main depuis le lit\nVeilleuse ou chemin lumineux la nuit\nLit ni trop haut, ni trop bas",
+    "🍳 Cuisine",
+    "Ce qui sert souvent, à hauteur de main\nJamais de chaise pour monter\nSol essuyé tout de suite s’il est mouillé",
+    "🪜 Escaliers",
+    "Rampe solide, des deux côtés si possible\nBon éclairage, interrupteur en haut et en bas\nRien posé sur les marches"
+   ],
+   "notes": "Demander pièce par pièce : « Qu’est-ce que vous avez déjà chez vous ? ». La salle de bain est un lieu de chute fréquent (sol mouillé, enjamber la baignoire). Une partie de ces aménagements peut être financée : voir la diapo sur les aides.",
+   "video": null
+  },
+  {
+   "n": 9,
+   "id": "p9",
+   "masquee": false,
+   "textes": [
+    "🏠 Les bons réflexes à la maison",
+    "Je fixe ou j’enlève les tapis",
+    "Je range les fils le long des murs",
+    "Je dégage les passages",
+    "J’allume avant d’entrer dans une pièce",
+    "Je garde mon téléphone sur moi, même à la maison",
+    "💡",
+    "Bon à savoir",
+    "Un ergothérapeute peut conseiller les bons aménagements pour votre logement.",
+    "Demandez à votre médecin, à votre caisse de retraite ou à votre mairie (CCAS)."
+   ],
+   "notes": "Insister sur le téléphone gardé sur soi : beaucoup de personnes tombent alors que le téléphone est dans une autre pièce. Un téléphone portable dans une poche ou une sacoche, c’est simple et ça change tout.",
+   "video": null
+  },
+  {
+   "n": 10,
+   "id": "p10",
+   "masquee": false,
+   "textes": [
+    "💊 Ma santé : vrai ou faux ?",
+    "1",
+    "« Je me lève vite du lit, pour ne pas perdre de temps. »",
+    "2",
+    "« Certains médicaments peuvent faire tomber. »",
+    "3",
+    "« À mon âge, c’est trop tard pour faire du sport. »",
+    "4",
+    "« Bien voir, ça aide aussi à ne pas tomber. »",
+    "Levez la main pour « vrai » ✋ … et pour « faux » !"
+   ],
+   "notes": "Lire chaque phrase et faire voter à main levée. Réponses : 1 faux, 2 vrai, 3 faux, 4 vrai. Les explications sont sur la diapo suivante.",
+   "video": null
+  },
+  {
+   "n": 11,
+   "id": "p11",
+   "masquee": false,
+   "textes": [
+    "💊 Les réponses",
+    "FAUX",
+    "1. « Je me lève vite du lit » : mauvaise idée !",
+    "Se lever d’un coup peut donner un vertige : la tension baisse. On se lève en 3 temps.",
+    "VRAI",
+    "2. Somnifères, calmants, médicaments de la tension…",
+    "Ils peuvent endormir ou donner des vertiges. On en parle au médecin ou au pharmacien. On n’arrête jamais un traitement seul.",
+    "FAUX",
+    "3. « Trop tard pour le sport » : jamais !",
+    "L’activité physique renforce les muscles et l’équilibre, à tout âge.",
+    "VRAI",
+    "4. Bien voir, c’est moins de faux pas.",
+    "Contrôle de la vue régulier, lunettes propres. Prudence avec les verres progressifs dans les escaliers."
+   ],
+   "notes": "Revenir sur les votes : « Qui avait trouvé ? ». Pour les médicaments, le message clé : ne rien arrêter soi-même, mais demander un point à son médecin ou pharmacien, surtout si on prend plusieurs médicaments chaque jour.",
+   "video": null
+  },
+  {
+   "n": 12,
+   "id": "p12",
+   "masquee": false,
+   "textes": [
+    "💊 Les bons réflexes santé",
+    "🛏️ Se lever en 3 temps",
+    "1",
+    "Je m’assois au bord du lit",
+    "2",
+    "J’attends quelques secondes, je bouge les pieds",
+    "3",
+    "Je me lève en prenant appui",
+    "Pareil quand on se lève d’un fauteuil.",
+    "Je fais le point sur mes médicaments avec mon médecin ou mon pharmacien",
+    "Je fais contrôler ma vue et mon audition",
+    "Je bois régulièrement et je mange varié",
+    "Je porte des chaussures fermées qui tiennent le talon, pas des savates"
+   ],
+   "notes": "Faire mimer le lever en 3 temps depuis la chaise. Chaussures : semelle fine et antidérapante, talon tenu. Les pantoufles ouvertes sont une cause fréquente de chute. Si les pieds font mal, un pédicure-podologue peut aider.",
+   "video": null
+  },
+  {
+   "n": 13,
+   "id": "p13",
+   "masquee": false,
+   "textes": [
+    "🚶 Bouger : la meilleure protection",
+    "30 min",
+    "d’activité physique par jour aident à garder l’endurance et l’équilibre. Marcher, jardiner, danser, monter l’escalier en tenant la rampe : tout compte !",
+    "On essaie ensemble ? Avec une chaise 🪑",
+    "Exercice 1 : le lever de chaise",
+    "Assis, pieds à plat : je me lève puis je me rassois doucement. 5 fois. Avec les mains si besoin.",
+    "Exercice 2 : sur la pointe des pieds",
+    "Debout derrière la chaise, mains sur le dossier : je monte sur la pointe des pieds, je redescends. 10 fois.",
+    "Toujours près d’un appui stable. Douleur, vertige ou essoufflement : on s’arrête."
+   ],
+   "notes": "Faire l’exercice avec ceux qui le souhaitent, personne n’est obligé. Vérifier que les chaises sont stables et ne roulent pas. Les volontaires se placent à côté des personnes les plus fragiles. Pour aller plus loin : des ateliers équilibre gratuits existent près de chez soi (voir la diapo des aides).",
+   "video": null
+  },
+  {
+   "n": 14,
+   "id": "p14",
+   "masquee": false,
+   "textes": [
+    "🌧️ Dehors",
+    "🌧️ 🛍️ 🚌",
+    "MISE EN SITUATION",
+    "Il a plu. Mme Martin rentre des courses, un sac dans chaque main.",
+    "Son bus arrive… elle se met à courir !",
+    "Qu’est-ce qui peut la faire tomber ?",
+    "Le trottoir mouillé, les feuilles mortes",
+    "Les deux mains prises par les sacs",
+    "Elle regarde le bus, pas ses pieds",
+    "Le bus démarre avant qu’elle soit assise",
+    "Je prends mon temps : le prochain bus passera !"
+   ],
+   "notes": "Faire chercher le groupe, puis cliquer pour afficher chaque réponse une par une (les lignes apparaissent au clic). Dernier clic : le bon réflexe. Rappeler que se dépêcher est l’une des premières causes de chute dehors.",
+   "video": null
+  },
+  {
+   "n": 15,
+   "id": "p15",
+   "masquee": false,
+   "textes": [
+    "🌧️ Les bons réflexes dehors",
+    "👟",
+    "Chaussures fermées, semelles antidérapantes",
+    "🎒",
+    "Les mains libres : sac à dos ou chariot de courses",
+    "🦯",
+    "Une canne si besoin, réglée à la bonne hauteur",
+    "🚌",
+    "Dans le bus : je tiens la barre, je m’assois avant le départ",
+    "👀",
+    "Je regarde où je mets les pieds : bordures, trous, marches",
+    "❄️",
+    "Verglas ou neige : je reste chez moi si je peux"
+   ],
+   "notes": "Pour la canne : un kiné, un ergothérapeute ou un pharmacien peut aider à la régler. Dans le bus, on peut demander au chauffeur d’attendre qu’on soit assis. Garder aussi son téléphone chargé sur soi quand on sort.",
+   "video": null
+  },
+  {
+   "n": 16,
+   "id": "p16",
+   "masquee": false,
+   "textes": [
+    "🆘 Je suis tombé(e) : que faire ?",
+    "😮‍💨",
+    "D’abord, je reste calme",
+    "Je respire. Je ne me relève pas d’un coup. Je regarde si j’ai mal.",
+    "J’ai mal, ou je n’y arrive pas",
+    "📞 J’appelle : bouton de téléassistance, ou téléphone 15 ou 112",
+    "🧣 Je me couvre : plaid, vêtement",
+    "🦵 Je bouge doucement les jambes en attendant",
+    "Je n’ai pas mal",
+    "🧍 Je me relève doucement, en 5 étapes (diapo suivante)",
+    "⏳ Je prends tout mon temps",
+    "Même sans blessure, j’en parle à mon médecin : une chute, ça se signale."
+   ],
+   "notes": "Message clé : ne pas rester des heures au sol par peur de déranger. Rester longtemps au sol est dangereux (froid, déshydratation). Le 15 est le SAMU, le 112 le numéro d’urgence européen. Une chute doit toujours être signalée au médecin, car elle peut révéler un problème (médicament, tension, vue…).",
+   "video": null
+  },
+  {
+   "n": 17,
+   "id": "p17",
+   "masquee": false,
+   "textes": [
+    "🧍 Se relever en 5 étapes",
+    "1",
+    "Je roule sur le côté, puis sur le ventre",
+    "2",
+    "Je me mets à quatre pattes",
+    "3",
+    "Je m’approche d’une chaise ou d’un meuble solide",
+    "4",
+    "Mains sur la chaise, je pose la jambe la plus forte devant",
+    "5",
+    "Je pousse sur mes jambes, je me relève et je m’assois",
+    "Le mieux : s’entraîner à l’avance, avec un kiné ou dans un atelier équilibre. Pas le jour de la chute !"
+   ],
+   "notes": "Montrer les gestes sans forcément les faire faire au sol (seulement si un professionnel est présent et un tapis prévu). Le geste du 4 ressemble à une demande en mariage : ça fait sourire et ça se retient bien. Si on n’y arrive pas, on n’insiste pas : on appelle et on se couvre.",
+   "video": null
+  },
+  {
+   "n": 18,
+   "id": "p18",
+   "masquee": false,
+   "textes": [
+    "👀 Je vois quelqu’un tomber",
+    "1",
+    "Je ne le relève pas tout de suite",
+    "2",
+    "Je lui parle, je le rassure : est-ce qu’il répond ? Est-ce qu’il a mal ?",
+    "3",
+    "Il ne répond pas, a très mal, saigne ou ne peut pas bouger : j’appelle le 15 (ou le 112)",
+    "4",
+    "Je le couvre et je reste avec lui jusqu’à l’arrivée des secours",
+    "Il n’a pas mal ? Je l’aide avec une chaise, sans le soulever : il se relève lui-même, en 5 étapes."
+   ],
+   "notes": "Ne jamais soulever quelqu’un à bout de bras : on risque d’aggraver une blessure et de se faire mal au dos. Si une personne a perdu connaissance, même brièvement, on appelle le 15. Pour aller plus loin : la formation aux premiers secours (PSC1) est proposée par la Protection Civile ou la Croix-Rouge.",
+   "video": null
+  },
+  {
+   "n": 19,
+   "id": "p19",
+   "masquee": false,
+   "textes": [
+    "🔴 La téléassistance",
+    "Un bouton à porter sur soi, en médaillon ou en bracelet",
+    "🔴",
+    "J’appuie",
+    "même si je suis au sol",
+    "🎧",
+    "On me répond",
+    "24 h/24, 7 j/7",
+    "🚑",
+    "On prévient",
+    "un proche ou les secours",
+    "📍",
+    "Dans le Val-d’Oise",
+    "Le Département propose une téléassistance aux 60 ans et plus, avec option détecteur de chute. Renseignez-vous auprès de votre mairie (CCAS)."
+   ],
+   "notes": "La téléassistance est l’un des axes du plan national antichute. Avantage : on peut appeler même si on ne peut pas atteindre son téléphone. Elle n’est utile que si on la porte sur soi, y compris la nuit et sous la douche (la plupart des modèles résistent à l’eau). À vérifier avant l’atelier : conditions et tarifs actuels du dispositif départemental (mairie / CCAS ou site valdoise.fr).",
+   "video": null
+  },
+  {
+   "n": 20,
+   "id": "p20",
+   "masquee": false,
+   "textes": [
+    "🤝 Les aides qui existent",
+    "🔧",
+    "MaPrimeAdapt’",
+    "Pour adapter son logement : douche de plain-pied, barres d’appui, monte-escalier…",
+    "70 ans et plus, ou 60-69 ans en perte d’autonomie, sous conditions de ressources.",
+    "Prend en charge 50 % ou 70 % des travaux.",
+    "france-renov.gouv.fr",
+    "🤸",
+    "Ateliers prévention",
+    "Équilibre, gym douce, mémoire… souvent gratuits, près de chez vous.",
+    "Annuaire des ateliers du Val-d’Oise :",
+    "pour-les-personnes-agees.gouv.fr",
+    "pourbienvieillir.fr",
+    "🏛️",
+    "Mairie et Département",
+    "Le CCAS de votre mairie vous oriente : téléassistance, aide à domicile, APA (allocation pour la perte d’autonomie).",
+    "Un ergothérapeute peut aussi évaluer votre logement."
+   ],
+   "notes": "MaPrimeAdapt’ (Anah) : pour les propriétaires occupants et les locataires du parc privé. Plafond de 22 000 € HT de travaux, aide de 50 % ou 70 % selon les revenus. Un accompagnateur (assistant à maîtrise d’ouvrage) aide à monter le dossier. Méfiance face au démarchage (clin d’œil à notre atelier sur les arnaques) : si quelqu’un appelle pour des « travaux financés par l’État », on raccroche et on vérifie soi-même sur france-renov.gouv.fr.",
+   "video": null
+  },
+  {
+   "n": 21,
+   "id": "p21",
+   "masquee": false,
+   "textes": [
+    "❓ Quiz",
+    "Le matin, pour sortir du lit, je…",
+    "1",
+    "Je me lève d’un bond",
+    "2",
+    "Je m’assois au bord du lit, j’attends, puis je me lève",
+    "3",
+    "J’attrape le meuble le plus proche pour me hisser",
+    "Réponse 2 : on se lève en 3 temps, pour éviter le vertige."
+   ],
+   "notes": "Faire voter avec les doigts (1, 2 ou 3), puis cliquer pour afficher la réponse. Réponse : 2. Le 3 est risqué si le meuble n’est pas stable (table de chevet, chaise à roulettes).",
+   "video": null
+  },
+  {
+   "n": 22,
+   "id": "p22",
+   "masquee": false,
+   "textes": [
+    "❓ Quiz",
+    "Je suis tombé(e) et je n’arrive pas à me relever. Je…",
+    "1",
+    "J’attends sans rien dire, pour ne déranger personne",
+    "2",
+    "J’appelle (téléassistance, 15 ou 112) et je me couvre",
+    "3",
+    "Je force pour me relever, coûte que coûte",
+    "Réponse 2 : on n’a jamais tort d’appeler. Rester longtemps au sol est dangereux."
+   ],
+   "notes": "Réponse : 2. Insister : on ne dérange jamais les secours pour une chute dont on ne peut pas se relever. La réponse 1 est malheureusement fréquente chez les personnes qui vivent seules.",
+   "video": null
+  },
+  {
+   "n": 23,
+   "id": "qrjeu_ch",
+   "masquee": false,
+   "textes": [
+    "📱 Rejouez chez vous !",
+    "Des petits jeux gratuits pour réviser l’atelier",
+    "Sur téléphone, tablette ou ordinateur :",
+    "📷 J’ouvre l’appareil photo et je vise le code",
+    "👆 Je touche le lien qui apparaît",
+    "🏠 Je joue à « Repérez les dangers »",
+    "🔒 Sans inscription, statistiques anonymes",
+    "uc95.github.io/jeux-prevention"
+   ],
+   "notes": "Laisser le QR code affiché 1 à 2 minutes. Montrer le geste sur son propre téléphone : ouvrir l’appareil photo, viser, toucher le lien.\nLe jeu « Repérez les dangers » reprend le salon de l’atelier : il faut toucher les 6 dangers (tapis, fil, carton, tabouret, chat, lampe éteinte), puis répondre à 5 questions vrai ou faux. Pas de chrono, texte agrandissable, lecture à voix haute. Gratuit, sans inscription. Le site compte de façon anonyme les parties et les réponses (sans nom, sans cookie) pour améliorer nos ateliers ; on peut refuser sur la page Accessibilité.",
+   "video": null
+  },
+  {
+   "n": 24,
+   "id": "p23",
+   "masquee": false,
+   "textes": [
+    "✅ Les réflexes à retenir",
+    "🏠",
+    "À la maison",
+    "ÉCLAIRER",
+    "DÉGAGER",
+    "M’ACCROCHER",
+    "💊",
+    "Ma santé",
+    "BOUGER",
+    "BOIRE",
+    "ME LEVER EN 3 TEMPS",
+    "🌧️",
+    "Dehors",
+    "BONNES CHAUSSURES",
+    "MAINS LIBRES",
+    "PRENDRE MON TEMPS",
+    "🆘",
+    "Si je tombe",
+    "RESPIRER",
+    "APPELER",
+    "ME COUVRIR"
+   ],
+   "notes": "Récapituler en faisant répéter les mots-clés au groupe, colonne par colonne. On peut proposer à chacun de choisir UN changement à faire chez soi cette semaine.",
+   "video": null
+  },
+  {
+   "n": 25,
+   "id": "p24",
+   "masquee": false,
+   "textes": [
+    "À bientôt !",
+    "Qui contacter ?",
+    "15",
+    "SAMU : urgence médicale",
+    "112",
+    "Numéro d’urgence européen",
+    "114",
+    "Urgence par SMS (personnes sourdes ou malentendantes)",
+    "🏛️",
+    "Mairie / CCAS : téléassistance, aides, ateliers",
+    "Plus d’infos : pour-les-personnes-agees.gouv.fr",
+    "Merci de votre attention ! 🧡"
+   ],
+   "notes": "Temps d’échange et questions. Distribuer si possible un mémo papier avec les numéros utiles et les réflexes clés.",
+   "video": null
+  }
+ ]
+}

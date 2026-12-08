@@ -60,8 +60,12 @@
   var VITESSES = [[1, 'normale'], [0.8, 'lente'], [1.2, 'rapide']];
 
   /* ---------- Mode projection (atelier) : ?projection=1 ---------- */
-  var PROJECTION = /[?&]projection=1/.test(location.search);
+  // Exercice ouvert à l'intérieur d'un diaporama : ?diapo=1 (même comportement que la projection)
+  var INTEGRE = /[?&]diapo=1/.test(location.search) && window.parent !== window;
+  var PROJECTION = /[?&]projection=1/.test(location.search) || INTEGRE;
   if (PROJECTION) document.documentElement.classList.add('projection');
+  if (INTEGRE) document.documentElement.classList.add('integre');
+  function versDiaporama(msg) { try { window.parent.postMessage({ jp: msg }, location.origin); } catch (e) { /* rien */ } }
 
   /* ---------- Outils de tirage au sort ---------- */
   function melanger(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -90,7 +94,7 @@
   var PROJ_STATS = { visite: 1, debut: 1, fin: 1 };
   function pasDePistage() { return navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl === true; }
   function statsActives() { return !!window.STATS_URL && prefs.stats && !pasDePistage(); }
-  function sourceVisite() { return PROJECTION ? 'projection' : provenance; }
+  function sourceVisite() { return INTEGRE ? 'diaporama' : PROJECTION ? 'projection' : provenance; }
   var provenance = (function () {
     var m = /[?&]src=([a-z0-9-]{1,30})/.exec(location.search), s = m ? m[1] : '';
     try { if (s) sessionStorage.setItem('jp-src', s); else s = sessionStorage.getItem('jp-src') || ''; } catch (e) { /* rien */ }
@@ -326,6 +330,7 @@
     if (!partiesCourantes.length && window.LECTURE_PAGE) aLire(window.LECTURE_PAGE, false);
     stat('visite');
     if (window.MODULE) { lancerModule(window.MODULE); stat('debut'); }
+    else if (window.DIAPO) { lancerDiapo(window.DIAPO); stat('debut'); }
     else if (window.DEMARRER) { window.DEMARRER(); stat('debut'); }
   });
 
@@ -709,13 +714,17 @@
       el('p', { text: niv.message }),
       etat,
       o.reflexes ? el('div', { class: 'reflexes' }, [el('h3', { text: T.reflexesTitre }), el('ul', null, o.reflexes.map(function (r) { return el('li', { text: r }); }))]) : null,
-      el('div', { class: 'choix' }, [
+      INTEGRE ? el('div', { class: 'choix' }, [
+        el('button', { class: 'btn btn-principal', type: 'button', text: T.continuerDiapo, onclick: function () { arreter(); versDiaporama('diapo-suivante'); } }),
+        el('button', { class: 'btn', type: 'button', text: T.rejouerNouveau, onclick: function () { arreter(); window.location.reload(); } })
+      ]) : el('div', { class: 'choix' }, [
         window.SUIVANT ? el('a', { class: 'btn btn-principal', href: window.SUIVANT.href + (PROJECTION ? '?projection=1' : ''), text: T.moduleSuivant + ' ' + window.SUIVANT.titre }) : null,
         el('button', { class: 'btn' + (window.SUIVANT ? '' : ' btn-principal'), type: 'button', text: T.rejouerNouveau, onclick: function () { arreter(); window.location.reload(); } }),
         el('a', { class: 'btn', href: (PROJECTION ? 'atelier.html' : (window.THEME_PAGE || 'index.html')), text: PROJECTION ? '← Choisir un autre module' : T.retourTheme })
       ])
     ]);
     stat('fin', '', '', score.n, score.max);
+    if (INTEGRE) versDiaporama('exercice-fini');
     var lireAtelier = [];
     var dejaRepondu = false;
     try { dejaRepondu = sessionStorage.getItem('jp-atelier') === '1'; } catch (e) { /* rien */ }
@@ -835,6 +844,146 @@
   }
 
   /* ---------- Lancer le module de la page ---------- */
+
+  /* =====================================================================
+     DIAPORAMA : les diapos de l'atelier, avec les exercices glissés entre elles
+     ===================================================================== */
+  function lancerDiapo(D) {
+    var L = D.diapos, N = L.length, i = 0, finEnvoyee = false;
+    var scene = document.getElementById('diapo-scene');
+    var compteur = document.getElementById('diapo-compteur');
+    var bPrec = document.getElementById('diapo-prec'), bSuiv = document.getElementById('diapo-suiv');
+    var pTexte = document.getElementById('diapo-texte'), pNotes = document.getElementById('diapo-notes');
+    var bTexte = document.getElementById('diapo-texte-btn'), bNotes = document.getElementById('diapo-notes-btn');
+    var bSom = document.getElementById('diapo-sommaire-btn'), som = document.getElementById('diapo-sommaire');
+    var vis = document.getElementById('visionneuse');
+    var cle_pos = 'jp-diapo-' + D.id;
+
+    function nomDiapo(k) { return T.diapoNum.replace('{n}', k + 1).replace('{total}', N); }
+    function carte(classe, enfants) { return el('div', { class: 'diapo-carte ' + classe }, enfants); }
+
+    function rendre(d, k) {
+      scene.innerHTML = '';
+      scene.className = 'diapo-scene type-' + d.type;
+      scene.setAttribute('aria-label', nomDiapo(k) + ' : ' + d.titre);
+      if (d.type === 'image') {
+        scene.appendChild(el('img', { src: d.src, alt: '', width: '1600', height: '900', class: 'diapo-img', draggable: 'false' }));
+        scene.appendChild(el('div', { class: 'vh' }, d.parties.map(function (p) { return el('p', { text: p }); })));
+      } else if (d.type === 'video') {
+        var zone = carte('carte-video', [
+          deco('p', { class: 'diapo-emoji', text: '🎬' }),
+          el('h2', { text: d.titre }), el('p', { text: d.texte })
+        ]);
+        if (d.youtube) {
+          zone.appendChild(el('button', { class: 'btn btn-principal', type: 'button', text: T.lancerVideo, onclick: function () {
+            var f = el('iframe', { class: 'diapo-video', src: 'https://www.youtube-nocookie.com/embed/' + d.youtube + '?autoplay=1&rel=0',
+              title: d.titre, allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen', allowfullscreen: true });
+            scene.innerHTML = ''; scene.appendChild(f); f.focus();
+          } }));
+          zone.appendChild(el('p', { class: 'petit', text: T.videoYoutube }));
+        }
+        if (d.lien) zone.appendChild(el('p', null, [el('a', { href: d.lien, target: '_blank', rel: 'noopener', text: d.lienTexte })]));
+        scene.appendChild(zone);
+      } else {
+        var bouton = el('button', { class: 'btn btn-principal btn-grand', type: 'button', text: T.commencerExercice, onclick: function () {
+          var f = el('iframe', { class: 'diapo-cadre', src: 'm-' + d.module + '.html?diapo=1', title: T.exercice + ' : ' + d.titre });
+          scene.innerHTML = ''; scene.classList.add('ouvert'); scene.appendChild(f);
+          f.addEventListener('load', function () { try { f.contentWindow.focus(); } catch (e) { /* rien */ } });
+        } });
+        scene.appendChild(carte('carte-exercice', [
+          el('p', { class: 'diapo-jouer', text: T.aVousDeJouer }),
+          deco('p', { class: 'diapo-emoji', text: d.emoji }),
+          el('h2', { text: d.titre }), el('p', { text: d.intro }),
+          el('p', { class: 'petit', text: '⏱ ' + d.duree }), bouton
+        ]));
+      }
+      pTexte.innerHTML = '';
+      pTexte.appendChild(el('h2', { text: T.texteDiapo }));
+      pTexte.appendChild(el('ul', null, d.parties.map(function (p) { return el('li', { text: p }); })));
+      pNotes.innerHTML = '';
+      pNotes.appendChild(el('h2', { text: T.notesAnimateur }));
+      pNotes.appendChild(el('p', { class: 'texte-notes', text: d.notes || T.pasDeNotes }));
+    }
+
+    function aller(k, depuisClavier) {
+      k = Math.max(0, Math.min(N - 1, k));
+      arreter();
+      i = k;
+      var d = L[i];
+      rendre(d, i);
+      compteur.textContent = nomDiapo(i);
+      bPrec.disabled = i === 0; bSuiv.disabled = i === N - 1; bSuiv.classList.remove('attire');
+      try { history.replaceState(null, '', '#' + (i + 1)); sessionStorage.setItem(cle_pos, String(i)); } catch (e) { /* rien */ }
+      Array.prototype.forEach.call(som.querySelectorAll('button'), function (b, j) { if (j === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+      annoncer(nomDiapo(i) + ' : ' + d.titre);
+      aLire(d.parties);
+      if (L[i + 1] && L[i + 1].type === 'image') { var pre = new Image(); pre.src = L[i + 1].src; }
+      if (i === N - 1 && !finEnvoyee) { finEnvoyee = true; stat('fin', '', '', N, N); }
+      if (depuisClavier === 'scene') focusSur(scene);
+    }
+
+    // Sommaire
+    var ol = el('ol');
+    L.forEach(function (d, k) {
+      ol.appendChild(el('li', null, [el('button', { type: 'button', class: 'lien-sommaire', text: (d.type === 'exercice' ? '🎮 ' : d.type === 'video' ? '🎬 ' : '') + d.titre, onclick: function () {
+        basculerSommaire(false); aller(k, 'scene');
+      } })]));
+    });
+    som.appendChild(ol);
+    function basculerSommaire(ouvrir) {
+      som.hidden = !ouvrir; bSom.setAttribute('aria-expanded', String(ouvrir));
+      if (ouvrir) { var cur = som.querySelector('[aria-current]') || som.querySelector('button'); if (cur) cur.focus(); }
+    }
+    function basculer(btn, panneau) {
+      var ouvert = panneau.hidden;
+      panneau.hidden = !ouvert; btn.setAttribute('aria-pressed', String(ouvert));
+    }
+    bPrec.addEventListener('click', function () { aller(i - 1); });
+    bSuiv.addEventListener('click', function () { aller(i + 1); });
+    bTexte.addEventListener('click', function () { basculer(bTexte, pTexte); });
+    bNotes.addEventListener('click', function () { basculer(bNotes, pNotes); });
+    bSom.addEventListener('click', function () { basculerSommaire(som.hidden); });
+    document.getElementById('diapo-plein').addEventListener('click', function () {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (vis.requestFullscreen) vis.requestFullscreen().catch(function () { /* rien */ });
+    });
+    document.addEventListener('fullscreenchange', function () { vis.classList.toggle('plein', document.fullscreenElement === vis); });
+
+    // Clavier : flèches, Page suivante/précédente, Début/Fin (sauf dans un champ ou un bouton pour Espace)
+    document.addEventListener('keydown', function (e) {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      var t = e.target, tag = t && t.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (!som.hidden && e.key === 'Escape') { basculerSommaire(false); bSom.focus(); return; }
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); aller(i + 1); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); aller(i - 1); }
+      else if (e.key === 'Home' && t === document.body) { e.preventDefault(); aller(0); }
+      else if (e.key === 'End' && t === document.body) { e.preventDefault(); aller(N - 1); }
+    });
+    // Glisser du doigt sur la diapo (tablette, téléphone)
+    var x0 = null;
+    scene.addEventListener('pointerdown', function (e) { if (scene.classList.contains('type-image')) x0 = e.clientX; });
+    scene.addEventListener('pointerup', function (e) {
+      if (x0 === null) return;
+      var dx = e.clientX - x0; x0 = null;
+      if (Math.abs(dx) > 60) aller(i + (dx < 0 ? 1 : -1));
+    });
+    // Fin d'un exercice dans la diapo : « Continuer le diaporama »
+    window.addEventListener('message', function (e) {
+      if (e.origin !== location.origin || !e.data) return;
+      if (e.data.jp === 'diapo-suivante') { aller(i + 1); bSuiv.focus(); }
+      else if (e.data.jp === 'exercice-fini') bSuiv.classList.add('attire');
+    });
+
+    window.addEventListener('hashchange', function () {
+      var n = parseInt((location.hash || '').slice(1), 10);
+      if (n >= 1 && n - 1 !== i) aller(n - 1, 'scene');
+    });
+    var depart = parseInt((location.hash || '').slice(1), 10);
+    if (!(depart >= 1)) { try { depart = parseInt(sessionStorage.getItem(cle_pos), 10) + 1; } catch (e) { depart = 1; } }
+    aller((depart >= 1 ? depart : 1) - 1);
+  }
+
   function lancerModule(M) {
     var o = {}; Object.keys(M).forEach(function (k) { o[k] = M[k]; });
     o.racine = 'jeu';

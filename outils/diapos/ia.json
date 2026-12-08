@@ -1,0 +1,504 @@
+{
+ "id": "ia",
+ "revision": "J88Lkfqwd24qew",
+ "diapos": [
+  {
+   "n": 1,
+   "id": "p1",
+   "masquee": false,
+   "textes": [
+    "UNIS-CITÉ",
+    "ATELIER NUMÉRIQUE SENIORS",
+    "L’intelligence artificielle",
+    "🤖 Mode d’emploi… et pièges à éviter"
+   ],
+   "notes": "Accueil et présentation générale. Rassurer d’entrée : pas besoin d’être doué en informatique, on part de zéro. Si possible, avoir un téléphone ou une tablette connectée pour la démonstration.",
+   "video": null
+  },
+  {
+   "n": 2,
+   "id": "p2",
+   "masquee": false,
+   "textes": [
+    "L’IA : ni magique, ni diabolique",
+    "Aujourd’hui, 4 étapes",
+    "🤖",
+    "C’est quoi ?",
+    "💬",
+    "À quoi ça sert ?",
+    "⚠️",
+    "Les dangers",
+    "✅",
+    "Bien l’utiliser"
+   ],
+   "notes": "Annoncer le programme. Atelier interactif : questions à main levée, mises en situation, quiz et petit essai pratique à la fin.",
+   "video": null
+  },
+  {
+   "n": 3,
+   "id": "p3",
+   "masquee": false,
+   "textes": [
+    "🙋 Parlons-en",
+    "Avez-vous déjà entendu parler de l’IA, ou essayé ?",
+    "💬 « ChatGPT », ça vous dit quelque chose ?",
+    "🗣️ Vous parlez déjà à votre téléphone ?",
+    "📺 Vous en avez entendu parler à la télé ?",
+    "😟 Ça vous inquiète un peu ?",
+    "🙋",
+    "Levez la main !"
+   ],
+   "notes": "Oui / non à main levée pour chaque ligne. Accueillir les inquiétudes sans les balayer : elles sont légitimes, et l’atelier sert justement à y voir plus clair.",
+   "video": null
+  },
+  {
+   "n": 4,
+   "id": "p4",
+   "masquee": false,
+   "textes": [
+    "🤖 L’IA, c’est quoi ?",
+    "Un programme qui a « lu » une énorme quantité de textes et d’images, et qui fabrique des réponses.",
+    "📚",
+    "Comme quelqu’un qui aurait lu toute une bibliothèque…",
+    "🦜",
+    "… mais qui assemble des mots sans toujours vérifier.",
+    "On parle d’IA « générative » : elle crée du texte, des images, et même des voix.",
+    "Elle est très utile, mais elle ne « sait » pas vraiment : elle peut se tromper."
+   ],
+   "notes": "Image à retenir : un perroquet très savant. Il a tout entendu, il parle très bien, mais il ne comprend pas toujours ce qu’il dit. Éviter le jargon technique.",
+   "video": null
+  },
+  {
+   "n": 5,
+   "id": "p5",
+   "masquee": false,
+   "textes": [
+    "📱 Vous l’utilisez déjà !",
+    "Sans le savoir, l’IA est déjà dans votre quotidien",
+    "🗺️",
+    "Le GPS qui calcule le trajet",
+    "⌨️",
+    "Le correcteur et les mots proposés",
+    "🗣️",
+    "« Ok Google », Siri, Alexa",
+    "📷",
+    "Traduire un panneau avec l’appareil photo",
+    "📧",
+    "Le filtre anti-spam des e-mails",
+    "📺",
+    "Les films ou vidéos « suggérés »"
+   ],
+   "notes": "Demander qui utilise déjà l’un de ces outils. Le but : montrer que l’IA n’est pas si étrangère, et dédramatiser.",
+   "video": null
+  },
+  {
+   "n": 6,
+   "id": "p6",
+   "masquee": false,
+   "textes": [
+    "📊 L’IA en chiffres",
+    "48 %",
+    "des Français ont déjà utilisé une IA générative en 2025",
+    "33 %",
+    "des 60-69 ans l’ont déjà utilisée",
+    "64 %",
+    "des utilisateurs vérifient ses réponses",
+    "Vous n’êtes pas en retard : beaucoup de gens découvrent en même temps que vous.",
+    "Source : Baromètre du numérique 2026 (Crédoc pour l’Arcep, l’Arcom, le CGE et l’ANCT), enquête menée en 2025."
+   ],
+   "notes": "Chiffres du Baromètre du numérique 2026 : 48 % des Français ont utilisé une IA générative en 2025, contre 20 % deux ans plus tôt. C’est la technologie adoptée le plus vite. Le troisième chiffre est un bon réflexe : la majorité des utilisateurs vérifient ce que dit l’IA.",
+   "video": null
+  },
+  {
+   "n": 7,
+   "id": "p7",
+   "masquee": false,
+   "textes": [
+    "💬 Les assistants IA",
+    "On leur écrit (ou on leur parle) comme à une personne",
+    "ChatGPT",
+    "OpenAI (États-Unis)",
+    "Le plus utilisé",
+    "Le Chat",
+    "Mistral AI (France)",
+    "Site et application",
+    "Gemini",
+    "Google",
+    "Souvent déjà sur les téléphones Android",
+    "Copilot",
+    "Microsoft",
+    "Dans Windows et le navigateur Edge",
+    "Meta AI",
+    "Meta",
+    "Dans WhatsApp et Messenger",
+    "Claude",
+    "Anthropic (États-Unis)",
+    "Site et application",
+    "Les versions gratuites suffisent pour commencer. J’installe l’appli seulement depuis le magasin officiel (Play Store, App Store)."
+   ],
+   "notes": "Présenter sans recommander une marque en particulier. Le Chat est l’assistant français (Mistral AI). Meta AI apparaît déjà dans WhatsApp chez beaucoup de gens : c’est souvent leur premier contact avec l’IA sans le savoir. Attention aux fausses applis qui imitent ces noms : toujours passer par le magasin officiel.",
+   "video": null
+  },
+  {
+   "n": 8,
+   "id": "p8",
+   "masquee": false,
+   "textes": [
+    "💬 Comment ça marche ?",
+    "ASSISTANT IA",
+    "Écris un petit mot pour l’anniversaire de ma petite-fille Léa, 10 ans, qui adore les chevaux.",
+    "Joyeux anniversaire ma Léa ! 10 ans déjà… Que cette année soit pleine de galops, de rires et de belles surprises. Gros bisous, Mamie 🐴",
+    "Plus court, s’il te plaît !",
+    "Joyeux 10 ans ma Léa ! Plein de galops et de bisous. Mamie 🐴",
+    "MISE EN SITUATION",
+    "Mme Martin veut écrire à sa petite-fille",
+    "1",
+    "J’écris ou je dicte ma demande 🎤",
+    "2",
+    "L’IA répond en quelques secondes",
+    "3",
+    "Je peux lui demander de changer : plus court, plus simple…",
+    "On lui parle normalement, sans formule spéciale."
+   ],
+   "notes": "Si possible, faire la démonstration en direct sur un téléphone ou une tablette projetée. Montrer qu’on peut lui répondre comme dans une conversation, et qu’elle s’adapte.",
+   "video": null
+  },
+  {
+   "n": 9,
+   "id": "p9",
+   "masquee": false,
+   "textes": [
+    "✨ À quoi ça peut servir ?",
+    "✉️",
+    "Écrire un courrier, un mot, une réclamation",
+    "📄",
+    "Expliquer un mot ou un document compliqué",
+    "🍲",
+    "Trouver une recette avec ce qu’il y a dans le frigo",
+    "🌍",
+    "Traduire une phrase ou un message",
+    "🗺️",
+    "Préparer une sortie ou un voyage",
+    "🎓",
+    "Apprendre : histoire, jardinage, bricolage…",
+    "Pour la santé, l’argent ou le droit : l’IA aide à comprendre, mais c’est un professionnel qui décide."
+   ],
+   "notes": "Demander au groupe : « À quoi ça pourrait vous servir, vous ? ». Exemple utile : coller un courrier administratif et demander « Explique-moi ce courrier simplement ». Mais on ne colle jamais un document avec ses numéros personnels (voir plus loin).",
+   "video": null
+  },
+  {
+   "n": 10,
+   "id": "p10",
+   "masquee": false,
+   "textes": [
+    "🎯 Bien poser sa question",
+    "Trop vague",
+    "« Recette ? »",
+    "Réponse au hasard, pas adaptée.",
+    "Précise",
+    "« Donne-moi une recette facile pour 2 personnes, avec des courgettes, sans four. Explique les étapes simplement. »",
+    "Je donne des détails : pour qui, pour quoi",
+    "Je peux demander « plus simple »",
+    "Je peux dire « ça ne me va pas, recommence »",
+    "Je peux poser une autre question à la suite"
+   ],
+   "notes": "Faire comparer les deux demandes. Message clé : plus on donne de détails, meilleure est la réponse. Et l’IA ne se vexe pas : on peut lui demander de recommencer autant de fois qu’on veut.",
+   "video": null
+  },
+  {
+   "n": 11,
+   "id": "p11",
+   "masquee": false,
+   "textes": [
+    "⚠️ Danger n°1 : les erreurs",
+    "ASSISTANT IA",
+    "Quel est le numéro de téléphone de ma caisse de retraite ?",
+    "Bien sûr ! Voici le numéro officiel : 08 XX XX XX XX. N’hésitez pas à appeler.",
+    "Qu’est-ce qui cloche ?",
+    "Elle répond avec assurance… mais elle peut inventer un numéro",
+    "Un faux numéro peut mener à un escroc ou à un numéro surtaxé",
+    "Ses informations peuvent être anciennes ou fausses",
+    "Je vérifie sur le site officiel ou sur un courrier reçu"
+   ],
+   "notes": "Faire chercher le problème, puis cliquer pour afficher les réponses une par une. On appelle ça une « hallucination » : l’IA invente parfois une réponse plausible. Pour un numéro, une adresse, un montant ou un médicament : toujours vérifier à la source (courrier, site officiel en .gouv.fr, professionnel).",
+   "video": null
+  },
+  {
+   "n": 12,
+   "id": "p12",
+   "masquee": false,
+   "textes": [
+    "❓ Vrai ou faux ?",
+    "1",
+    "« L’IA a toujours raison. »",
+    "2",
+    "« L’IA peut imiter la voix d’un proche. »",
+    "3",
+    "« C’est un robot, je peux lui donner mon code de carte bancaire. »",
+    "4",
+    "« Une photo ou une vidéo peut être entièrement fabriquée. »",
+    "Levez la main pour « vrai » ✋ … et pour « faux » !"
+   ],
+   "notes": "Lire chaque phrase et faire voter à main levée. Réponses : 1 faux, 2 vrai, 3 faux, 4 vrai. Explications sur la diapo suivante.",
+   "video": null
+  },
+  {
+   "n": 13,
+   "id": "p13",
+   "masquee": false,
+   "textes": [
+    "❓ Les réponses",
+    "FAUX",
+    "1. « L’IA a toujours raison. »",
+    "Elle peut se tromper, ou inventer, avec beaucoup d’assurance.",
+    "VRAI",
+    "2. « L’IA peut imiter la voix d’un proche. »",
+    "Quelques secondes de voix (vidéo, message vocal) peuvent suffire.",
+    "FAUX",
+    "3. « C’est un robot, je peux lui donner mon code de carte bancaire. »",
+    "Ce qu’on écrit peut être conservé. Jamais de codes ni de données bancaires.",
+    "VRAI",
+    "4. « Une photo ou une vidéo peut être entièrement fabriquée. »",
+    "Même avec des personnes connues. Méfiance avant de croire ou de partager."
+   ],
+   "notes": "Revenir sur les votes. La question 2 fait le lien avec l’atelier sur les arnaques (le faux proche au téléphone).",
+   "video": null
+  },
+  {
+   "n": 14,
+   "id": "p14",
+   "masquee": false,
+   "textes": [
+    "🔒 Danger n°2 : mes données",
+    "Je ne lui confie jamais :",
+    "Mes mots de passe et codes",
+    "Mon numéro de carte bancaire, mon RIB",
+    "Mon numéro de sécurité sociale",
+    "Les photos de mes papiers d’identité",
+    "Les détails de ma santé ou de celle de mes proches",
+    "💡",
+    "Bon à savoir",
+    "Ce que j’écris peut être conservé et servir à améliorer l’IA.",
+    "Dans les réglages, on peut souvent refuser que ses conversations servent à entraîner l’IA (conseil de la CNIL)."
+   ],
+   "notes": "Règle simple : n’écrire à l’IA que ce qu’on pourrait dire à voix haute dans une salle d’attente. Pour faire expliquer un courrier, on enlève ou on cache d’abord les numéros et le nom. La CNIL explique sur son site comment s’opposer à la réutilisation de ses données pour l’entraînement, service par service.",
+   "video": null
+  },
+  {
+   "n": 15,
+   "id": "p15",
+   "masquee": false,
+   "textes": [
+    "🎭 Danger n°3 : les faux",
+    "L’IA sait fabriquer des « hypertrucages » (deepfakes)",
+    "🎬",
+    "Fausses vidéos",
+    "Une personnalité connue vante un placement ou un remède « miracle ».",
+    "📞",
+    "Fausses voix",
+    "Un proche en détresse au téléphone (voir l’atelier arnaques).",
+    "🖼️",
+    "Fausses photos",
+    "Catastrophes, scandales, faux profils sur les réseaux.",
+    "Une simple vidéo ou un message vocal publié en ligne peut suffire à les fabriquer."
+   ],
+   "notes": "Hypertrucage est le mot officiel en français pour deepfake (définition de la CNIL). Les escrocs s’en servent pour rendre leurs arnaques plus crédibles : fausse célébrité dans une publicité, fausse voix d’un petit-enfant au téléphone, faux profil sur un site de rencontre.",
+   "video": null
+  },
+  {
+   "n": 16,
+   "id": "p16",
+   "masquee": false,
+   "textes": [
+    "🎭 Mise en situation",
+    "VIDÉO SPONSORISÉE",
+    "▶",
+    "Un présentateur télé connu",
+    "« Grâce à cette plateforme d’IA, je gagne 3 000 € par mois sans rien faire ! Plus que 10 places ! »",
+    "Je m’inscris →",
+    "Vous voyez cette vidéo sur Facebook. Arnaque ou pas ?",
+    "Une célébrité qui conseille un placement : c’est presque toujours un faux",
+    "De l’argent facile, « sans rien faire »",
+    "« Plus que 10 places » : on vous presse",
+    "Un bouton vers un site inconnu",
+    "Je ne clique pas, je signale la publicité"
+   ],
+   "notes": "Faire voter : arnaque ou pas ? Puis cliquer pour afficher les indices un par un. Ces fausses publicités utilisent le visage et la voix de journalistes ou de personnalités, fabriqués par l’IA. Aucune personnalité ne vous proposera de placement par une publicité sur les réseaux sociaux.",
+   "video": null
+  },
+  {
+   "n": 17,
+   "id": "p17",
+   "masquee": false,
+   "textes": [
+    "🎭 Les bons réflexes face aux faux",
+    "Trop beau ou trop urgent : c’est sûrement une arnaque",
+    "Un proche m’appelle en détresse : je raccroche et je le rappelle sur son numéro habituel",
+    "On choisit un « mot de code » en famille, à demander en cas de doute",
+    "Je vérifie dans un vrai média avant de croire ou de partager",
+    "Je ne clique jamais sur les publicités « miracles »"
+   ],
+   "notes": "Le mot de code familial : un mot simple, connu seulement de la famille, qu’on demande si un appel paraît bizarre. Une fausse voix ne pourra pas le donner. À mettre en place dès ce soir avec ses enfants et petits-enfants !",
+   "video": null
+  },
+  {
+   "n": 18,
+   "id": "p18",
+   "masquee": false,
+   "textes": [
+    "🧠 Danger n°4 : trop de confiance",
+    "🤖",
+    "Elle n’a pas de sentiments, même si elle est très polie et gentille.",
+    "🩺",
+    "Elle ne remplace pas le médecin, le pharmacien, le notaire ou le banquier.",
+    "💳",
+    "Méfiance avec les applis « IA » payantes : je lis bien avant de m’abonner.",
+    "👨‍👩‍👧",
+    "Rien ne remplace un vrai échange avec ses proches."
+   ],
+   "notes": "L’IA est conçue pour être agréable et rassurante, ce qui peut donner l’impression de parler à un ami. C’est un outil. Pour tout ce qui est important (santé, argent, papiers), on garde un humain dans la boucle. Attention aussi aux applis qui se font passer pour ChatGPT et demandent un abonnement.",
+   "video": null
+  },
+  {
+   "n": 19,
+   "id": "p19",
+   "masquee": false,
+   "textes": [
+    "🙌 On essaie ensemble ?",
+    "1",
+    "J’ouvre l’application ou le site",
+    "2",
+    "J’écris ou je dicte ma question 🎤",
+    "3",
+    "Je lis la réponse tranquillement",
+    "4",
+    "Je demande « plus simple » ou je pose une autre question",
+    "💡 Idées à tester",
+    "« Explique-moi simplement ce qu’est le Wi-Fi »",
+    "« Une recette avec des poireaux et des pommes de terre »",
+    "« Aide-moi à écrire un mot de remerciement à ma voisine »",
+    "« Comment dit-on « bon appétit » en italien ? »"
+   ],
+   "notes": "Temps pratique : par petits groupes avec un volontaire, sur les téléphones des participants qui le souhaitent ou sur une tablette de démonstration. Ne pas faire créer de compte si la personne ne le souhaite pas : plusieurs assistants s’utilisent sans compte. Rappeler : aucune donnée personnelle dans les questions.",
+   "video": null
+  },
+  {
+   "n": 20,
+   "id": "p20",
+   "masquee": false,
+   "textes": [
+    "❓ Quiz",
+    "Une vidéo montre un présentateur connu qui conseille un placement « miracle ». Je…",
+    "1",
+    "J’investis vite, avant qu’il n’y ait plus de place",
+    "2",
+    "Je me méfie : c’est sûrement un faux fabriqué par l’IA",
+    "3",
+    "Je la partage à mes amis pour les en faire profiter",
+    "Réponse 2 : célébrité + argent facile + urgence = arnaque."
+   ],
+   "notes": "Faire voter avec les doigts (1, 2 ou 3), puis cliquer pour afficher la réponse. Réponse : 2. Partager (réponse 3) aide les escrocs à toucher d’autres victimes.",
+   "video": null
+  },
+  {
+   "n": 21,
+   "id": "p21",
+   "masquee": false,
+   "textes": [
+    "❓ Quiz",
+    "Qu’est-ce que je peux écrire à une IA sans risque ?",
+    "1",
+    "Mon code de carte bancaire",
+    "2",
+    "Une question sur une recette de cuisine",
+    "3",
+    "Mon numéro de sécurité sociale",
+    "Réponse 2 : jamais de codes ni de numéros personnels."
+   ],
+   "notes": "Réponse : 2. Faire le lien avec la règle de la salle d’attente : je n’écris que ce que je pourrais dire à voix haute devant des inconnus.",
+   "video": null
+  },
+  {
+   "n": 22,
+   "id": "qrjeu_ai",
+   "masquee": false,
+   "textes": [
+    "📱 Rejouez chez vous !",
+    "Des petits jeux gratuits pour réviser l’atelier, sur téléphone, tablette ou ordinateur.",
+    "📷 J’ouvre l’appareil photo et je vise le code",
+    "👆 Je touche le lien qui apparaît",
+    "🎮 Je choisis : arnaques, chutes ou IA",
+    "🔒 Sans inscription, statistiques anonymes",
+    "uc95.github.io/jeux-prevention"
+   ],
+   "notes": "Laisser le QR code affiché 1 à 2 minutes. Montrer le geste sur son propre téléphone : ouvrir l’appareil photo, viser, toucher le lien. Proposer d’aider ceux qui le souhaitent à la fin.\nLe site reprend les jeux de l’atelier (arnaques, chutes, IA), sans chrono, avec un bouton pour agrandir le texte et un bouton pour l’écouter à voix haute. Rien à installer, aucune inscription. Le site compte de façon anonyme les parties et les réponses (sans nom, sans cookie) pour améliorer nos ateliers ; on peut refuser sur la page Accessibilité.",
+   "video": null
+  },
+  {
+   "n": 23,
+   "id": "qravis_ai",
+   "masquee": false,
+   "textes": [
+    "⭐ Votre avis compte !",
+    "Un petit questionnaire de 2 minutes, anonyme, pour améliorer nos ateliers.",
+    "📷 J’ouvre l’appareil photo et je vise le code",
+    "📊 Avant / après : qu’avez-vous appris ?",
+    "⭐ Votre note sur 5",
+    "🙋 Pas de téléphone ? On le remplit ensemble",
+    "forms.gle/ZmBXWTbg3ErdPCHbA"
+   ],
+   "notes": "VOTRE AVIS (3 à 5 min, à faire AVANT de partir)\n• Expliquer pourquoi : c’est anonyme, ça nous aide à améliorer les ateliers et à montrer au département ce qu’ils apportent.\n• Préciser le principe avant/après : on donne une note pour « avant l’atelier » et une pour « maintenant », sur la même question. Il n’y a pas de mauvaise réponse.\n• Laisser le QR code affiché et passer dans les rangs pour aider. Pour ceux sans téléphone : le remplir avec eux sur la tablette de l’association, ou noter leurs réponses et les saisir après.\n• Les résultats arrivent tout seuls dans le Google Sheet « Stats – Questionnaire atelier IA ».",
+   "video": null
+  },
+  {
+   "n": 24,
+   "id": "p22",
+   "masquee": false,
+   "textes": [
+    "✅ Les réflexes à retenir",
+    "💬",
+    "Je l’utilise",
+    "DES DÉTAILS",
+    "« PLUS SIMPLE »",
+    "J’ESSAIE",
+    "🔍",
+    "Je vérifie",
+    "SITE OFFICIEL",
+    "UN PROFESSIONNEL",
+    "UN PROCHE",
+    "🔒",
+    "Je protège",
+    "PAS DE CODES",
+    "PAS DE PAPIERS",
+    "LES RÉGLAGES",
+    "⚠️",
+    "Je me méfie",
+    "TROP BEAU",
+    "TROP URGENT",
+    "JE RAPPELLE"
+   ],
+   "notes": "Récapituler en faisant répéter les mots-clés, colonne par colonne. Inviter chacun à essayer chez lui avec une question simple, et à mettre en place le mot de code familial.",
+   "video": null
+  },
+  {
+   "n": 25,
+   "id": "p23",
+   "masquee": false,
+   "textes": [
+    "À bientôt !",
+    "Qui contacter ?",
+    "17",
+    "Police secours : en cas de danger immédiat",
+    "17Cyber",
+    "17cyber.gouv.fr : victime d’une arnaque en ligne, 24 h/24",
+    "33700",
+    "Signaler un SMS ou un appel suspect",
+    "🏛️",
+    "France Services, conseiller numérique : se faire accompagner",
+    "Merci de votre attention ! 🧡"
+   ],
+   "notes": "Temps d’échange et questions. 17Cyber est le service public d’assistance aux victimes de cybermalveillance (police, gendarmerie et Cybermalveillance.gouv.fr), gratuit et disponible 24 h/24. Les conseillers numériques (dans les France Services, médiathèques, mairies) accompagnent gratuitement pour apprendre à se servir des outils.",
+   "video": null
+  }
+ ]
+}

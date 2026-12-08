@@ -25,6 +25,20 @@ Les modules sont générés en `m-<module>.html`. Les questions sont **tirées a
 
 Autres pages : `numeros.html` (numéros utiles), `atelier.html` (mode atelier), `accessibilite.html` (réglages, statistiques, progression, installation).
 
+## Diaporamas des ateliers
+
+`diaporamas.html` liste les trois diaporamas (arnaques, chutes, IA). Chaque diaporama (`diapo-<id>.html`) montre les diapos de l’atelier, avec les exercices du site glissés au bon moment : l’exercice se joue dans la diapo (`m-<module>.html?diapo=1`), puis « Continuer le diaporama » passe à la diapo suivante.
+
+- Navigation : boutons, flèches du clavier, glisser du doigt, sommaire, lien direct vers une diapo (`diapo-arnaques.html#12`).
+- Plein écran, texte de chaque diapo (lu par le bouton Écouter et par les lecteurs d’écran), notes de l’animateur (masquées par défaut).
+- Vidéos : celles de YouTube ne se chargent que si l’on appuie sur « Lancer la vidéo » ; celles du Drive ne sont pas publiées (lien vers la source officielle quand elle existe).
+
+**Mettre à jour un diaporama** après l’avoir modifié dans Google Slides :
+1. Exporter le diaporama en PDF, et lire ses textes et notes avec l’API Google Slides (fichier JSON).
+2. `python3 outils/preparer_diapos.py arnaques export.pdf lecture.json` (écrit `diapos/arnaques/*.webp` et `outils/diapos/arnaques.json`).
+3. Si besoin, ajuster dans `outils/diaporamas.py` les exercices insérés, les textes des diapos qui ne sont qu’une image, et les vidéos.
+4. `python3 outils/build.py`.
+
 ## Mode atelier (projection)
 
 `atelier.html` ouvre chaque module avec `?projection=1` : texte très grand, bouton plein écran, ligne « Votez à main levée » sous chaque question. En projection, la progression n’est pas enregistrée et seules les visites, débuts et fins de module partent dans les statistiques (provenance « projection »).
