@@ -501,7 +501,7 @@ html.diapo-public .visionneuse { position: fixed; inset: 0; z-index: 10; }
 .invite-plein[hidden] { display: none; }
 
 /* Mode présentateur */
-html.diapo-presentateur #visionneuse, html.diapo-presentateur footer, html.diapo-presentateur #entete-page .intro { display: none !important; }
+html.diapo-presentateur #visionneuse, html.diapo-presentateur footer { display: none !important; }
 html.diapo-presentateur main { max-width: none; }
 .presentateur { display: grid; grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr); gap: 18px; align-items: start; }
 .pres-gauche, .pres-droite { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
@@ -541,7 +541,8 @@ html.integre #btn-taille { display: none !important; }
 html.integre .bandeau { position: static; justify-content: flex-end; background: transparent; box-shadow: none; padding: 4px 10px 0; min-height: 0; }
 html.integre #entete-page h1 { margin: 8px 0 4px; }
 /* Mode présentateur : tout tient sur un écran, comme Google Slides */
-html.diapo-presentateur .bandeau, html.diapo-presentateur #entete-page { display: none !important; }
+html.diapo-presentateur .bandeau { display: none !important; }
+html.diapo-presentateur #entete-page { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 html.diapo-presentateur main { padding-top: 12px; padding-bottom: 12px; }
 .pres-courante { width: min(100%, calc(50vh * 16 / 9)); align-self: center; }
 .pres-mini { max-height: 17vh; }
