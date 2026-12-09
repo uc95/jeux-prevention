@@ -22,10 +22,10 @@ var JEUX = [
   'arnaques-tel', 'atelier', 'chutes', 'chutes-relever', 'chutes-salon',
   'chutes-vf', 'demarchage', 'demarchage-droits', 'demarchage-faux-agents', 'demarches',
   'demarches-sites', 'diapo-arnaques', 'diapo-chutes', 'diapo-ia', 'diaporamas',
-  'gestes', 'gestes-33700', 'gestes-alerte', 'gestes-bloquer', 'gestes-franceconnect',
-  'gestes-majs', 'gestes-site', 'ia', 'ia-discussion', 'ia-vf',
-  'ia-voix', 'messageries', 'messageries-whatsapp', 'motsdepasse', 'motsdepasse-vf',
-  'numeros', 'urgences', 'urgences-appel', 'urgences-co'
+  'diplomes', 'gestes', 'gestes-33700', 'gestes-alerte', 'gestes-bloquer',
+  'gestes-franceconnect', 'gestes-majs', 'gestes-site', 'ia', 'ia-discussion',
+  'ia-vf', 'ia-voix', 'messageries', 'messageries-whatsapp', 'motsdepasse',
+  'motsdepasse-vf', 'numeros', 'urgences', 'urgences-appel', 'urgences-co'
 ];
 var TYPES = ['visite', 'debut', 'reponse', 'indices', 'fin', 'atelier', 'option'];
 var RESULTATS = ['', 'juste', 'faux', 'oui', 'non', 'nsp', 'ecouter', 'lecture-auto', 'agrandir', 'sons-coupes',
