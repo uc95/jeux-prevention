@@ -50,16 +50,17 @@ DECKS = [
                              "Le don n’est pas obligatoire : il reste libre, et un reçu doit vous être proposé."],
   },
   "videos": {
-   "19ssY5Dmtm54EBKuUdbcT2uDAO-klkmTw": {"titre": "Vidéo : le faux conseiller bancaire",
-       "texte": "Un spot de la campagne nationale de prévention des fraudes aux moyens de paiement, montré pendant l’atelier."},
-   "1vBQ75uTjh2V6BFBYZUsWg2SEYhJB34QB": {"titre": "Vidéo : la minute info escroquerie",
-       "texte": "Une courte vidéo d’information sur le faux proche, montrée pendant l’atelier."},
+   # Même vidéo que celle du Drive, publiée par Cybermalveillance.gouv.fr sur sa chaîne YouTube officielle.
+   "19ssY5Dmtm54EBKuUdbcT2uDAO-klkmTw": {"titre": "Vidéo : le faux conseiller bancaire", "youtube": "hm6p5izqXbQ",
+       "texte": "Un spot de la campagne « Voilà. » de Cybermalveillance.gouv.fr, le service de l’État contre les arnaques en ligne."},
+   "1vBQ75uTjh2V6BFBYZUsWg2SEYhJB34QB": {"titre": "Vidéo : la minute info escroquerie « Coucou Papa, coucou Maman »", "youtube": "ogi3I5kzxoE",
+       "texte": "Une minute pour savoir réagir au faux proche, par Cybermalveillance.gouv.fr et l’Institut national de la consommation."},
    "1U_nWWU0yD-VZSrxSR0TSK4o0GESiNrtl": {"titre": "Vidéo : le démarchage téléphonique",
-       "texte": "Une vidéo de l’Institut national de la consommation. Depuis le 11 août 2026, c’est encore plus simple : une entreprise ne peut plus vous démarcher par téléphone sans votre accord.",
-       "lien": INC_TEL, "lien_texte": "Voir la vidéo sur le site de l’Institut national de la consommation"},
+       "texte": "Une vidéo « L’Instant Conso » de l’Institut national de la consommation, tournée en 2024. Depuis le 11 août 2026, c’est encore plus simple : une entreprise ne peut plus vous démarcher par téléphone sans votre accord.",
+       "lien": INC_TEL, "lien_texte": "▶ Regarder la vidéo sur le site de l’Institut national de la consommation"},
    "1uKa0UK1KHeZPRzOtv2X3T-ml7KBKf0cI": {"titre": "Vidéo : le démarchage à domicile",
        "texte": "Une vidéo « L’Instant Conso » de l’Institut national de la consommation. À retenir : 14 jours pour changer d’avis, et aucun paiement pendant 7 jours.",
-       "lien": INC_DOMICILE, "lien_texte": "Voir la vidéo sur le site de l’Institut national de la consommation"},
+       "lien": INC_DOMICILE, "lien_texte": "▶ Regarder la vidéo sur le site de l’Institut national de la consommation"},
    "FOA8qcDE50o": {"titre": "Vidéo : l’hameçonnage (phishing)",
        "texte": "Comme à la pêche, l’escroc lance un hameçon, un SMS ou un mail, et attend que quelqu’un morde."},
    "fpk8apSOjnQ": {"titre": "Vidéo : témoignage « Je ne serai plus une proie »",
@@ -99,9 +100,12 @@ def charger(deck, modules_par_id):
             v = deck['videos'][d['video']['id']]
             item = {"type": "video", "titre": v['titre'], "texte": v['texte'], "notes": d['notes']}
             if d['video']['source'] == 'YOUTUBE': item['youtube'] = d['video']['id']
+            if v.get('youtube'): item['youtube'] = v['youtube']
             if v.get('lien'): item['lien'] = v['lien']; item['lienTexte'] = v['lien_texte']
             if not item.get('youtube') and not item.get('lien'):
                 item['texte'] += ' Elle n’est pas publiée sur ce site.'
+            if item.get('lien') and not item.get('youtube'):
+                item['texte'] += ' La vidéo s’ouvre sur le site de l’Institut, dans un nouvel onglet.'
             item['parties'] = [item['titre'], item['texte']]
         else:
             textes = deck['alt'].get(d['id']) or [t for t in d['textes'] if _garder(t)]

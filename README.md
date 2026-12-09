@@ -33,6 +33,15 @@ Autres pages : `numeros.html` (numéros utiles), `atelier.html` (mode atelier), 
 - Plein écran, texte de chaque diapo (lu par le bouton Écouter et par les lecteurs d’écran), notes de l’animateur (masquées par défaut).
 - Vidéos : celles de YouTube ne se chargent que si l’on appuie sur « Lancer la vidéo » ; celles du Drive ne sont pas publiées (lien vers la source officielle quand elle existe).
 
+**Projeter :**
+- « Plein écran » (ou la touche F) : seulement la diapo, comme Google Slides. Les boutons n’apparaissent que si l’on bouge la souris.
+- « Mode présentateur » : ouvre une 2e fenêtre à mettre sur le vidéoprojecteur (seulement la diapo) ; la fenêtre de l’ordinateur montre le minuteur, la diapo en cours, la précédente et la suivante, et les notes (taille réglable). Les deux fenêtres suivent la même diapo.
+- Les exercices sont « à l’échelle » : ils remplissent la diapo en entier, sans défilement, pour être lisibles de loin.
+
+## Diplômes
+
+`diplomes.html` propose les 5 diplômes en PDF (A4 paysage), à imprimer et à remplir à la main. Les PDF sont dans `diplomes/` ; ils viennent du design des diplômes. Un module validé affiche un lien vers le diplôme de son atelier.
+
 **Mettre à jour un diaporama** après l’avoir modifié dans Google Slides :
 1. Exporter le diaporama en PDF, et lire ses textes et notes avec l’API Google Slides (fichier JSON).
 2. `python3 outils/preparer_diapos.py arnaques export.pdf lecture.json` (écrit `diapos/arnaques/*.webp` et `outils/diapos/arnaques.json`).

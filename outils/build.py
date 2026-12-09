@@ -188,7 +188,7 @@ PIED = '''<footer>
     <img src="img/service-civique.png" alt="Service civique">
   </div>
   <p>Proposé par les volontaires en service civique d’Unis-Cité (Val-d’Oise). Gratuit, sans inscription, sans cookie. Statistiques anonymes pour améliorer nos ateliers : <a href="accessibilite.html#statistiques">en savoir plus</a>.</p>
-  <nav aria-label="Liens utiles"><a href="index.html">Accueil</a> <a href="numeros.html">Numéros utiles</a> <a href="diaporamas.html">Diaporamas</a> <a href="atelier.html">Mode atelier</a> <a href="accessibilite.html">Accessibilité et réglages</a></nav>
+  <nav aria-label="Liens utiles"><a href="index.html">Accueil</a> <a href="numeros.html">Numéros utiles</a> <a href="diaporamas.html">Diaporamas</a> <a href="diplomes.html">Diplômes</a> <a href="atelier.html">Mode atelier</a> <a href="accessibilite.html">Accessibilité et réglages</a></nav>
 </footer>'''
 
 PAGES = []
@@ -288,6 +288,22 @@ def donnees_module(m):
     collecter(NIVEAUX, phrases)
     return d, phrases
 
+# ---------------- diplômes (PDF faits à partir du design des diplômes, dossier diplomes/)
+DIPLOMES = [
+ {"id": "arnaques", "titre": "Diplôme de détective anti-arnaque", "atelier": "Atelier « Arnaques »", "couleur": "orange",
+  "texte": "Pour l’atelier sur les arnaques : faux SMS, faux conseillers, faux sites."},
+ {"id": "chutes", "titre": "Diplôme de champion·ne de l’équilibre", "atelier": "Atelier « Prévention des chutes »", "couleur": "vert",
+  "texte": "Pour l’atelier sur les chutes : les dangers de la maison et les bons gestes pour se relever."},
+ {"id": "intelligence-artificielle", "titre": "Diplôme d’utilisateur·rice averti·e de l’IA", "atelier": "Atelier « Intelligence artificielle »", "couleur": "bleu",
+  "texte": "Pour l’atelier sur l’intelligence artificielle : s’en servir avec prudence, sans tomber dans ses pièges."},
+ {"id": "urgences-et-maison", "titre": "Diplôme de sentinelle de la maison", "atelier": "Atelier « Urgences et maison »", "couleur": "rouge",
+  "texte": "Pour l’atelier sur les urgences : appeler les secours et se protéger du monoxyde de carbone."},
+ {"id": "prevention", "titre": "Diplôme de pro de la prévention", "atelier": "Pour tous les autres ateliers", "couleur": "orange",
+  "texte": "Un diplôme pour n’importe quel atelier : une ligne permet d’écrire le nom de l’atelier à la main."},
+]
+DIPLOME_DU_THEME = {"arnaques": "arnaques", "demarchage": "arnaques", "achats": "arnaques", "messageries": "arnaques",
+                    "chutes": "chutes", "ia": "intelligence-artificielle", "urgences": "urgences-et-maison"}
+
 # ---------------- pages modules
 ordre_modules = TOUS_MODULES
 for t in THEMES:
@@ -298,7 +314,7 @@ for t in THEMES:
         h1 = f"{m['emoji']} {m['titre']}"
         lp = [h1, m['intro']]
         tous['m-' + m['id']] = page(f"m-{m['id']}.html", m['titre'], h1, m['intro'], '', phrases, jeu=True, lecture_page=lp, jeu_id=m['id'],
-            extra_js={"MODULE": d, "NIVEAUX": NIVEAUX, "THEME_PAGE": f"{t['id']}.html",
+            extra_js={"MODULE": d, "NIVEAUX": NIVEAUX, "THEME_PAGE": f"{t['id']}.html", "DIPLOME": DIPLOME_DU_THEME.get(t['id'], 'prevention'),
                       "SUIVANT": ({"href": f"m-{suivant['id']}.html", "titre": suivant['titre']} if suivant else None)})
 
 # ---------------- pages thème
@@ -324,6 +340,7 @@ corps = (f'<nav class="jeux" aria-label="Choisir un thème">{cartes}</nav><p cla
          '<div class="jeux"><a class="carte-jeu carte-ligne" href="numeros.html"><span aria-hidden="true">☎️</span><strong>Numéros utiles</strong></a>'
          '<a class="carte-jeu carte-ligne" href="accessibilite.html#installer"><span aria-hidden="true">📲</span><strong>Installer sur mon téléphone</strong></a>'
          '<a class="carte-jeu carte-ligne" href="diaporamas.html"><span aria-hidden="true">🖼️</span><strong>Revoir les diaporamas des ateliers</strong></a>'
+         '<a class="carte-jeu carte-ligne" href="diplomes.html"><span aria-hidden="true">🎓</span><strong>Diplômes à imprimer</strong></a>'
          '<a class="carte-jeu carte-ligne" href="atelier.html"><span aria-hidden="true">📽️</span><strong>Mode atelier (bénévoles)</strong></a></div>')
 h1, intro = "Bienvenue !", "Des petits jeux pour réviser ce qu’on a vu pendant les ateliers. Choisissez un thème : chaque module dure quelques minutes, sans chrono, et vos modules validés sont gardés sur cet appareil."
 lp = [h1, intro, "Choisissez un thème :"] + [f"{t['titre']} : {t['sous']}." for t in THEMES] + [astuce]
@@ -342,9 +359,31 @@ aide_diapos = ("Les diaporamas des ateliers sont aussi sur le site, avec les exe
 liens_diapos = '<div class="modules">' + ''.join(
     f'<a class="carte-jeu carte-module" href="diapo-{d["id"]}.html"><span class="emoji" aria-hidden="true">{d["emoji"]}</span><span class="infos"><strong>▶ {esc(d["titre"])}</strong><span class="duree">{esc(d["sous"])}</span></span></a>'
     for d in DIAPOS.DECKS) + '</div>'
-corps = f'<h2>🖼️ Les diaporamas</h2><p>{aide_diapos}</p>{liens_diapos}<h2>🎮 Projeter un module seul</h2><p>{aide_atelier}</p>{liste}'
+corps = (f'<h2>🖼️ Les diaporamas</h2><p>{aide_diapos}</p>{liens_diapos}'
+         '<h2>🎓 Les diplômes</h2><p>À la fin de l’atelier, imprimez les diplômes et remplissez-les à la main. <a href="diplomes.html">Voir les diplômes à imprimer</a>.</p>'
+         f'<h2>🎮 Projeter un module seul</h2><p>{aide_atelier}</p>{liste}')
 h1, intro = "📽️ Mode atelier", "Pour les bénévoles et les volontaires : projetez un module sur grand écran et jouez avec tout le groupe."
 tous['atelier'] = page('atelier.html', 'Mode atelier', h1, intro, corps, [aide_atelier, aide_diapos], lecture_page=[h1, intro, aide_diapos, aide_atelier], jeu_id='atelier')
+
+# ---------------- diplômes à imprimer
+def taille_ko(f): return round(os.path.getsize(os.path.join(R, 'diplomes', f)) / 1024)
+cartes = ''.join(
+    f'<article class="carte-diplome" id="{d["id"]}"><img src="diplomes/Diplome-{d["id"]}.webp" width="840" height="594" loading="lazy" '
+    f'alt="Aperçu : {esc(d["titre"])}, avec des lignes vides pour écrire le nom, le lieu, la date et la signature.">'
+    f'<div class="infos"><h2>{esc(d["titre"])}</h2><p class="atelier">{esc(d["atelier"])}</p><p>{esc(d["texte"])}</p>'
+    f'<a class="btn btn-principal" href="diplomes/Diplome-{d["id"]}.pdf" type="application/pdf">📄 Imprimer ce diplôme<span class="vh"> : {esc(d["titre"])}</span> <span class="petit">(PDF, {taille_ko("Diplome-" + d["id"] + ".pdf")} Ko)</span></a></div></article>'
+    for d in DIPLOMES)
+aide_diplome = ("Imprimez le diplôme de votre atelier, puis écrivez à la main le nom de la personne, le lieu et la date, et signez. "
+                "Chaque diplôme tient sur une feuille A4, avec un rappel des bons réflexes et un QR code pour rejouer chez soi.")
+conseils = ["Format A4, orientation paysage.", "Échelle « taille réelle » ou 100 %, et impression en couleur.",
+            "Une petite marge blanche autour du cadre, c’est normal : aucune imprimante ne le coupe.",
+            "Un papier un peu épais, entre 160 et 200 grammes, donne un plus beau rendu."]
+corps = (f'<p class="intro">{aide_diplome}</p><div class="diplomes">{cartes}</div>'
+         f'<p><a class="btn" href="diplomes/Diplomes-ateliers-Unis-Cite-tous.pdf" type="application/pdf">📚 Les 5 diplômes dans un seul fichier <span class="petit">(PDF, 5 pages, {taille_ko("Diplomes-ateliers-Unis-Cite-tous.pdf")} Ko)</span></a></p>'
+         '<section class="encart"><h2>🖨️ Pour bien imprimer</h2><ul>' + ''.join(f'<li>{c}</li>' for c in conseils) + '</ul></section>')
+h1, intro = "🎓 Les diplômes des ateliers", "À imprimer et à remplir à la main, pour féliciter les participants."
+lp = [h1, intro, aide_diplome] + [f"{d['titre']}. {d['atelier']}. {d['texte']}" for d in DIPLOMES] + ["Pour bien imprimer :"] + conseils
+tous['diplomes'] = page('diplomes.html', 'Diplômes des ateliers', h1, intro, corps, lp, lecture_page=lp, jeu_id='diplomes')
 
 # ---------------- diaporamas des ateliers
 mods_par_id = {m['id']: m for m in TOUS_MODULES}

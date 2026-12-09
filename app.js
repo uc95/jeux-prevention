@@ -713,6 +713,7 @@
       el('p', { class: 'score' }, [deco('span', { text: '⭐ ' }), txtScore]),
       el('p', { text: niv.message }),
       etat,
+      (valide && !INTEGRE && window.DIPLOME) ? el('p', { class: 'lien-diplome' }, [deco('span', { text: '🎓 ' }), el('a', { href: 'diplomes.html#' + window.DIPLOME, text: T.monDiplome })]) : null,
       o.reflexes ? el('div', { class: 'reflexes' }, [el('h3', { text: T.reflexesTitre }), el('ul', null, o.reflexes.map(function (r) { return el('li', { text: r }); }))]) : null,
       INTEGRE ? el('div', { class: 'choix' }, [
         el('button', { class: 'btn btn-principal', type: 'button', text: T.continuerDiapo, onclick: function () { arreter(); versDiaporama('diapo-suivante'); } }),
@@ -846,10 +847,58 @@
   /* ---------- Lancer le module de la page ---------- */
 
   /* =====================================================================
-     DIAPORAMA : les diapos de l'atelier, avec les exercices glissés entre elles
+     DIAPORAMA : les diapos de l'atelier, avec les exercices glissés entre elles.
+     Trois façons de l'afficher :
+     - normale : la diapo, les boutons, le texte et les notes ;
+     - plein écran (ou fenêtre projetée ?public=1) : seulement la diapo, comme Google Slides ;
+     - mode présentateur : minuteur, diapo en cours, précédente et suivante, notes de l'animateur.
+       Il ouvre une 2e fenêtre (à mettre sur le vidéoprojecteur) qui suit la même diapo.
      ===================================================================== */
+  var LARG_EXO = 1024, HAUT_EXO = 576;   // taille d'un exercice « à l'échelle d'une diapo » (16:9)
+
+  // Exercice à l'échelle : la page de l'exercice est dessinée sur 1024 px de large, puis agrandie
+  // ou réduite pour tenir en entier dans la diapo, comme une vraie diapo (pas de défilement à l'écran projeté).
+  // Sur un petit écran (téléphone), il reste à taille normale, avec défilement.
+  function cadreExercice(d, auto) {
+    var boite = el('div', { class: 'cadre-echelle' });
+    var f = el('iframe', { class: 'diapo-cadre', src: 'm-' + d.module + '.html?diapo=1', title: T.exercice + ' : ' + d.titre });
+    boite.appendChild(f);
+    var hMax = HAUT_EXO;
+    function ajuster() {
+      var w = boite.clientWidth, h = boite.clientHeight;
+      if (w < 640) { boite.classList.add('naturel'); f.style.transform = ''; f.style.height = ''; f.style.width = ''; return; }
+      boite.classList.remove('naturel');
+      var doc = null;
+      try { doc = f.contentDocument; } catch (e) { /* rien */ }
+      if (doc && doc.body) {
+        var hc = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight);
+        // on garde la plus grande hauteur vue, pour que l'échelle ne saute pas d'une question à l'autre
+        if (hc > hMax) hMax = Math.min(hc, HAUT_EXO * 2.4);
+      }
+      var hl = Math.max(HAUT_EXO, hMax, Math.round(LARG_EXO * h / w));
+      var e = Math.min(w / LARG_EXO, h / hl);
+      f.style.width = LARG_EXO + 'px'; f.style.height = hl + 'px';
+      f.style.transform = 'translate(' + Math.round((w - LARG_EXO * e) / 2) + 'px,' + Math.round((h - hl * e) / 2) + 'px) scale(' + e + ')';
+    }
+    if ('ResizeObserver' in window) new ResizeObserver(ajuster).observe(boite);
+    window.addEventListener('resize', ajuster);
+    f.addEventListener('load', function () {
+      ajuster();
+      try {
+        var corps = f.contentDocument.body;
+        if ('ResizeObserver' in window) new ResizeObserver(ajuster).observe(corps);
+        new MutationObserver(function () { setTimeout(ajuster, 50); }).observe(corps, { childList: true, subtree: true });
+      } catch (e) { /* rien */ }
+      if (auto) try { f.contentWindow.focus(); } catch (e) { /* rien */ }
+    });
+    setTimeout(ajuster, 0);
+    return boite;
+  }
+
   function lancerDiapo(D) {
     var L = D.diapos, N = L.length, i = 0, finEnvoyee = false;
+    var PUBLIC = /[?&]public=1/.test(location.search);
+    var presentateur = false;
     var scene = document.getElementById('diapo-scene');
     var compteur = document.getElementById('diapo-compteur');
     var bPrec = document.getElementById('diapo-prec'), bSuiv = document.getElementById('diapo-suiv');
@@ -858,45 +907,48 @@
     var bSom = document.getElementById('diapo-sommaire-btn'), som = document.getElementById('diapo-sommaire');
     var vis = document.getElementById('visionneuse');
     var cle_pos = 'jp-diapo-' + D.id;
+    var canal = null;
+    try { canal = new BroadcastChannel('jp-diapo-' + D.id); } catch (e) { /* navigateur trop ancien */ }
+    function envoyer(m) { if (canal) try { canal.postMessage(m); } catch (e) { /* rien */ } }
 
     function nomDiapo(k) { return T.diapoNum.replace('{n}', k + 1).replace('{total}', N); }
     function carte(classe, enfants) { return el('div', { class: 'diapo-carte ' + classe }, enfants); }
+
+    // Ce que montre une diapo. apercu = petite vignette (mode présentateur) : rien d'interactif.
+    function contenu(d, apercu) {
+      if (d.type === 'image') return el('img', { src: d.src, alt: '', width: '1600', height: '900', class: 'diapo-img', draggable: 'false' });
+      if (d.type === 'video') {
+        var zone = carte('carte-video', [deco('p', { class: 'diapo-emoji', text: '🎬' }), el('h2', { text: d.titre }), apercu ? null : el('p', { text: d.texte })]);
+        if (!apercu && d.youtube) {
+          zone.appendChild(el('button', { class: 'btn btn-principal btn-grand', type: 'button', text: T.lancerVideo, onclick: function () { lancerVideo(d); envoyer({ jp: 'video' }); } }));
+          zone.appendChild(el('p', { class: 'petit', text: T.videoYoutube }));
+        }
+        if (!apercu && d.lien) zone.appendChild(el('p', null, [el('a', { href: d.lien, target: '_blank', rel: 'noopener', text: d.lienTexte })]));
+        return zone;
+      }
+      var enfants = [el('p', { class: 'diapo-jouer', text: T.aVousDeJouer }), deco('p', { class: 'diapo-emoji', text: d.emoji }), el('h2', { text: d.titre })];
+      if (!apercu) {
+        enfants.push(el('p', { text: d.intro }), el('p', { class: 'petit', text: '⏱ ' + d.duree }),
+          el('button', { class: 'btn btn-principal btn-grand', type: 'button', text: T.commencerExercice, onclick: function () { lancerExercice(d); envoyer({ jp: 'exercice' }); } }));
+      }
+      return carte('carte-exercice', enfants);
+    }
+    function lancerVideo(d) {
+      var f = el('iframe', { class: 'diapo-video', src: 'https://www.youtube-nocookie.com/embed/' + d.youtube + '?autoplay=1&rel=0',
+        title: d.titre, allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen', allowfullscreen: true });
+      scene.innerHTML = ''; scene.appendChild(f); f.focus();
+    }
+    function lancerExercice(d) {
+      scene.innerHTML = ''; scene.classList.add('ouvert');
+      scene.appendChild(cadreExercice(d, true));
+    }
 
     function rendre(d, k) {
       scene.innerHTML = '';
       scene.className = 'diapo-scene type-' + d.type;
       scene.setAttribute('aria-label', nomDiapo(k) + ' : ' + d.titre);
-      if (d.type === 'image') {
-        scene.appendChild(el('img', { src: d.src, alt: '', width: '1600', height: '900', class: 'diapo-img', draggable: 'false' }));
-        scene.appendChild(el('div', { class: 'vh' }, d.parties.map(function (p) { return el('p', { text: p }); })));
-      } else if (d.type === 'video') {
-        var zone = carte('carte-video', [
-          deco('p', { class: 'diapo-emoji', text: '🎬' }),
-          el('h2', { text: d.titre }), el('p', { text: d.texte })
-        ]);
-        if (d.youtube) {
-          zone.appendChild(el('button', { class: 'btn btn-principal', type: 'button', text: T.lancerVideo, onclick: function () {
-            var f = el('iframe', { class: 'diapo-video', src: 'https://www.youtube-nocookie.com/embed/' + d.youtube + '?autoplay=1&rel=0',
-              title: d.titre, allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen', allowfullscreen: true });
-            scene.innerHTML = ''; scene.appendChild(f); f.focus();
-          } }));
-          zone.appendChild(el('p', { class: 'petit', text: T.videoYoutube }));
-        }
-        if (d.lien) zone.appendChild(el('p', null, [el('a', { href: d.lien, target: '_blank', rel: 'noopener', text: d.lienTexte })]));
-        scene.appendChild(zone);
-      } else {
-        var bouton = el('button', { class: 'btn btn-principal btn-grand', type: 'button', text: T.commencerExercice, onclick: function () {
-          var f = el('iframe', { class: 'diapo-cadre', src: 'm-' + d.module + '.html?diapo=1', title: T.exercice + ' : ' + d.titre });
-          scene.innerHTML = ''; scene.classList.add('ouvert'); scene.appendChild(f);
-          f.addEventListener('load', function () { try { f.contentWindow.focus(); } catch (e) { /* rien */ } });
-        } });
-        scene.appendChild(carte('carte-exercice', [
-          el('p', { class: 'diapo-jouer', text: T.aVousDeJouer }),
-          deco('p', { class: 'diapo-emoji', text: d.emoji }),
-          el('h2', { text: d.titre }), el('p', { text: d.intro }),
-          el('p', { class: 'petit', text: '⏱ ' + d.duree }), bouton
-        ]));
-      }
+      scene.appendChild(contenu(d, false));
+      if (d.type === 'image') scene.appendChild(el('div', { class: 'vh' }, d.parties.map(function (p) { return el('p', { text: p }); })));
       pTexte.innerHTML = '';
       pTexte.appendChild(el('h2', { text: T.texteDiapo }));
       pTexte.appendChild(el('ul', null, d.parties.map(function (p) { return el('li', { text: p }); })));
@@ -905,7 +957,8 @@
       pNotes.appendChild(el('p', { class: 'texte-notes', text: d.notes || T.pasDeNotes }));
     }
 
-    function aller(k, depuisClavier) {
+    function aller(k, opts) {
+      opts = opts || {};
       k = Math.max(0, Math.min(N - 1, k));
       arreter();
       i = k;
@@ -913,20 +966,22 @@
       rendre(d, i);
       compteur.textContent = nomDiapo(i);
       bPrec.disabled = i === 0; bSuiv.disabled = i === N - 1; bSuiv.classList.remove('attire');
-      try { history.replaceState(null, '', '#' + (i + 1)); sessionStorage.setItem(cle_pos, String(i)); } catch (e) { /* rien */ }
+      try { history.replaceState(null, '', location.pathname + location.search + '#' + (i + 1)); sessionStorage.setItem(cle_pos, String(i)); } catch (e) { /* rien */ }
       Array.prototype.forEach.call(som.querySelectorAll('button'), function (b, j) { if (j === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
       annoncer(nomDiapo(i) + ' : ' + d.titre);
-      aLire(d.parties);
+      if (!presentateur) aLire(d.parties);
       if (L[i + 1] && L[i + 1].type === 'image') { var pre = new Image(); pre.src = L[i + 1].src; }
-      if (i === N - 1 && !finEnvoyee) { finEnvoyee = true; stat('fin', '', '', N, N); }
-      if (depuisClavier === 'scene') focusSur(scene);
+      if (i === N - 1 && !finEnvoyee && !PUBLIC) { finEnvoyee = true; stat('fin', '', '', N, N); }
+      if (opts.focus) focusSur(scene);
+      if (presentateur) majPresentateur();
+      if (!opts.distant) envoyer({ jp: 'aller', i: i });
     }
 
-    // Sommaire
+    // ---------------- Sommaire, texte, notes
     var ol = el('ol');
     L.forEach(function (d, k) {
       ol.appendChild(el('li', null, [el('button', { type: 'button', class: 'lien-sommaire', text: (d.type === 'exercice' ? '🎮 ' : d.type === 'video' ? '🎬 ' : '') + d.titre, onclick: function () {
-        basculerSommaire(false); aller(k, 'scene');
+        basculerSommaire(false); aller(k, { focus: true });
       } })]));
     });
     som.appendChild(ol);
@@ -934,31 +989,47 @@
       som.hidden = !ouvrir; bSom.setAttribute('aria-expanded', String(ouvrir));
       if (ouvrir) { var cur = som.querySelector('[aria-current]') || som.querySelector('button'); if (cur) cur.focus(); }
     }
-    function basculer(btn, panneau) {
-      var ouvert = panneau.hidden;
-      panneau.hidden = !ouvert; btn.setAttribute('aria-pressed', String(ouvert));
-    }
+    function basculer(btn, panneau) { var ouvert = panneau.hidden; panneau.hidden = !ouvert; btn.setAttribute('aria-pressed', String(ouvert)); }
     bPrec.addEventListener('click', function () { aller(i - 1); });
     bSuiv.addEventListener('click', function () { aller(i + 1); });
     bTexte.addEventListener('click', function () { basculer(bTexte, pTexte); });
     bNotes.addEventListener('click', function () { basculer(bNotes, pNotes); });
     bSom.addEventListener('click', function () { basculerSommaire(som.hidden); });
-    document.getElementById('diapo-plein').addEventListener('click', function () {
+
+    // ---------------- Plein écran : seulement la diapo (les boutons apparaissent quand on bouge la souris)
+    function pleinEcran() {
       if (document.fullscreenElement) document.exitFullscreen();
       else if (vis.requestFullscreen) vis.requestFullscreen().catch(function () { /* rien */ });
+    }
+    document.getElementById('diapo-plein').addEventListener('click', pleinEcran);
+    var sortie = el('button', { type: 'button', class: 'btn diapo-sortie', text: T.quitterPleinEcran, onclick: function () { if (document.fullscreenElement) document.exitFullscreen(); } });
+    document.querySelector('.diapo-commandes').appendChild(sortie);
+    document.addEventListener('fullscreenchange', function () {
+      var plein = document.fullscreenElement === vis;
+      vis.classList.toggle('plein', plein || PUBLIC);
+      var invite = document.getElementById('invite-plein');
+      if (invite) invite.hidden = plein;
     });
-    document.addEventListener('fullscreenchange', function () { vis.classList.toggle('plein', document.fullscreenElement === vis); });
+    var minuteSouris = null;
+    vis.addEventListener('mousemove', function () {
+      if (!vis.classList.contains('plein')) return;
+      vis.classList.add('souris');
+      clearTimeout(minuteSouris);
+      minuteSouris = setTimeout(function () { vis.classList.remove('souris'); }, 2500);
+    });
 
-    // Clavier : flèches, Page suivante/précédente, Début/Fin (sauf dans un champ ou un bouton pour Espace)
+    // ---------------- Clavier (et télécommandes de présentation, qui envoient Page suivante / précédente)
     document.addEventListener('keydown', function (e) {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       var t = e.target, tag = t && t.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (!som.hidden && e.key === 'Escape') { basculerSommaire(false); bSom.focus(); return; }
-      if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); aller(i + 1); }
+      var surBouton = tag === 'BUTTON' || tag === 'A';
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && !surBouton)) { e.preventDefault(); aller(i + 1); }
       else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); aller(i - 1); }
-      else if (e.key === 'Home' && t === document.body) { e.preventDefault(); aller(0); }
-      else if (e.key === 'End' && t === document.body) { e.preventDefault(); aller(N - 1); }
+      else if (e.key === 'Home' && !surBouton) { e.preventDefault(); aller(0); }
+      else if (e.key === 'End' && !surBouton) { e.preventDefault(); aller(N - 1); }
+      else if ((e.key === 'f' || e.key === 'F') && !presentateur) { e.preventDefault(); pleinEcran(); }
     });
     // Glisser du doigt sur la diapo (tablette, téléphone)
     var x0 = null;
@@ -971,17 +1042,130 @@
     // Fin d'un exercice dans la diapo : « Continuer le diaporama »
     window.addEventListener('message', function (e) {
       if (e.origin !== location.origin || !e.data) return;
-      if (e.data.jp === 'diapo-suivante') { aller(i + 1); bSuiv.focus(); }
-      else if (e.data.jp === 'exercice-fini') bSuiv.classList.add('attire');
+      if (e.data.jp === 'diapo-suivante') { aller(i + 1); if (!PUBLIC) bSuiv.focus(); }
+      else if (e.data.jp === 'exercice-fini') { bSuiv.classList.add('attire'); envoyer({ jp: 'exercice-fini' }); }
     });
-
     window.addEventListener('hashchange', function () {
       var n = parseInt((location.hash || '').slice(1), 10);
-      if (n >= 1 && n - 1 !== i) aller(n - 1, 'scene');
+      if (n >= 1 && n - 1 !== i) aller(n - 1, { focus: true });
     });
+
+    // ---------------- Les deux fenêtres restent sur la même diapo
+    if (canal) canal.onmessage = function (e) {
+      var m = e.data || {};
+      if (m.jp === 'aller' && m.i !== i) aller(m.i, { distant: true });
+      else if (m.jp === 'exercice' && L[i].type === 'exercice' && !scene.classList.contains('ouvert')) lancerExercice(L[i]);
+      else if (m.jp === 'video' && L[i].type === 'video' && L[i].youtube) lancerVideo(L[i]);
+      else if (m.jp === 'ou-en-est-on' && !PUBLIC) envoyer({ jp: 'aller', i: i });
+      else if (m.jp === 'exercice-fini' && presentateur) { var s = document.getElementById('pres-suiv'); if (s) s.classList.add('attire'); }
+    };
+
+    // ---------------- Fenêtre projetée (?public=1) : seulement la diapo
+    if (PUBLIC) {
+      document.documentElement.classList.add('diapo-public');
+      vis.classList.add('plein');
+      var invite = el('div', { class: 'invite-plein', id: 'invite-plein' }, [
+        el('p', { text: T.inviteProjection }),
+        el('button', { type: 'button', class: 'btn btn-principal btn-grand', text: '⛶ ' + T.pleinEcran, onclick: pleinEcran })
+      ]);
+      vis.appendChild(invite);
+      envoyer({ jp: 'ou-en-est-on' });
+    }
+
+    // ---------------- Mode présentateur (comme Google Slides)
+    var pres = null, minuteur = { debut: 0, cumul: 0, marche: false, id: null }, taillesNotes = [1, 1.2, 1.45, 1.75, 2.1], tailleNotes = 1;
+    function hms(ms) { var s = Math.floor(ms / 1000); function d2(x) { return (x < 10 ? '0' : '') + x; } return d2(Math.floor(s / 3600)) + ':' + d2(Math.floor(s / 60) % 60) + ':' + d2(s % 60); }
+    function tempsEcoule() { return minuteur.cumul + (minuteur.marche ? Date.now() - minuteur.debut : 0); }
+    function vignette(k, legende) {
+      var b = el('button', { type: 'button', class: 'pres-vignette', 'aria-label': legende + (k >= 0 && k < N ? ' : ' + L[k].titre : ''), disabled: k < 0 || k >= N });
+      var cadre = el('div', { class: 'pres-mini' });
+      if (k >= 0 && k < N) { cadre.appendChild(contenu(L[k], true)); b.addEventListener('click', function () { aller(k); }); }
+      b.appendChild(cadre); b.appendChild(el('span', { class: 'pres-legende', text: legende }));
+      return b;
+    }
+    function majPresentateur() {
+      if (!pres) return;
+      var d = L[i];
+      var cur = pres.querySelector('.pres-courante'); cur.innerHTML = '';
+      cur.appendChild(contenu(d, true));
+      if (d.type === 'exercice' || (d.type === 'video' && d.youtube)) {
+        cur.appendChild(el('div', { class: 'pres-action' }, [
+          el('button', { type: 'button', class: 'btn btn-principal', text: d.type === 'exercice' ? T.lancerExerciceProjete : T.lancerVideoProjetee,
+            onclick: function () { envoyer({ jp: d.type === 'exercice' ? 'exercice' : 'video' }); } }),
+          d.type === 'exercice' ? el('p', { class: 'petit', text: T.aideExerciceProjete }) : null
+        ]));
+      }
+      var vig = pres.querySelector('.pres-vignettes'); vig.innerHTML = '';
+      vig.appendChild(vignette(i - 1, T.precedente)); vig.appendChild(vignette(i + 1, T.suivante));
+      pres.querySelector('.pres-select').value = String(i);
+      pres.querySelector('.pres-num').textContent = T.diapositive.replace('{n}', i + 1).replace('{total}', N);
+      var notes = pres.querySelector('.pres-notes-texte');
+      notes.textContent = d.notes || T.pasDeNotes;
+      pres.querySelector('#pres-prec').disabled = i === 0;
+      var s = pres.querySelector('#pres-suiv'); s.disabled = i === N - 1; s.classList.remove('attire');
+    }
+    function ouvrirPresentateur() {
+      presentateur = true;
+      arreter();
+      document.documentElement.classList.add('diapo-presentateur');
+      var fen = null;
+      try { fen = window.open(location.pathname + '?public=1#' + (i + 1), 'jp-projection-' + D.id, 'popup,width=1280,height=760'); } catch (e) { /* rien */ }
+      var select = el('select', { class: 'pres-select', 'aria-label': T.allerDiapo });
+      L.forEach(function (d, k) { select.appendChild(el('option', { value: String(k), text: T.diapositive.replace('{n}', k + 1).replace('{total}', N) + ' – ' + d.titre })); });
+      select.addEventListener('change', function () { aller(parseInt(select.value, 10)); });
+      var affTemps = el('span', { class: 'pres-temps', role: 'timer', 'aria-label': T.tempsEcoule, text: '00:00:00' });
+      var bPause = el('button', { type: 'button', class: 'btn', text: T.pause });
+      bPause.addEventListener('click', function () {
+        if (minuteur.marche) { minuteur.cumul = tempsEcoule(); minuteur.marche = false; bPause.textContent = T.reprendre; }
+        else { minuteur.debut = Date.now(); minuteur.marche = true; bPause.textContent = T.pause; }
+      });
+      var bZero = el('button', { type: 'button', class: 'btn', text: T.reinitialiser, onclick: function () { minuteur.cumul = 0; minuteur.debut = Date.now(); affTemps.textContent = hms(tempsEcoule()); } });
+      minuteur.debut = Date.now(); minuteur.cumul = 0; minuteur.marche = true;
+      minuteur.id = setInterval(function () { affTemps.textContent = hms(tempsEcoule()); }, 500);
+      var notesTexte = el('div', { class: 'pres-notes-texte', 'aria-live': 'polite' });
+      function taille(dt) { tailleNotes = Math.max(0, Math.min(taillesNotes.length - 1, tailleNotes + dt)); notesTexte.style.fontSize = taillesNotes[tailleNotes] + 'rem'; }
+      pres = el('section', { class: 'presentateur', 'aria-label': T.modePresentateur }, [
+        el('div', { class: 'pres-gauche' }, [
+          el('div', { class: 'pres-barre' }, [affTemps, bPause, bZero,
+            el('button', { type: 'button', class: 'btn', text: T.rouvrirProjection, onclick: function () { window.open(location.pathname + '?public=1#' + (i + 1), 'jp-projection-' + D.id, 'popup,width=1280,height=760'); } }),
+            el('button', { type: 'button', class: 'btn', text: T.quitterPresentateur, onclick: fermerPresentateur })]),
+          select,
+          el('div', { class: 'pres-courante' }),
+          el('div', { class: 'pres-nav' }, [
+            el('button', { type: 'button', class: 'btn', id: 'pres-prec', text: '◀ ' + T.precedente, onclick: function () { aller(i - 1); } }),
+            el('button', { type: 'button', class: 'btn btn-principal', id: 'pres-suiv', text: T.suivante + ' ▶', onclick: function () { aller(i + 1); } })]),
+          el('div', { class: 'pres-vignettes' })
+        ]),
+        el('div', { class: 'pres-droite' }, [
+          el('div', { class: 'pres-entete-notes' }, [el('h2', { class: 'pres-num' }),
+            el('div', { class: 'pres-taille', role: 'group', 'aria-label': T.tailleNotes }, [
+              el('button', { type: 'button', class: 'btn', 'aria-label': T.reduireNotes, text: '−', onclick: function () { taille(-1); } }),
+              el('button', { type: 'button', class: 'btn', 'aria-label': T.agrandirNotes, text: '+', onclick: function () { taille(1); } })])]),
+          el('h3', { class: 'vh', text: T.notesAnimateur }), notesTexte
+        ])
+      ]);
+      vis.parentNode.insertBefore(pres, vis);
+      taille(0);
+      majPresentateur();
+      if (!fen) toast(T.fenetreBloquee);
+      envoyer({ jp: 'aller', i: i });
+      focusSur(pres.querySelector('#pres-suiv'));
+    }
+    function fermerPresentateur() {
+      presentateur = false;
+      clearInterval(minuteur.id);
+      if (pres) pres.remove(); pres = null;
+      document.documentElement.classList.remove('diapo-presentateur');
+      aller(i, { focus: true });
+    }
+    if (!PUBLIC) {
+      var bPres = el('button', { type: 'button', class: 'btn-outil', id: 'diapo-presentateur', text: '🎤 ' + T.modePresentateur, onclick: ouvrirPresentateur });
+      document.querySelector('.diapo-outils').insertBefore(bPres, document.getElementById('diapo-plein'));
+    }
+
     var depart = parseInt((location.hash || '').slice(1), 10);
     if (!(depart >= 1)) { try { depart = parseInt(sessionStorage.getItem(cle_pos), 10) + 1; } catch (e) { depart = 1; } }
-    aller((depart >= 1 ? depart : 1) - 1);
+    aller((depart >= 1 ? depart : 1) - 1, { distant: PUBLIC });
   }
 
   function lancerModule(M) {

@@ -416,8 +416,6 @@ html.projection .bandeau-projection { background: var(--bleu-nuit); color: var(-
 .diapo-scene { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #1F2A44; border-radius: 14px; overflow: hidden; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 22px rgba(31, 42, 68, .18); touch-action: pan-y; }
 .diapo-scene:focus { outline: 4px solid var(--orange, #F39200); outline-offset: 3px; }
 .diapo-img { width: 100%; height: 100%; object-fit: contain; display: block; background: #FFF8F0; user-select: none; }
-.diapo-scene.type-exercice.ouvert { aspect-ratio: auto; height: min(82vh, 900px); min-height: 540px; background: #FFF8F0; }
-.diapo-cadre { width: 100%; height: 100%; border: 0; background: #FFF8F0; }
 .diapo-video { width: 100%; height: 100%; border: 0; }
 .diapo-carte { color: #1F2A44; align-self: stretch; width: 100%; height: 100%; box-sizing: border-box; padding: 4% 8%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 6px; background: #FFF8F0; overflow: auto; }
 .diapo-carte h2 { margin: 0; font-size: clamp(1.3rem, 3.2vw, 2.4rem); }
@@ -444,16 +442,8 @@ html.projection .bandeau-projection { background: var(--bleu-nuit); color: var(-
 .btn-principal.attire { animation: attire 1.2s ease-in-out 3; }
 @keyframes attire { 50% { transform: scale(1.08); box-shadow: 0 0 0 6px rgba(243, 146, 0, .35); } }
 @media (prefers-reduced-motion: reduce) { .btn-principal.attire { animation: none; outline: 4px solid #F39200; } }
-/* Plein écran : la diapo prend toute la place, les boutons restent en bas */
-.visionneuse.plein { background: #111827; padding: 10px; gap: 8px; height: 100vh; box-sizing: border-box; }
-.visionneuse.plein .diapo-scene { flex: 1; aspect-ratio: auto; border-radius: 0; box-shadow: none; }
-.visionneuse.plein .diapo-scene.type-exercice.ouvert { height: auto; }
-.visionneuse.plein .diapo-compteur { color: #fff; }
-.visionneuse.plein .diapo-panneau { max-height: 30vh; overflow: auto; }
-.visionneuse.plein .diapo-outils { display: none; }
 @media (max-width: 600px) {
   .diapo-commandes .btn { min-width: 0; padding: 10px 12px; }
-  .diapo-scene.type-exercice.ouvert { height: 85vh; min-height: 480px; }
 }
 /* Page « Diaporamas » */
 .carte-diaporama { padding: 0 0 14px; overflow: hidden; }
@@ -468,3 +458,98 @@ html.integre #entete-page h1 { font-size: 1.5rem; margin: 6px 0; }
   .diapo-scene.type-exercice:not(.ouvert), .diapo-scene.type-video { aspect-ratio: auto; min-height: 300px; }
   .diapo-carte { padding: 18px 16px; }
 }
+
+/* ===== Diplômes ===== */
+.diplomes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 18px; margin: 16px 0; }
+.carte-diplome { background: #fff; border: 2px solid #E5D3BC; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; scroll-margin-top: 16px; }
+.carte-diplome:target { outline: 4px solid #F39200; outline-offset: 2px; }
+.carte-diplome img { width: 100%; height: auto; display: block; background: #FFF8F0; border-bottom: 2px solid #E5D3BC; }
+.carte-diplome .infos { padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.carte-diplome h2 { margin: 0; font-size: 1.35rem; line-height: 1.25; }
+.carte-diplome p { margin: 0; }
+.carte-diplome .atelier { font-weight: 800; color: #9A3412; font-size: .95rem; }
+.carte-diplome .btn { margin-top: auto; align-self: flex-start; }
+.petit { font-size: .85em; font-weight: 600; }
+.encart { background: #FFFBEB; border: 2px solid #F59E0B; border-radius: 14px; padding: 6px 18px 12px; margin-top: 16px; }
+.lien-diplome { font-weight: 800; font-size: 1.1em; }
+
+/* Exercice à l'échelle d'une diapo : la page est dessinée en 1280 × 720 puis agrandie ou réduite */
+.diapo-scene.ouvert { background: #FFF8F0; }
+.cadre-echelle { position: relative; width: 100%; height: 100%; overflow: hidden; }
+.cadre-echelle .diapo-cadre { position: absolute; top: 0; left: 0; width: 1024px; height: 576px; border: 0; transform-origin: 0 0; background: #FFF8F0; }
+.cadre-echelle.naturel .diapo-cadre { position: static; width: 100% !important; height: 100% !important; transform: none; }
+@media (max-width: 700px) { .diapo-scene.type-exercice.ouvert { aspect-ratio: auto; height: 85vh; min-height: 480px; } }
+
+/* Plein écran et fenêtre projetée : seulement la diapo, comme Google Slides */
+.diapo-sortie { display: none; }
+.visionneuse.plein { position: relative; background: #000; padding: 0; gap: 0; width: 100vw; height: 100vh; box-sizing: border-box; }
+.visionneuse.plein .diapo-scene { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; box-shadow: none; background: #000; }
+.visionneuse.plein .diapo-scene.type-image .diapo-img { background: #000; }
+.visionneuse.plein .diapo-scene.ouvert, .visionneuse.plein .diapo-carte { background: #FFF8F0; }
+.visionneuse.plein .diapo-carte { width: min(100%, calc(100vh * 16 / 9)); height: min(100%, calc(100vw * 9 / 16)); }
+.visionneuse.plein .diapo-outils, .visionneuse.plein .diapo-panneau { display: none !important; }
+.visionneuse.plein .diapo-commandes { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); background: rgba(17, 24, 39, .88); border-radius: 14px; padding: 8px 12px; opacity: 0; transition: opacity .3s; z-index: 5; }
+.visionneuse.plein.souris .diapo-commandes, .visionneuse.plein .diapo-commandes:focus-within { opacity: 1; }
+.visionneuse.plein .diapo-compteur { color: #fff; padding: 0 10px; }
+.visionneuse.plein .diapo-sortie { display: inline-flex; }
+.visionneuse.plein .diapo-commandes .btn { min-width: 0; }
+html.diapo-public .evitement, html.diapo-public .bandeau, html.diapo-public footer, html.diapo-public #entete-page { display: none !important; }
+html.diapo-public body, html.diapo-public main { margin: 0; padding: 0; max-width: none; background: #000; }
+html.diapo-public .visionneuse { position: fixed; inset: 0; z-index: 10; }
+.invite-plein { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: rgba(0, 0, 0, .82); color: #fff; text-align: center; padding: 24px; font-size: 1.3rem; }
+.invite-plein p { max-width: 34em; margin: 0; }
+.invite-plein[hidden] { display: none; }
+
+/* Mode présentateur */
+html.diapo-presentateur #visionneuse, html.diapo-presentateur footer, html.diapo-presentateur #entete-page .intro { display: none !important; }
+html.diapo-presentateur main { max-width: none; }
+.presentateur { display: grid; grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr); gap: 18px; align-items: start; }
+.pres-gauche, .pres-droite { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.pres-barre { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pres-temps { font-size: 2rem; font-weight: 900; font-variant-numeric: tabular-nums; margin-right: 8px; }
+.pres-select { font: inherit; padding: 8px; border: 2px solid #E5D3BC; border-radius: 10px; background: #fff; }
+.pres-courante { position: relative; aspect-ratio: 16 / 9; background: #1F2A44; border-radius: 12px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.pres-courante .diapo-img, .pres-mini .diapo-img { width: 100%; height: 100%; object-fit: contain; background: #FFF8F0; }
+.pres-courante .diapo-carte h2 { font-size: clamp(1.1rem, 2vw, 1.8rem); }
+.pres-action { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px; background: rgba(255, 248, 240, .95); display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.pres-action p { margin: 0; }
+.pres-nav { display: flex; justify-content: space-between; gap: 10px; }
+.pres-nav .btn { flex: 1; }
+.pres-vignettes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pres-vignette { background: none; border: 2px solid #E5D3BC; border-radius: 10px; padding: 0; overflow: hidden; cursor: pointer; display: flex; flex-direction: column; font: inherit; color: inherit; }
+.pres-vignette:disabled { cursor: default; opacity: .45; }
+.pres-mini { aspect-ratio: 16 / 9; background: #FFF8F0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.pres-mini .diapo-carte { padding: 4%; gap: 2px; }
+.pres-mini .diapo-carte h2 { font-size: .95rem; }
+.pres-mini .diapo-emoji { font-size: 1.6rem !important; }
+.pres-mini .diapo-jouer { font-size: .7rem; }
+.pres-legende { padding: 4px; font-size: .85rem; font-weight: 700; background: #F3F4F6; }
+.pres-entete-notes { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 2px solid #E5D3BC; padding-bottom: 6px; }
+.pres-num { margin: 0; font-size: 1.15rem; }
+.pres-taille { display: flex; gap: 6px; }
+.pres-taille .btn { min-width: 2.6em; padding: 6px 10px; }
+.pres-notes-texte { white-space: pre-line; line-height: 1.5; background: #fff; border: 2px solid #E5D3BC; border-radius: 12px; padding: 14px 16px; min-height: 40vh; max-height: 75vh; overflow: auto; }
+@media (max-width: 900px) { .presentateur { grid-template-columns: 1fr; } }
+
+/* Exercice dans une diapo : plus compact pour tenir dans 1280 × 720 */
+html.integre main { padding-top: 0; }
+html.integre .bandeau { padding: 4px 12px; min-height: 0; }
+html.integre { font-size: 19px; }
+html.integre body { --taille: 19px; }
+html.integre main { max-width: 1000px; padding-top: 0; padding-bottom: 8px; }
+html.integre #btn-taille { display: none !important; }
+html.integre .bandeau { position: static; justify-content: flex-end; background: transparent; box-shadow: none; padding: 4px 10px 0; min-height: 0; }
+html.integre #entete-page h1 { margin: 8px 0 4px; }
+/* Mode présentateur : tout tient sur un écran, comme Google Slides */
+html.diapo-presentateur .bandeau, html.diapo-presentateur #entete-page { display: none !important; }
+html.diapo-presentateur main { padding-top: 12px; padding-bottom: 12px; }
+.pres-courante { width: min(100%, calc(50vh * 16 / 9)); align-self: center; }
+.pres-mini { max-height: 17vh; }
+.pres-vignette { align-items: stretch; }
+.pres-notes-texte { min-height: 0; height: calc(100vh - 110px); max-height: none; }
+@media (max-width: 900px) { .pres-notes-texte { height: auto; min-height: 30vh; } }
+.presentateur .pres-barre .btn, .presentateur .pres-taille .btn { font-size: .85rem; padding: 6px 12px; min-height: 0; }
+.presentateur .pres-nav .btn { padding: 8px 12px; }
+.pres-temps { font-size: 1.6rem; }
+.pres-courante { width: min(100%, calc(46vh * 16 / 9)); }
+.pres-mini { max-height: 15vh; }
