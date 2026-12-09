@@ -24,6 +24,7 @@ def cle(s): return re.sub(r'\s+', ' ', RE_EMOJI.sub('', s)).strip()
 # ---------- Texte tel qu’il sera prononcé ----------
 def prononcer(s):
     s = cle(s)
+    s = s.replace('SIREN 398 191 569', 'numéro Siren : 398, 191, 569').replace(', CA 94107', ', Californie, 94107')
     s = s.replace('«', '').replace('»', '').replace('…', '.').replace('’', "'")
     s = re.sub(r'(\d)[\s  ](\d{3})\b', r'\1\2', s)
     s = re.sub(r'(\d+),(\d\d) €', r'\1 euro \2', s)
@@ -35,6 +36,8 @@ def prononcer(s):
     s = s.replace('©', '').replace('GitHub, Inc.,', 'GitHub,').replace('GitHub', 'Guite-Heub').replace(' Jr. ', ' Junior ')
     s = re.sub(r'\bL\.(\d+)-(\d+)', r'L \1 tiret \2', s)
     s = re.sub(r'\bCCAS\b', 'cé-cé-a-esse', s)
+    s = s.replace('support.github.com', 'support point guite-heub point com')
+    s = re.sub(r'\bdpo@', 'dé-pé-o arobase ', s)
     s = s.replace('€', 'euros').replace('17Cyber', 'dix-sept Cyber').replace('17cyber', 'dix-sept cyber').replace('Dr ', 'Docteur ')
     s = re.sub(r'\bn°\s*', 'numéro ', s)
     def adresse(m):
@@ -199,7 +202,7 @@ PIED = '''<footer>
   </div>
   <p>Proposé par les volontaires en service civique d’Unis-Cité (Val-d’Oise). Gratuit, sans inscription, sans cookie. Statistiques anonymes pour améliorer nos ateliers : <a href="accessibilite.html#statistiques">en savoir plus</a>.</p>
   <p class="droits">© 2026 Unis-Cité Val-d’Oise. Tous droits réservés. Les jeux, les diaporamas et le code de ce site ne peuvent pas être copiés ni réutilisés sans notre autorisation écrite : <a href="droits.html">droits d’auteur</a>.</p>
-  <nav aria-label="Liens utiles"><a href="index.html">Accueil</a> <a href="numeros.html">Numéros utiles</a> <a href="diaporamas.html">Diaporamas</a> <a href="diplomes.html">Diplômes</a> <a href="atelier.html">Mode atelier</a> <a href="accessibilite.html">Accessibilité et réglages</a> <a href="droits.html">Droits d’auteur</a></nav>
+  <nav aria-label="Liens utiles"><a href="index.html">Accueil</a> <a href="numeros.html">Numéros utiles</a> <a href="diaporamas.html">Diaporamas</a> <a href="diplomes.html">Diplômes</a> <a href="atelier.html">Mode atelier</a> <a href="accessibilite.html">Accessibilité et réglages</a> <a href="droits.html">Mentions légales</a></nav>
 </footer>'''
 
 PAGES = []
@@ -479,17 +482,21 @@ tous['acc'] = page('accessibilite.html', 'Accessibilité et réglages', h1, intr
 
 # ---------------- droits d'auteur
 DROITS = [
+ ("Éditeur du site", "Association Unis-Cité, association déclarée (loi du 1er juillet 1901), SIREN 398 191 569. Siège : 21 boulevard Ney, 75018 Paris. Téléphone : 01 53 41 81 43. Courriel : national@uniscite.fr."),
+ ("Réalisation", "Site conçu et réalisé par les volontaires en service civique de l’antenne Unis-Cité Val-d’Oise, 22 rue de la Voie des Bans, 95100 Argenteuil. Courriel de l’antenne : valdoise@uniscite.fr. Courriel du site : prevuc95@gmail.com."),
+ ("Directeur de la publication", "Le représentant légal de l’association Unis-Cité, joignable à l’adresse du siège ci-dessus."),
  ("À qui appartient ce site", "Ce site, ses jeux, ses diaporamas, ses diplômes, ses textes, ses dessins, ses enregistrements audio et son code informatique ont été conçus et réalisés par les volontaires en service civique d’Unis-Cité, antenne du Val-d’Oise. Ils appartiennent à l’association Unis-Cité. Tous droits réservés."),
  ("Ce que vous pouvez faire", "Jouer, revoir les diaporamas, imprimer les diplômes pour les remettre aux participants de nos ateliers, utiliser le site avec un groupe, et partager l’adresse du site : tout cela est permis et gratuit."),
  ("Ce qui est interdit sans autorisation", "Tout le reste est protégé par le droit d’auteur, aux articles L.111-1 et L.122-4 du Code de la propriété intellectuelle. Sans l’autorisation écrite d’Unis-Cité Val-d’Oise, il est interdit de copier, reproduire, modifier, republier, vendre ou réutiliser, en tout ou en partie, les textes, les jeux, les dessins, les diaporamas, les enregistrements audio, les diplômes et le code source du site, même gratuitement et même pour une autre association. Le fait que le code soit visible dans le navigateur ou sur GitHub ne donne aucun droit de le réutiliser. Une reproduction sans autorisation est une contrefaçon, punie par les articles L.335-2 et suivants du même code."),
  ("Demander une autorisation", "Vous êtes une association, une mairie, un CCAS ou un établissement, et vous voulez utiliser ces outils ? Écrivez-nous à prevuc95@gmail.com en expliquant votre projet : nous répondons volontiers."),
  ("Ce qui ne nous appartient pas", "Les logos Unis-Cité et Service civique appartiennent à leurs propriétaires. Les vidéos appartiennent à Cybermalveillance.gouv.fr et à l’Institut national de la consommation : elles sont seulement affichées depuis leur chaîne officielle, ou par un lien vers leur site. La voix « Siwis » de Piper reste sous licence Creative Commons Attribution 4.0, et la police OpenDyslexic sous licence SIL Open Font. Les numéros d’urgence et les règles officielles citées sont des informations publiques."),
- ("Hébergement", "Le site est hébergé par GitHub Pages, un service de GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, Californie, États-Unis."),
+ ("Hébergement", "Le site est hébergé par GitHub Pages, un service de GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis. Contact : support.github.com."),
+ ("Données personnelles", "Le site ne demande aucune donnée personnelle et n’utilise aucun cookie. Les statistiques sont anonymes : voir la page Accessibilité et réglages. Pour toute question sur vos données, le délégué à la protection des données d’Unis-Cité répond à dpo@uniscite.fr."),
 ]
 corps = ''.join(f'<h2>{esc(a)}</h2><p>{esc(b)}</p>' for a, b in DROITS)
-h1, intro = "© Droits d’auteur", "Ce que vous pouvez faire avec ce site, et ce qui demande notre accord."
+h1, intro = "© Mentions légales et droits d’auteur", "Qui publie ce site, ce que vous pouvez en faire, et ce qui demande notre accord."
 lp = [h1, intro] + [x for ab in DROITS for x in ab]
-tous['droits'] = page('droits.html', 'Droits d’auteur', h1, intro, corps, lp, lecture_page=lp, jeu_id='droits')
+tous['droits'] = page('droits.html', 'Mentions légales et droits d’auteur', h1, intro, corps, lp, lecture_page=lp, jeu_id='droits')
 
 # ---------------- application installable : manifeste, icônes, service worker
 from PIL import Image, ImageDraw
