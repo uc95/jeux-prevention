@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# © 2026 Unis-Cité Val-d’Oise. Tous droits réservés. Reproduction ou réutilisation interdite sans autorisation écrite (voir LICENSE).
 """Prépare un diaporama Google Slides pour le site.
 
 Usage : python3 outils/preparer_diapos.py <id> <export.pdf> <lecture_api.json>
@@ -10,7 +11,19 @@ Usage : python3 outils/preparer_diapos.py <id> <export.pdf> <lecture_api.json>
 (textes, notes de l'animateur, vidéos). Les PDF et la lecture de l'API ne sont pas gardés dans le dépôt.
 """
 import json, os, subprocess, sys, tempfile, glob
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
+
+MENTION = "© Unis-Cité Val-d’Oise – reproduction interdite sans autorisation"
+def marquer(im):
+    """Petite mention de droits d'auteur en bas à droite de chaque diapo publiée sur le site."""
+    im = im.convert('RGB'); w, h = im.size
+    try: police = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', max(12, w // 110))
+    except OSError: police = ImageFont.load_default()
+    d = ImageDraw.Draw(im)
+    x0, y0, x1, y1 = d.textbbox((0, 0), MENTION, font=police)
+    x, y = w - (x1 - x0) - w // 80, h - (y1 - y0) - h // 60
+    d.text((x, y), MENTION, font=police, fill=(70, 70, 70), stroke_width=2, stroke_fill=(255, 255, 255))
+    return im
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -49,7 +62,7 @@ def main(ident, pdf, api):
         assert len(pages) == len(diapos), (len(pages), len(diapos))
         for dia, p in zip(diapos, pages):
             if dia['masquee'] or dia['video']: continue
-            Image.open(p).convert('RGB').save(os.path.join(dossier, f"{dia['n']:02d}.webp"), 'WEBP', quality=80, method=6)
+            marquer(Image.open(p)).save(os.path.join(dossier, f"{dia['n']:02d}.webp"), 'WEBP', quality=80, method=6)
     os.makedirs(os.path.join(R, 'outils', 'diapos'), exist_ok=True)
     json.dump({"id": ident, "revision": d.get('revisionId'), "diapos": diapos},
               open(os.path.join(R, 'outils', 'diapos', ident + '.json'), 'w'), ensure_ascii=False, indent=1)

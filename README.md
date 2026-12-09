@@ -93,3 +93,14 @@ Les moteurs de jeu sont dans `app.js`, l’apparence dans `style.css`.
 
 Voix : « Siwis », voix française libre de Piper, sous licence Creative Commons Attribution 4.0.
 Police : OpenDyslexic, sous licence SIL Open Font License (`fonts/OFL-OpenDyslexic.txt`).
+
+
+## Droits d’auteur
+
+© 2026 Unis-Cité Val-d’Oise. Tous droits réservés : **aucune licence n’est accordée** (voir [`LICENSE`](LICENSE)).
+Le site, les jeux, les diaporamas, les diplômes, les enregistrements audio et le code ne peuvent pas être copiés,
+modifiés ni réutilisés sans l’autorisation écrite d’Unis-Cité Val-d’Oise (prevuc95@gmail.com).
+Les mentions sont posées partout : pied de chaque page, page `droits.html`, en-tête des fichiers de code,
+commentaire en haut de chaque page HTML, balises `meta`, message dans la console, et une petite mention
+en bas à droite de chaque image de diapo (ajoutée par `outils/preparer_diapos.py`).
+Les éléments de tiers (logos, vidéos officielles, voix Siwis, police OpenDyslexic) gardent leurs propres conditions.

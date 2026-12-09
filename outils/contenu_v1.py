@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# © 2026 Unis-Cité Val-d’Oise. Tous droits réservés. Reproduction ou réutilisation interdite sans autorisation écrite (voir LICENSE).
 """Contenu des jeux. Les indices s’écrivent [[texte affiché|titre de l’indice|explication]]."""
 
 STATS_URL = "https://script.google.com/macros/s/AKfycbxM2wRbySovp392WQsWbw1XVbSUN-f_F96eNWDMAVYTXHd7f4Xieg6RP2pJLwb0bJOQxw/exec"  # URL de l’application Web Apps Script (outils/stats.gs) ; vide = statistiques désactivées

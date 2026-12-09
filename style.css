@@ -1,3 +1,4 @@
+/* © 2026 Unis-Cité Val-d’Oise. Tous droits réservés. Reproduction ou réutilisation interdite sans autorisation écrite (voir LICENSE). */
 /* Jeux de prévention – Unis-Cité Val-d’Oise
    Gros caractères, fort contraste, gros boutons : pensé pour les seniors,
    et utilisable au clavier et avec un lecteur d’écran. */
@@ -554,3 +555,31 @@ html.diapo-presentateur main { padding-top: 12px; padding-bottom: 12px; }
 .pres-temps { font-size: 1.6rem; }
 .pres-courante { width: min(100%, calc(46vh * 16 / 9)); }
 .pres-mini { max-height: 15vh; }
+
+/* ===== Mode groupe (projection et diaporama) ===== */
+.btn.choisi, .simu-opt.choisi, .btn.proposition.choisi { outline: 5px solid #1F2A44; outline-offset: 3px; box-shadow: 0 0 0 9px #F39200; }
+.btn-montrer { display: block; margin: 14px auto 0; font-size: 1.1em; }
+.votes { margin-top: 12px; background: #EEF2FF; border: 2px solid #C7D2FE; border-radius: 14px; padding: 10px 14px; }
+.votes-titre { margin: 0 0 6px; font-weight: 800; }
+.votes-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-weight: 700; }
+.pas { display: inline-flex; align-items: center; gap: 6px; }
+.pas-btn { min-width: 2.4em; padding: 4px 10px; }
+.pas-valeur { min-width: 2ch; text-align: center; font-size: 1.3em; font-weight: 900; }
+.votes-moyenne { font-weight: 800; color: #1E3A8A; }
+/* Dans une diapo : le téléphone ou le message à gauche, la question et les réponses à droite,
+   pour que tout tienne en une seule diapo et soit agrandi au maximum */
+html.integre .question:has(> .maquette) { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); column-gap: 22px; align-items: start; }
+html.integre .question:has(> .maquette) > * { grid-column: 2; }
+html.integre .question:has(> .maquette) > .maquette { grid-column: 1; grid-row: 1 / span 30; margin: 0; }
+html.integre .question .maquette { font-size: 1.08em; }
+html.integre .telephone { max-width: 470px; }
+html.integre .choix { grid-template-columns: 1fr; }
+html.integre .question:not(:has(> .maquette)) .choix { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.votes > summary { cursor: pointer; list-style-position: inside; }
+.votes[open] > summary { margin-bottom: 8px; }
+.votes:not([open]) { padding: 6px 14px; }
+
+/* ===== Droits d'auteur ===== */
+footer .droits, .diapo-droits { font-size: .8em; color: #4A5568; }
+.diapo-droits { text-align: center; margin: 6px 0 0; }
+.visionneuse.plein .diapo-droits, html.diapo-public .diapo-droits { display: none; }

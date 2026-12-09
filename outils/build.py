@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# © 2026 Unis-Cité Val-d’Oise. Tous droits réservés. Reproduction ou réutilisation interdite sans autorisation écrite (voir LICENSE).
 """Génère les pages du site et les fichiers audio de la lecture à voix haute.
 
 Utilisation :  pip install piper-tts   puis   python3 outils/build.py
@@ -28,7 +29,12 @@ def prononcer(s):
     s = re.sub(r'(\d+),(\d\d) €', r'\1 euro \2', s)
     s = re.sub(r'\b(Question|Réponse|Situation|Étape) 1\b', r'\1 une', s)
     s = re.sub(r'(\d+) h/24', r'\1 heures sur 24', s)
+    s = re.sub(r'\b1 h (\d\d)\b', r'une heure \1', s)
+    s = re.sub(r'\b(\d) h (\d\d)\b', r'\1 heures \2', s)
     s = re.sub(r'(\d+) h\b', r'\1 heures', s)
+    s = s.replace('©', '').replace('GitHub, Inc.,', 'GitHub,').replace('GitHub', 'Guite-Heub').replace(' Jr. ', ' Junior ')
+    s = re.sub(r'\bL\.(\d+)-(\d+)', r'L \1 tiret \2', s)
+    s = re.sub(r'\bCCAS\b', 'cé-cé-a-esse', s)
     s = s.replace('€', 'euros').replace('17Cyber', 'dix-sept Cyber').replace('17cyber', 'dix-sept cyber').replace('Dr ', 'Docteur ')
     s = re.sub(r'\bn°\s*', 'numéro ', s)
     def adresse(m):
@@ -115,7 +121,7 @@ def phrases_T():
         elif k in ('missionCompteur', 'dangersCompteur'):
             for n in p: out += [v.format(x=x, n=n) for x in range(0, n + 1)]
         elif k == 'ordreQuelle': out += [v.format(k=i) for i in range(1, p + 1)]
-    out += [str(i) for i in range(0, 61)]
+    out += [str(i) for i in range(0, 101)]
     return out
 
 def collecter(o, acc):
@@ -182,13 +188,18 @@ ENTETE = '''<a class="evitement" href="#contenu">Aller au contenu</a>
   </div>
 </div>'''
 
+COPYRIGHT_HTML = ("© 2026 Unis-Cité Val-d’Oise (association Unis-Cité). Tous droits réservés. "
+                  "Textes, jeux, illustrations, diaporamas, enregistrements audio et code source protégés par le droit d’auteur "
+                  "(Code de la propriété intellectuelle). Toute copie, reproduction ou réutilisation, totale ou partielle, "
+                  "sans autorisation écrite d’Unis-Cité Val-d’Oise est interdite. Voir droits.html. Contact : prevuc95@gmail.com")
 PIED = '''<footer>
   <div class="logos">
     <img src="img/unis-cite.png" alt="Unis-Cité">
     <img src="img/service-civique.png" alt="Service civique">
   </div>
   <p>Proposé par les volontaires en service civique d’Unis-Cité (Val-d’Oise). Gratuit, sans inscription, sans cookie. Statistiques anonymes pour améliorer nos ateliers : <a href="accessibilite.html#statistiques">en savoir plus</a>.</p>
-  <nav aria-label="Liens utiles"><a href="index.html">Accueil</a> <a href="numeros.html">Numéros utiles</a> <a href="diaporamas.html">Diaporamas</a> <a href="diplomes.html">Diplômes</a> <a href="atelier.html">Mode atelier</a> <a href="accessibilite.html">Accessibilité et réglages</a></nav>
+  <p class="droits">© 2026 Unis-Cité Val-d’Oise. Tous droits réservés. Les jeux, les diaporamas et le code de ce site ne peuvent pas être copiés ni réutilisés sans notre autorisation écrite : <a href="droits.html">droits d’auteur</a>.</p>
+  <nav aria-label="Liens utiles"><a href="index.html">Accueil</a> <a href="numeros.html">Numéros utiles</a> <a href="diaporamas.html">Diaporamas</a> <a href="diplomes.html">Diplômes</a> <a href="atelier.html">Mode atelier</a> <a href="accessibilite.html">Accessibilité et réglages</a> <a href="droits.html">Droits d’auteur</a></nav>
 </footer>'''
 
 PAGES = []
@@ -204,9 +215,12 @@ def page(fichier, titre, h1, intro, corps, phrases, script='', jeu=False, lectur
 <div id="jeu"></div>''' if jeu else ''
     js = ''.join(f'window.{k} = {J(v)};\n' for k, v in (extra_js or {}).items())
     html = f'''<!DOCTYPE html>
+<!-- {COPYRIGHT_HTML} -->
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta name="author" content="Unis-Cité Val-d’Oise">
+<meta name="copyright" content="© 2026 Unis-Cité Val-d’Oise. Tous droits réservés.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(titre)} – Jeux de prévention Unis-Cité</title>
 <meta name="description" content="Petits jeux pour apprendre à éviter les arnaques, les chutes et les pièges du numérique. Proposés par les volontaires Unis-Cité du Val-d’Oise.">
@@ -400,6 +414,7 @@ VISIONNEUSE = '''<section class="visionneuse" id="visionneuse" aria-label="Diapo
   <button type="button" class="btn-outil" id="diapo-notes-btn" aria-pressed="false" aria-controls="diapo-notes">📝 Notes de l’animateur</button>
   <button type="button" class="btn-outil" id="diapo-plein">⛶ Plein écran</button>
 </div>
+<p class="diapo-droits">© Unis-Cité Val-d’Oise. Diaporama protégé par le droit d’auteur : reproduction interdite sans autorisation (<a href="droits.html">en savoir plus</a>).</p>
 <nav class="diapo-panneau diapo-sommaire" id="diapo-sommaire" aria-label="Sommaire du diaporama" hidden></nav>
 <div class="diapo-panneau" id="diapo-texte" hidden></div>
 <div class="diapo-panneau notes" id="diapo-notes" hidden></div>
@@ -412,12 +427,15 @@ for d in DIAPOS.DECKS:
     intro = f"{d['sous']} {aide_clavier}"
     tous['diapo-' + d['id']] = page(f"diapo-{d['id']}.html", 'Diaporama : ' + d['titre'], h1, intro, VISIONNEUSE, phrases,
         lecture_page=[h1, intro], jeu_id='diapo-' + d['id'], extra_js={"DIAPO": {"id": d['id'], "diapos": L}})
+def duree_txt(d):
+    a, b = DIAPOS.duree_atelier(d, mods_par_id)
+    return f"⏱️ En atelier : environ {DIAPOS.en_heures(a + b)}, exercices compris."
 cartes = ''.join(
     f'<a class="carte-jeu carte-diaporama" href="diapo-{d["id"]}.html"><img src="diapos/{d["id"]}/01.webp" alt="" width="1600" height="900" loading="lazy">'
-    f'<strong>{d["emoji"]} {esc(d["titre"])}</strong><span class="sous">{esc(d["sous"])}</span></a>' for d in DIAPOS.DECKS)
+    f'<strong>{d["emoji"]} {esc(d["titre"])}</strong><span class="sous">{esc(d["sous"])}</span><span class="sous duree-atelier">{esc(duree_txt(d))}</span></a>' for d in DIAPOS.DECKS)
 h1, intro = "🖼️ Les diaporamas des ateliers", "Revoyez les diapos de l’atelier, à votre rythme, avec les exercices au bon moment."
 corps = f'<nav class="jeux" aria-label="Choisir un diaporama">{cartes}</nav><p class="intro">{aide_clavier}</p>'
-lp = [h1, intro] + [f"{d['titre']} : {d['sous']}" for d in DIAPOS.DECKS]
+lp = [h1, intro] + [f"{d['titre']} : {d['sous']} {duree_txt(d)}" for d in DIAPOS.DECKS]
 tous['diaporamas'] = page('diaporamas.html', 'Diaporamas des ateliers', h1, intro, corps, lp, lecture_page=lp, jeu_id='diaporamas')
 
 # ---------------- numéros
@@ -459,6 +477,20 @@ h1, intro = "Accessibilité et réglages", "Ce site est pensé pour être utilis
 lp = [h1, intro] + [x for ab in ACC for x in ab]
 tous['acc'] = page('accessibilite.html', 'Accessibilité et réglages', h1, intro, corps, lp, lecture_page=lp, jeu_id='accessibilite')
 
+# ---------------- droits d'auteur
+DROITS = [
+ ("À qui appartient ce site", "Ce site, ses jeux, ses diaporamas, ses diplômes, ses textes, ses dessins, ses enregistrements audio et son code informatique ont été conçus et réalisés par les volontaires en service civique d’Unis-Cité, antenne du Val-d’Oise. Ils appartiennent à l’association Unis-Cité. Tous droits réservés."),
+ ("Ce que vous pouvez faire", "Jouer, revoir les diaporamas, imprimer les diplômes pour les remettre aux participants de nos ateliers, utiliser le site avec un groupe, et partager l’adresse du site : tout cela est permis et gratuit."),
+ ("Ce qui est interdit sans autorisation", "Tout le reste est protégé par le droit d’auteur, aux articles L.111-1 et L.122-4 du Code de la propriété intellectuelle. Sans l’autorisation écrite d’Unis-Cité Val-d’Oise, il est interdit de copier, reproduire, modifier, republier, vendre ou réutiliser, en tout ou en partie, les textes, les jeux, les dessins, les diaporamas, les enregistrements audio, les diplômes et le code source du site, même gratuitement et même pour une autre association. Le fait que le code soit visible dans le navigateur ou sur GitHub ne donne aucun droit de le réutiliser. Une reproduction sans autorisation est une contrefaçon, punie par les articles L.335-2 et suivants du même code."),
+ ("Demander une autorisation", "Vous êtes une association, une mairie, un CCAS ou un établissement, et vous voulez utiliser ces outils ? Écrivez-nous à prevuc95@gmail.com en expliquant votre projet : nous répondons volontiers."),
+ ("Ce qui ne nous appartient pas", "Les logos Unis-Cité et Service civique appartiennent à leurs propriétaires. Les vidéos appartiennent à Cybermalveillance.gouv.fr et à l’Institut national de la consommation : elles sont seulement affichées depuis leur chaîne officielle, ou par un lien vers leur site. La voix « Siwis » de Piper reste sous licence Creative Commons Attribution 4.0, et la police OpenDyslexic sous licence SIL Open Font. Les numéros d’urgence et les règles officielles citées sont des informations publiques."),
+ ("Hébergement", "Le site est hébergé par GitHub Pages, un service de GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, Californie, États-Unis."),
+]
+corps = ''.join(f'<h2>{esc(a)}</h2><p>{esc(b)}</p>' for a, b in DROITS)
+h1, intro = "© Droits d’auteur", "Ce que vous pouvez faire avec ce site, et ce qui demande notre accord."
+lp = [h1, intro] + [x for ab in DROITS for x in ab]
+tous['droits'] = page('droits.html', 'Droits d’auteur', h1, intro, corps, lp, lecture_page=lp, jeu_id='droits')
+
 # ---------------- application installable : manifeste, icônes, service worker
 from PIL import Image, ImageDraw
 def icone(taille, marge=0.0):
@@ -495,7 +527,8 @@ coquille = PAGES + ['style.css', 'app.js', 'manifest.webmanifest', 'img/unis-cit
 h = hashlib.sha1()
 for f in sorted(coquille): h.update(open(os.path.join(R, f), 'rb').read())
 version = h.hexdigest()[:10]
-sw = f'''/* Service worker : le site marche aussi sans internet (pages déjà visitées et voix déjà écoutées). */
+sw = f'''/* Service worker : le site marche aussi sans internet (pages déjà visitées et voix déjà écoutées).
+   © 2026 Unis-Cité Val-d’Oise. Tous droits réservés. Reproduction interdite sans autorisation écrite. */
 var VERSION = 'jp-{version}';
 var COQUILLE = {J(['./'] + coquille)};
 self.addEventListener('install', function (e) {{

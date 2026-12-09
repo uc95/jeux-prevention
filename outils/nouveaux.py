@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# © 2026 Unis-Cité Val-d’Oise. Tous droits réservés. Reproduction ou réutilisation interdite sans autorisation écrite (voir LICENSE).
 """Modules ajoutés en décembre 2026.
 
 Sources vérifiées le 3 décembre 2026 :

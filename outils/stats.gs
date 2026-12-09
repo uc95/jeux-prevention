@@ -1,3 +1,4 @@
+// © 2026 Unis-Cité Val-d’Oise. Tous droits réservés. Reproduction ou réutilisation interdite sans autorisation écrite (voir LICENSE).
 /**
  * Statistiques anonymes des jeux de prévention – Unis-Cité Val-d'Oise
  *
@@ -17,17 +18,17 @@
 var NOM_FICHIER = 'Stats – Jeux de prévention (anonymes)';
 // Pages et modules du site (généré par outils/build.py).
 var JEUX = [
-  'accessibilite', 'accueil', 'achats', 'achats-annonces', 'arnaques',
-  'arnaques-banque', 'arnaques-codes', 'arnaques-qr', 'arnaques-sentiments', 'arnaques-sms',
-  'arnaques-tel', 'atelier', 'chutes', 'chutes-relever', 'chutes-salon',
-  'chutes-vf', 'demarchage', 'demarchage-droits', 'demarchage-faux-agents', 'demarches',
-  'demarches-sites', 'diapo-arnaques', 'diapo-chutes', 'diapo-ia', 'diaporamas',
-  'diplomes', 'gestes', 'gestes-33700', 'gestes-alerte', 'gestes-bloquer',
-  'gestes-franceconnect', 'gestes-majs', 'gestes-site', 'ia', 'ia-discussion',
-  'ia-vf', 'ia-voix', 'messageries', 'messageries-whatsapp', 'motsdepasse',
-  'motsdepasse-vf', 'numeros', 'urgences', 'urgences-appel', 'urgences-co'
+  'accessibilite', 'accueil', 'achats', 'achats-annonces', 'arnaques', 'arnaques-banque', 'arnaques-codes',
+  'arnaques-qr', 'arnaques-sentiments', 'arnaques-sms', 'arnaques-tel', 'atelier', 'chutes',
+  'chutes-relever', 'chutes-salon', 'chutes-vf', 'demarchage', 'demarchage-droits', 'demarchage-faux-agents',
+  'demarches', 'demarches-sites', 'diapo-arnaques', 'diapo-chutes', 'diapo-ia', 'diaporamas', 'diplomes',
+  'droits', 'gestes', 'gestes-33700', 'gestes-alerte', 'gestes-bloquer', 'gestes-franceconnect',
+  'gestes-majs', 'gestes-site', 'ia', 'ia-discussion', 'ia-vf', 'ia-voix', 'messageries',
+  'messageries-whatsapp', 'motsdepasse', 'motsdepasse-vf', 'numeros', 'urgences', 'urgences-appel',
+  'urgences-co'
 ];
-var TYPES = ['visite', 'debut', 'reponse', 'indices', 'fin', 'atelier', 'option'];
+// « vote » : en atelier collectif, mains levées pour la bonne réponse (Valeur) sur le nombre de participants (Max).
+var TYPES = ['visite', 'debut', 'reponse', 'indices', 'fin', 'atelier', 'option', 'vote'];
 var RESULTATS = ['', 'juste', 'faux', 'oui', 'non', 'nsp', 'ecouter', 'lecture-auto', 'agrandir', 'sons-coupes',
   'vitesse-voix', 'facile-a-lire', 'police-dyslexie', 'installation'];
 var ENTETES = ['Date', 'Semaine', 'Jeu', 'Type', 'Question', 'Résultat', 'Valeur', 'Max', 'Juste (1/0)', 'Provenance'];

@@ -1,3 +1,4 @@
+/* © 2026 Unis-Cité Val-d’Oise. Tous droits réservés. Reproduction ou réutilisation interdite sans autorisation écrite (voir LICENSE). */
 /* Jeux de prévention – moteur commun (Unis-Cité Val-d’Oise)
    - Écouter : lit à voix haute avec des fichiers audio enregistrés à l’avance
      (voix française de synthèse Piper « siwis »), donc ça marche partout,
@@ -61,6 +62,7 @@
 
   /* ---------- Mode projection (atelier) : ?projection=1 ---------- */
   // Exercice ouvert à l'intérieur d'un diaporama : ?diapo=1 (même comportement que la projection)
+  try { if (window.console && !/[?&]diapo=1/.test(location.search)) console.info('© 2026 Unis-Cité Val-d’Oise. Tous droits réservés. Ce code ne peut pas être copié ni réutilisé sans autorisation écrite : https://uc95.github.io/jeux-prevention/droits.html'); } catch (e) { /* rien */ }
   var INTEGRE = /[?&]diapo=1/.test(location.search) && window.parent !== window;
   var PROJECTION = /[?&]projection=1/.test(location.search) || INTEGRE;
   if (PROJECTION) document.documentElement.classList.add('projection');
@@ -70,6 +72,15 @@
   /* ---------- Outils de tirage au sort ---------- */
   function melanger(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function tirer(a, n) { return n ? melanger(a).slice(0, n) : a.slice(); }
+  // Dans un diaporama, l'animateur a choisi les questions à poser (paramètre q=0,4,5) : on les garde, dans l'ordre.
+  function questionsChoisies(a, n) {
+    var m = INTEGRE && /[?&]q=([0-9,]+)/.exec(location.search);
+    if (m) {
+      var choix = m[1].split(',').map(Number).filter(function (k) { return k >= 0 && k < a.length; }).map(function (k) { return a[k]; });
+      if (choix.length) return choix;
+    }
+    return tirer(a, n);
+  }
   // Texte d'explication : version facile à lire si le réglage est activé
   function expl(x, champ) { return prefs.falc && x.facile ? x.facile : x[champ || 'explication']; }
   function paraExpl(t) { return el('p', { class: 'texte-explication', text: prefs.falc ? t.replace(/([.!?]) /g, '$1\n') : t }); }
@@ -91,7 +102,7 @@
      provenance (?src= du QR code d'atelier). Aucun identifiant, aucun cookie.
      Désactivées si l'utilisateur refuse ou si le navigateur demande « ne pas me pister ». */
   var JEU = window.JEU_ID || 'accueil';
-  var PROJ_STATS = { visite: 1, debut: 1, fin: 1 };
+  var PROJ_STATS = { vote: 1,  visite: 1, debut: 1, fin: 1 };
   function pasDePistage() { return navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl === true; }
   function statsActives() { return !!window.STATS_URL && prefs.stats && !pasDePistage(); }
   function sourceVisite() { return INTEGRE ? 'diaporama' : PROJECTION ? 'projection' : provenance; }
@@ -507,11 +518,73 @@
   function rendreSupport(s, ctx) { return s && maquettes[s.type] ? maquettes[s.type](s, ctx) : null; }
 
   /* =====================================================================
+     MODE GROUPE (projection et diaporama) : consignes pour la salle, réponse montrée
+     par l'animateur, compteur de mains levées, écran de fin collectif
+     ===================================================================== */
+  var GROUPE = PROJECTION;
+  var votesSeance = [];
+  function ligneGroupe(txt) { return GROUPE ? el('p', { class: 'vote', text: txt }) : null; }
+  function tailleGroupe() { try { var n = parseInt(sessionStorage.getItem('jp-groupe-taille'), 10); return n > 0 ? n : 10; } catch (e) { return 10; } }
+  // Deux petits compteurs : mains levées pour la bonne réponse, et nombre de participants (gardé pour la séance).
+  function compteurVotes() {
+    var mains = 0, taille = tailleGroupe(), touche = false;
+    function pas(etiquette, moins, plus, lire, ecrire) {
+      var sortie = el('output', { class: 'pas-valeur', 'aria-live': 'polite', text: String(lire()) });
+      function maj(dt) { ecrire(dt); sortie.textContent = String(lire()); touche = true; }
+      return el('span', { class: 'pas', role: 'group', 'aria-label': etiquette }, [
+        el('button', { type: 'button', class: 'btn pas-btn', 'aria-label': moins, text: '−', onclick: function () { maj(-1); } }),
+        sortie,
+        el('button', { type: 'button', class: 'btn pas-btn', 'aria-label': plus, text: '+', onclick: function () { maj(1); } })]);
+    }
+    // replié par défaut : une seule ligne à l'écran tant que l'animateur ne s'en sert pas
+    var zone = el('details', { class: 'votes' }, [
+      el('summary', { class: 'votes-titre', text: T.votesTitre }),
+      el('div', { class: 'votes-ligne', role: 'group', 'aria-label': T.votesTitre }, [
+        pas(T.votesMains, T.mainMoins, T.mainPlus, function () { return mains; }, function (d) { mains = Math.max(0, Math.min(taille, mains + d)); }),
+        el('span', { text: T.votesSur }),
+        pas(T.votesParticipants, T.participantMoins, T.participantPlus, function () { return taille; }, function (d) {
+          taille = Math.max(1, Math.min(60, taille + d)); mains = Math.min(mains, taille);
+          try { sessionStorage.setItem('jp-groupe-taille', String(taille)); } catch (e) { /* rien */ }
+        }),
+        el('span', { text: T.votesParticipantsMot })])
+    ]);
+    return { el: zone, envoyer: function (question) {
+      if (!touche) return;
+      votesSeance.push(mains / taille);
+      stat('vote', question || '', '', mains, taille);
+    } };
+  }
+  // En groupe : toucher une réponse la sélectionne seulement ; « Montrer la réponse » la valide.
+  // On laisse ainsi le temps de discuter, et l'animateur peut changer d'avis avant de montrer.
+  function choixEnGroupe(boutons, apres, valider) {
+    var choisi = null, montrer = null;
+    boutons.forEach(function (b) {
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', function () {
+        if (b.disabled) return;
+        choisi = b._id;
+        boutons.forEach(function (x) { x.classList.toggle('choisi', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+        if (!montrer) {
+          montrer = el('button', { type: 'button', class: 'btn btn-principal btn-montrer', text: T.montrerReponse, onclick: function () {
+            montrer.remove();
+            var sec = apres.closest('section');
+            if (sec) Array.prototype.forEach.call(sec.querySelectorAll('.vote'), function (v) { v.remove(); });
+            boutons.forEach(function (x) { x.classList.remove('choisi'); x.removeAttribute('aria-pressed'); });
+            valider(choisi);
+          } });
+          apres.parentNode.insertBefore(montrer, apres.nextSibling);
+        }
+        annoncer(f(T.choixGroupe, { x: b.textContent }));
+      });
+    });
+  }
+
+  /* =====================================================================
      QUIZ : une question à la fois, explication, chasse aux indices, action
      ===================================================================== */
   function quiz(o) {
     var racine = document.getElementById(o.racine);
-    var items = tirer(o.questions, o.tirage), i = 0, dejaJoue = !!o.focusDebut;
+    var items = questionsChoisies(o.questions, o.tirage), i = 0, dejaJoue = !!o.focusDebut;
     items.forEach(function (q) { score.max += 1 + (q.indices ? q.indices.length : 0) + (q.action ? 1 : 0); });
     majEtoiles();
 
@@ -528,18 +601,19 @@
       var sup = rendreSupport(q.support, ctx);
       if (sup) bloc.appendChild(el('div', { class: 'maquette' }, [sup]));
       if (q.texte && !q.carte) bloc.appendChild(el('p', { class: 'texte-question', text: q.texte }));
-      if (PROJECTION) bloc.appendChild(el('p', { class: 'vote', text: T.projectionVote }));
+      if (GROUPE) bloc.appendChild(ligneGroupe(T.groupeQuiz));
 
       var choix = q.choix || o.choix;
       var zoneChoix = el('div', { class: 'choix' });
       var boutons = choix.map(function (c) {
         var b = el('button', { class: 'btn ' + (c.classe || ''), type: 'button' }, [c.icone ? deco('span', { class: 'gros', text: c.icone }) : null, c.label]);
         b._id = c.id;
-        b.addEventListener('click', function () { repondre(q, c.id, boutons, bloc, ctx, sup); });
+        if (!GROUPE) b.addEventListener('click', function () { repondre(q, c.id, boutons, bloc, ctx, sup); });
         zoneChoix.appendChild(b);
         return b;
       });
       bloc.appendChild(zoneChoix);
+      if (GROUPE) choixEnGroupe(boutons, zoneChoix, function (id) { repondre(q, id, boutons, bloc, ctx, sup); });
       racine.appendChild(bloc);
       if (dejaJoue) focusSur(titre);
       dejaJoue = true;
@@ -555,7 +629,7 @@
       boutons.forEach(function (b) {
         b.disabled = true;
         if (b._id === bonneId) { b.classList.add('bon'); b.appendChild(vh(' (bonne réponse)')); }
-        else if (b._id === choisiId) { b.classList.add('mauvais'); b.appendChild(vh(' (votre réponse)')); }
+        else if (b._id === choisiId) { b.classList.add('mauvais'); b.appendChild(vh(GROUPE ? ' (réponse du groupe)' : ' (votre réponse)')); }
       });
     }
 
@@ -577,6 +651,7 @@
         lire.push(T.rassurant); lire = lire.concat(q.rassurant);
       }
       bloc.appendChild(retour);
+      if (GROUPE) { voteCourant = compteurVotes(); voteQuestion = q.stat; bloc.appendChild(voteCourant.el); }
       var actions = el('div', { class: 'actions' });
       bloc.appendChild(actions);
 
@@ -590,10 +665,13 @@
       aLire(lire);
     }
 
+    var voteCourant = null, voteQuestion = '';
+    function envoyerVote() { if (voteCourant) { voteCourant.envoyer(voteQuestion); voteCourant = null; } }
     function boutonSuite(q, bloc) {
       var dernier = i + 1 >= items.length;
       var lbl = q.action ? T.continuer : (dernier ? T.resultat : T.suivante);
       return el('button', { class: 'btn btn-principal', type: 'button', text: lbl, onclick: function () {
+        envoyerVote();
         if (q.action) { this.remove(); action(q, bloc); } else allerSuivant();
       } });
     }
@@ -663,7 +741,12 @@
       var boutons = choixA.map(function (c) {
         var b = el('button', { class: 'btn proposition', type: 'button' }, [c.icone ? deco('span', { class: 'icone-prop', text: c.icone }) : null, c.label]);
         b._id = c.id;
-        b.addEventListener('click', function () {
+        if (!GROUPE) b.addEventListener('click', function () { valider(c.id); });
+        choixZone.appendChild(b);
+        return b;
+      });
+      function valider(id) {
+          var c = choixA.filter(function (x) { return x.id === id; })[0];
           var juste = c.id === a.reponse;
           stat('reponse', q.stat ? q.stat + ' : que faire' : '', juste ? 'juste' : 'faux');
           marquer(boutons, a.reponse, c.id);
@@ -672,15 +755,15 @@
           var exA = expl(a);
           var retour = el('div', { class: 'retour ' + (juste ? 'bon' : 'mauvais') }, [el('p', { class: 'verdict', text: verdict }), paraExpl(exA)]);
           zone.appendChild(retour);
+          if (GROUPE) { voteCourant = compteurVotes(); voteQuestion = q.stat ? q.stat + ' : que faire' : ''; zone.appendChild(voteCourant.el); }
           var dernier = i + 1 >= items.length;
-          zone.appendChild(el('div', { class: 'actions' }, [el('button', { class: 'btn btn-principal', type: 'button', text: dernier ? T.resultat : T.suivante, onclick: allerSuivant })]));
+          zone.appendChild(el('div', { class: 'actions' }, [el('button', { class: 'btn btn-principal', type: 'button', text: dernier ? T.resultat : T.suivante, onclick: function () { envoyerVote(); allerSuivant(); } })]));
           focusSur(retour);
           aLire([verdict, exA]);
-        });
-        choixZone.appendChild(b);
-        return b;
-      });
+      }
+      if (GROUPE) zone.appendChild(ligneGroupe(T.groupeQuiz));
       zone.appendChild(choixZone);
+      if (GROUPE) choixEnGroupe(boutons, choixZone, valider);
       bloc.appendChild(zone);
       focusSur(titre);
       var lire = [a.question];
@@ -705,12 +788,22 @@
     var M = window.MODULE || {};
     var valide = enregistrerModule(M.id, score.n, score.max);
     var txtScore = T.scorePre + ' ' + score.n + ' ' + T.sur + ' ' + score.max + '.';
+    var moy = null;
+    if (GROUPE) {
+      niv = { badge: '👏', titre: T.finGroupeTitre, message: pct >= 0.8 ? T.finGroupeTop : (pct >= 0.5 ? T.finGroupeBien : T.finGroupeDur) };
+      txtScore = T.groupeAGagne + ' ' + score.n + ' ' + T.etoilesSur + ' ' + score.max + '.';
+      if (votesSeance.length) {
+        moy = Math.round(100 * votesSeance.reduce(function (a, b) { return a + b; }, 0) / votesSeance.length);
+        niv.votes = T.finGroupeVotesPre + ' ' + moy + ' ' + T.finGroupeVotesPost;
+      }
+    }
     var titre = el('h2', { text: niv.titre || T.termine });
     var etat = PROJECTION ? null : el('p', { class: 'etat-module ' + (valide ? 'valide' : ''), text: valide ? T.moduleValide : T.moduleAretenter });
     var bloc = el('section', { class: 'question resultat' }, [
       deco('span', { class: 'badge-niveau', text: niv.badge }),
       titre,
       el('p', { class: 'score' }, [deco('span', { text: '⭐ ' }), txtScore]),
+      niv.votes ? el('p', { class: 'votes-moyenne', text: niv.votes }) : null,
       el('p', { text: niv.message }),
       etat,
       (valide && !INTEGRE && window.DIPLOME) ? el('p', { class: 'lien-diplome' }, [deco('span', { text: '🎓 ' }), el('a', { href: 'diplomes.html#' + window.DIPLOME, text: T.monDiplome })]) : null,
@@ -752,7 +845,9 @@
     son('fin');
     if (pct >= 0.6) confettis();
     focusSur(titre);
-    var lire = [niv.titre, T.scorePre, String(score.n), T.sur, String(score.max), niv.message];
+    var lire = GROUPE ? [niv.titre, T.groupeAGagne, String(score.n), T.etoilesSur, String(score.max)]
+      .concat(moy !== null ? [T.finGroupeVotesPre, String(moy), T.finGroupeVotesPost] : []).concat([niv.message])
+      : [niv.titre, T.scorePre, String(score.n), T.sur, String(score.max), niv.message];
     if (etat) lire.push(valide ? T.moduleValide : T.moduleAretenter);
     if (o.reflexes) { lire.push(T.reflexesTitre); lire = lire.concat(o.reflexes); }
     aLire(lire.concat(lireAtelier));
@@ -802,7 +897,7 @@
         corps
       ]);
       var retour = el('div', { class: 'retour cache', role: 'status' });
-      var bloc = el('section', { class: 'question', 'aria-label': txtProg }, [titre, el('div', { class: 'maquette' }, [tel]), retour]);
+      var bloc = el('section', { class: 'question', 'aria-label': txtProg }, [titre, el('div', { class: 'maquette' }, [tel]), ligneGroupe(T.groupeSimu), retour]);
       racine.appendChild(bloc);
       if (dejaJoue) focusSur(titre);
       dejaJoue = true;
@@ -817,7 +912,16 @@
           boutons.forEach(function (x) { x.disabled = true; });
           b.classList.add('bon');
           k++;
-          if (k < n) { annoncer(T.simuBravo); setTimeout(afficher, attendre(700)); }
+          if (GROUPE) {
+            // en groupe : on laisse le temps de commenter avant de passer à l'étape suivante
+            retour.className = 'retour bon';
+            retour.innerHTML = '';
+            retour.appendChild(el('p', { class: 'verdict', text: T.simuBravo }));
+            var suiteSimu = el('button', { class: 'btn btn-principal', type: 'button', text: k < n ? T.etapeSuivante : T.resultat, onclick: function () { if (k < n) afficher(); else terminer(); } });
+            retour.appendChild(el('div', { class: 'actions' }, [suiteSimu]));
+            focusSur(retour);
+            aLire([T.simuBravo]);
+          } else if (k < n) { annoncer(T.simuBravo); setTimeout(afficher, attendre(700)); }
           else terminer();
         } else {
           rate = true;
@@ -861,7 +965,7 @@
   // Sur un petit écran (téléphone), il reste à taille normale, avec défilement.
   function cadreExercice(d, auto) {
     var boite = el('div', { class: 'cadre-echelle' });
-    var f = el('iframe', { class: 'diapo-cadre', src: 'm-' + d.module + '.html?diapo=1', title: T.exercice + ' : ' + d.titre });
+    var f = el('iframe', { class: 'diapo-cadre', src: 'm-' + d.module + '.html?diapo=1' + (d.questions ? '&q=' + d.questions.join(',') : ''), title: T.exercice + ' : ' + d.titre });
     boite.appendChild(f);
     var hMax = HAUT_EXO;
     function ajuster() {
@@ -873,9 +977,11 @@
       if (doc && doc.body) {
         var hc = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight);
         // on garde la plus grande hauteur vue, pour que l'échelle ne saute pas d'une question à l'autre
-        if (hc > hMax) hMax = Math.min(hc, HAUT_EXO * 2.4);
+        if (hc > hMax) hMax = hc;
       }
-      var hl = Math.max(HAUT_EXO, hMax, Math.round(LARG_EXO * h / w));
+      // on ne descend pas sous 75 % de l'échelle de base : au-delà, l'exercice défile dans son cadre
+      var eBase = Math.min(w / LARG_EXO, h / HAUT_EXO);
+      var hl = Math.max(HAUT_EXO, Math.min(hMax, Math.round(h / (eBase * 0.75))), Math.round(LARG_EXO * h / w));
       var e = Math.min(w / LARG_EXO, h / hl);
       f.style.width = LARG_EXO + 'px'; f.style.height = hl + 'px';
       f.style.transform = 'translate(' + Math.round((w - LARG_EXO * e) / 2) + 'px,' + Math.round((h - hl * e) / 2) + 'px) scale(' + e + ')';
@@ -1217,7 +1323,7 @@
      ===================================================================== */
   function chat(o) {
     var racine = document.getElementById(o.racine);
-    var tours = tirer(o.tours, o.tirage), i = 0, dejaJoue = !!o.focusDebut;
+    var tours = questionsChoisies(o.tours, o.tirage), i = 0, dejaJoue = !!o.focusDebut;
     score.max += tours.length;
     majEtoiles();
 
@@ -1235,7 +1341,7 @@
       if (t.iaAvant) fil.appendChild(el('p', { class: 'bulle-ia' }, [el('span', { class: 'qui', text: 'Assistant IA :' }), t.iaAvant]));
       var question = t.question || T.ecrire;
       var zone = el('div', { class: 'choix colonne' });
-      var bloc = el('section', { class: 'question', 'aria-label': txtProg }, [titre, chatBox, el('p', { class: 'consigne', style: 'margin-top:16px', text: question }), zone]);
+      var bloc = el('section', { class: 'question', 'aria-label': txtProg }, [titre, chatBox, el('p', { class: 'consigne', style: 'margin-top:16px', text: question }), ligneGroupe(T.groupeChat), zone]);
       var premierEssai = true, reussi = false;
       var boutons = t.propositions.map(function (p) {
         var b = el('button', { class: 'btn proposition', type: 'button' }, [deco('span', { class: 'icone-prop', text: p.envoi === false ? '👉' : '✉️' }), p.texte]);
@@ -1345,6 +1451,7 @@
 
     racine.appendChild(el('div', null, [
       el('p', { class: 'vh', text: T.salonAide }),
+      ligneGroupe(T.groupeSalon),
       compteur, cadre, retour, suite,
       el('h2', { text: T.dangersTrouves }), liste,
       el('p', { class: 'intro' }, [T.bloque + ' ', indiceBtn])
@@ -1409,7 +1516,7 @@
     var fait = el('ol', { class: 'ordre-fait', 'aria-label': T.etapesPlacees });
     var question = el('p', { class: 'consigne' });
     var zone = el('div', { class: 'choix colonne' });
-    var bloc = el('section', { class: 'question' }, [titre, el('p', { class: 'intro', text: o.aide }), fait, question, zone]);
+    var bloc = el('section', { class: 'question' }, [titre, el('p', { class: 'intro', text: o.aide }), fait, question, ligneGroupe(T.groupeOrdre), zone]);
     racine.appendChild(bloc);
     var restants = melanger(etapes);
     if (restants[0] === etapes[0]) restants.push(restants.shift());
