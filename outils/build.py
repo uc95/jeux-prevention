@@ -372,7 +372,7 @@ corps = (f'<nav class="jeux" aria-label="Choisir un thème">{cartes}</nav><p cla
          '<a class="carte-jeu carte-ligne" href="accessibilite.html#installer"><span aria-hidden="true">📲</span><strong>Installer sur mon téléphone</strong></a>'
          '<a class="carte-jeu carte-ligne" href="diaporamas.html"><span aria-hidden="true">🖼️</span><strong>Revoir les diaporamas des ateliers</strong></a>'
          '<a class="carte-jeu carte-ligne" href="diplomes.html"><span aria-hidden="true">🎓</span><strong>Diplômes à imprimer</strong></a>'
-         '<a class="carte-jeu carte-ligne" href="atelier.html"><span aria-hidden="true">📽️</span><strong>Mode atelier (bénévoles)</strong></a></div>')
+         '<a class="carte-jeu carte-ligne" href="atelier.html"><span aria-hidden="true">📽️</span><strong>Mode atelier (volontaires)</strong></a></div>')
 h1, intro = "Bienvenue !", "Des petits jeux pour réviser ce qu’on a vu pendant les ateliers. Choisissez un thème : chaque module dure quelques minutes, sans chrono, et vos modules validés sont gardés sur cet appareil."
 lp = [h1, intro, "Choisissez un thème :"] + [f"{t['titre']} : {t['sous']}." for t in THEMES] + [astuce]
 tous['index'] = page('index.html', 'Accueil', h1, intro, corps, lp, lecture_page=lp)
@@ -397,7 +397,7 @@ corps = (f'<h2>🖼️ Les diaporamas</h2><p>{aide_diapos}</p>{liens_diapos}'
          f'<h2>🖨️ Les déroulés de l’animateur</h2><p>Pour préparer l’atelier : chaque diapo avec l’heure prévue et ce qu’il faut dire. Pratique pour une première animation.</p>{liens_deroules}'
          '<h2>🎓 Les diplômes</h2><p>À la fin de l’atelier, imprimez les diplômes et remplissez-les à la main. <a href="diplomes.html">Voir les diplômes à imprimer</a>.</p>'
          f'<h2>🎮 Projeter un module seul</h2><p>{aide_atelier}</p>{liste}')
-h1, intro = "📽️ Mode atelier", "Pour les bénévoles et les volontaires : projetez un module sur grand écran et jouez avec tout le groupe."
+h1, intro = "📽️ Mode atelier", "Pour les volontaires en service civique : projetez un module sur grand écran et jouez avec tout le groupe."
 tous['atelier'] = page('atelier.html', 'Mode atelier', h1, intro, corps, [aide_atelier, aide_diapos], lecture_page=[h1, intro, aide_diapos, aide_atelier], jeu_id='atelier')
 
 # ---------------- diplômes à imprimer
