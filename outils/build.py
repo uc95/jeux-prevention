@@ -25,6 +25,7 @@ def cle(s): return re.sub(r'\s+', ' ', RE_EMOJI.sub('', s)).strip()
 def prononcer(s):
     s = cle(s)
     s = s.replace('SIREN 398 191 569', 'numéro Siren : 398, 191, 569').replace(', CA 94107', ', Californie, 94107')
+    s = s.replace('0 800 06 66 66', 'zéro huit cents, zéro six, soixante-six, soixante-six').replace('0 800 112 112', 'zéro huit cents, cent douze, cent douze')
     s = s.replace('«', '').replace('»', '').replace('…', '.').replace('’', "'")
     s = re.sub(r'(\d)[\s  ](\d{3})\b', r'\1\2', s)
     s = re.sub(r'(\d+),(\d\d) €', r'\1 euro \2', s)
@@ -334,6 +335,19 @@ for t in THEMES:
             extra_js={"MODULE": d, "NIVEAUX": NIVEAUX, "THEME_PAGE": f"{t['id']}.html", "DIPLOME": DIPLOME_DU_THEME.get(t['id'], 'prevention'),
                       "SUIVANT": ({"href": f"m-{suivant['id']}.html", "titre": suivant['titre']} if suivant else None)})
 
+# ---------------- questions de départ et d'arrivée des diaporamas (une page par diaporama)
+for d in DIAPOS.DECKS:
+    if d['id'] not in DIAPOS.SONDAGES: continue
+    m = DIAPOS.module_sondage(d)
+    phrases = [m['titre'], m['intro']]
+    for q in m['questions']:
+        phrases.append(q['texte'])
+        phrases += [f"{DIAPOS.LETTRES[k]} : {c}" for k, c in enumerate(q['choix'])]
+        phrases.append(f"La bonne réponse : {DIAPOS.LETTRES[q['bonne']]}, {q['choix'][q['bonne']]}.")
+    h1 = f"{m['emoji']} {m['titre']}"
+    tous['m-' + m['id']] = page(f"m-{m['id']}.html", m['titre'], h1, m['intro'], '', phrases, jeu=True, lecture_page=[h1, m['intro']], jeu_id=m['id'],
+        extra_js={"MODULE": m, "NIVEAUX": NIVEAUX, "THEME_PAGE": f"diapo-{d['id']}.html", "DIPLOME": "prevention", "SUIVANT": None})
+
 # ---------------- pages thème
 for t in THEMES:
     cartes = ''.join(
@@ -373,10 +387,14 @@ aide_atelier = ("Comment faire : branchez l’ordinateur au vidéoprojecteur, ch
 aide_diapos = ("Les diaporamas des ateliers sont aussi sur le site, avec les exercices glissés au bon moment : "
                "ouvrez-en un, touchez « Plein écran », puis avancez avec les flèches du clavier ou les boutons. "
                "Vos notes d’animateur s’affichent avec le bouton « Notes de l’animateur ».")
+liens_deroules = '<ul class="liens-deroules">' + ''.join(
+    f'<li><a href="deroule-{d["id"]}.html">🖨️ Déroulé à imprimer : {esc(d["titre"])}</a></li>' for d in DIAPOS.DECKS) + \
+    '<li><a href="diplomes/Affiche-jeux-prevention.pdf">🖼️ L’affiche du site à imprimer (A4, PDF), avec un QR code : pour les résidences, les CCAS et les clubs</a></li></ul>'
 liens_diapos = '<div class="modules">' + ''.join(
     f'<a class="carte-jeu carte-module" href="diapo-{d["id"]}.html"><span class="emoji" aria-hidden="true">{d["emoji"]}</span><span class="infos"><strong>▶ {esc(d["titre"])}</strong><span class="duree">{esc(d["sous"])}</span></span></a>'
     for d in DIAPOS.DECKS) + '</div>'
 corps = (f'<h2>🖼️ Les diaporamas</h2><p>{aide_diapos}</p>{liens_diapos}'
+         f'<h2>🖨️ Les déroulés de l’animateur</h2><p>Pour préparer l’atelier : chaque diapo avec l’heure prévue et ce qu’il faut dire. Pratique pour une première animation.</p>{liens_deroules}'
          '<h2>🎓 Les diplômes</h2><p>À la fin de l’atelier, imprimez les diplômes et remplissez-les à la main. <a href="diplomes.html">Voir les diplômes à imprimer</a>.</p>'
          f'<h2>🎮 Projeter un module seul</h2><p>{aide_atelier}</p>{liste}')
 h1, intro = "📽️ Mode atelier", "Pour les bénévoles et les volontaires : projetez un module sur grand écran et jouez avec tout le groupe."
@@ -428,8 +446,46 @@ for d in DIAPOS.DECKS:
     phrases = [p for x in L for p in x['parties']] + [x['titre'] for x in L]
     h1 = f"{d['emoji']} {d['titre']}"
     intro = f"{d['sous']} {aide_clavier}"
+    # Tout ce qu'il faut pour projeter ce diaporama sans internet (bouton « Préparer l'atelier hors connexion »)
+    pages_ex = sorted({f"m-{x['module']}.html" for x in L if x['type'] == 'exercice'})
+    audio_ex = sorted({'audio/' + f for x in pages_ex for f in tous[x[:-5]].values()})
+    hors_ligne = [f"diapo-{d['id']}.html", f"deroule-{d['id']}.html"] + pages_ex + [x['src'] for x in L if x['type'] == 'image'] + audio_ex
     tous['diapo-' + d['id']] = page(f"diapo-{d['id']}.html", 'Diaporama : ' + d['titre'], h1, intro, VISIONNEUSE, phrases,
-        lecture_page=[h1, intro], jeu_id='diapo-' + d['id'], extra_js={"DIAPO": {"id": d['id'], "diapos": L}})
+        lecture_page=[h1, intro], jeu_id='diapo-' + d['id'], extra_js={"DIAPO": {"id": d['id'], "diapos": L, "deroule": f"deroule-{d['id']}.html"}, "HORS_LIGNE": hors_ligne})
+
+# ---------------- déroulés de l'animateur, à imprimer (un par diaporama)
+from PIL import Image
+def miniature(src):
+    """Petite image de la diapo pour le déroulé (légère à imprimer et à télécharger)."""
+    dest = src.replace('.webp', '-mini.jpg')
+    ps, pd = os.path.join(R, src), os.path.join(R, dest)
+    if not os.path.exists(pd) or os.path.getmtime(pd) < os.path.getmtime(ps):
+        im = Image.open(ps).convert('RGB'); im.thumbnail((400, 225)); im.save(pd, 'JPEG', quality=72, optimize=True)
+    return dest
+def mn_txt(x):
+    x = int(round(x)); return f"{x} min"
+for d in DIAPOS.DECKS:
+    L = DIAPOS.charger(d, mods_par_id)
+    a, b = DIAPOS.duree_atelier(d, mods_par_id)
+    lignes, cumul = [], 0
+    for k, x in enumerate(L):
+        mn = x.get('minutes', 2)
+        icone = {'exercice': '🎮', 'video': '🎬'}.get(x['type'], '')
+        vignette = f'<img src="{miniature(x["src"])}" alt="" width="160" height="90" loading="lazy">' if x['type'] == 'image' else ''
+        lignes.append(f'<tr class="type-{x["type"]}"><td class="deroule-heure" data-debut="{cumul}">{int(cumul) // 60}:{int(cumul) % 60:02d}</td>'
+                      f'<td>{mn_txt(mn)}</td><td class="deroule-diapo"><span class="deroule-num">{k + 1}</span>{vignette}<strong>{esc(icone + " " if icone else "")}{esc(x["titre"])}</strong></td>'
+                      f'<td class="deroule-notes">{esc(x.get("notes") or "")}</td></tr>')
+        cumul += mn
+    corps = (f'<div class="deroule-outils"><label for="deroule-debut">Heure de début de l’atelier</label> <input type="time" id="deroule-debut" value="14:00"> '
+             f'<button type="button" class="btn btn-principal" onclick="window.print()">🖨️ Imprimer</button> '
+             f'<a class="btn" href="deroules/Deroule-{d["id"]}.pdf" download>📄 PDF</a> <a class="btn" href="diapo-{d["id"]}.html">▶ Ouvrir le diaporama</a></div>'
+             f'<p class="deroule-total">Durée prévue : <strong>{DIAPOS.en_heures(a + b)}</strong>, dont {DIAPOS.en_heures(b)} d’exercices en groupe. '
+             f'Prévoir une pause de 10 minutes si le groupe le demande. Les vidéos YouTube demandent internet.</p>'
+             '<table class="deroule"><caption class="vh">Déroulé diapo par diapo</caption><thead><tr><th scope="col">Heure</th><th scope="col">Durée</th><th scope="col">Diapo</th><th scope="col">Ce que fait l’animateur</th></tr></thead>'
+             f'<tbody>{"".join(lignes)}</tbody></table>')
+    h1, intro = f"🖨️ Déroulé : {d['titre']}", "Le fil de l’atelier, diapo par diapo, avec l’heure prévue et les notes de l’animateur. Choisissez l’heure de début, puis imprimez."
+    tous['deroule-' + d['id']] = page(f"deroule-{d['id']}.html", 'Déroulé : ' + d['titre'], h1, intro, corps, [], lecture_page=[h1, intro],
+        jeu_id='deroule-' + d['id'], extra_js={"DEROULE": d['id']})
 def duree_txt(d):
     a, b = DIAPOS.duree_atelier(d, mods_par_id)
     return f"⏱️ En atelier : environ {DIAPOS.en_heures(a + b)}, exercices compris."
@@ -437,17 +493,21 @@ cartes = ''.join(
     f'<a class="carte-jeu carte-diaporama" href="diapo-{d["id"]}.html"><img src="diapos/{d["id"]}/01.webp" alt="" width="1600" height="900" loading="lazy">'
     f'<strong>{d["emoji"]} {esc(d["titre"])}</strong><span class="sous">{esc(d["sous"])}</span><span class="sous duree-atelier">{esc(duree_txt(d))}</span></a>' for d in DIAPOS.DECKS)
 h1, intro = "🖼️ Les diaporamas des ateliers", "Revoyez les diapos de l’atelier, à votre rythme, avec les exercices au bon moment."
-corps = f'<nav class="jeux" aria-label="Choisir un diaporama">{cartes}</nav><p class="intro">{aide_clavier}</p>'
+corps = (f'<nav class="jeux" aria-label="Choisir un diaporama">{cartes}</nav><p class="intro">{aide_clavier}</p>'
+         f'<h2>Pour les animateurs</h2><p>Le déroulé de chaque atelier, à imprimer, et l’affiche pour faire connaître le site.</p>{liens_deroules}')
 lp = [h1, intro] + [f"{d['titre']} : {d['sous']} {duree_txt(d)}" for d in DIAPOS.DECKS]
 tous['diaporamas'] = page('diaporamas.html', 'Diaporamas des ateliers', h1, intro, corps, lp, lecture_page=lp, jeu_id='diaporamas')
 
 # ---------------- numéros
 NUMS = [("17", "Police secours : danger immédiat, quelqu’un chez vous."),
         ("15", "SAMU : urgence médicale, une chute avec blessure."),
+        ("18", "Pompiers : incendie, fuite de gaz, monoxyde de carbone, accident."),
         ("112", "Numéro d’urgence européen, depuis n’importe quel téléphone."),
         ("114", "Urgence par SMS, pour les personnes sourdes ou malentendantes."),
         ("33700", "Signaler un SMS ou un appel suspect : on transfère le SMS, c’est gratuit."),
-        ("17Cyber", "Sur le site 17cyber.gouv.fr : victime d’une arnaque en ligne, aide 24 h/24.")]
+        ("17Cyber", "Sur le site 17cyber.gouv.fr : victime d’une arnaque en ligne, aide 24 h/24."),
+        ("115", "Une personne à la rue en danger, à cause du froid ou de la chaleur : gratuit, jour et nuit."),
+        ("0 800 06 66 66", "Canicule info service : conseils pendant les fortes chaleurs, appel gratuit de 9 h à 19 h.")]
 corps = '<ul class="numeros" style="list-style:none;padding:0">' + ''.join(f'<li class="numero"><b>{n}</b><span>{t}</span></li>' for n, t in NUMS) + '</ul>'
 perdu_t, perdu = "Vous avez perdu de l’argent ?", "Appelez tout de suite votre banque pour faire opposition : le numéro est au dos de votre carte. Puis portez plainte au commissariat ou à la gendarmerie."
 corps += f'<h2>{perdu_t}</h2><p>{perdu}</p>'
@@ -543,7 +603,7 @@ self.addEventListener('install', function (e) {{
 }});
 self.addEventListener('activate', function (e) {{
   e.waitUntil(caches.keys().then(function (ks) {{
-    return Promise.all(ks.filter(function (k) {{ return k !== VERSION && k !== 'jp-audio'; }}).map(function (k) {{ return caches.delete(k); }}));
+    return Promise.all(ks.filter(function (k) {{ return k !== VERSION && k !== 'jp-audio' && k !== 'jp-atelier'; }}).map(function (k) {{ return caches.delete(k); }}));
   }}).then(function () {{ return self.clients.claim(); }}));
 }});
 self.addEventListener('fetch', function (e) {{

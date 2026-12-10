@@ -13,6 +13,36 @@ T.update({
     "missionConsigne1": "Touchez l’indice suspect dans le message.",
     "diapoNum": "Diapo {n} sur {total}",
     "monDiplome": "Imprimer le diplôme de cet atelier",
+    "sondageCompter": "🙋 Combien de mains levées pour la bonne réponse ?",
+    "sondageConsigne": "🙋 Levez la main pour la réponse que vous pensez juste.",
+    "sondagePhaseAvant": "Au début",
+    "sondagePhaseApres": "À la fin",
+    "sondagePasDeReponse": "On découvrira la réponse pendant l’atelier !",
+    "sondageMerci": "Merci à tous !",
+    "sondageFinAvant": "On reposera ces 3 questions à la fin de l’atelier, pour voir tout ce que le groupe a appris.",
+    "laBonneReponse": "La bonne réponse :",
+    "sondageAvantPre": "Au début :",
+    "sondageMaintenant": "Maintenant :",
+    "pourCent": "pour cent",
+    "sondageTableau": "Bonnes réponses du groupe, au début et à la fin",
+    "sondageQuestion": "Question",
+    "sondageBilanPre": "Au début,",
+    "sondageBilanMilieu": "de bonnes réponses. À la fin,",
+    "sondageBilanPost": "de bonnes réponses.",
+    "sondageProgres": "Le groupe a vraiment progressé : bravo à tous, et merci pour votre participation !",
+    "sondageBravo": "Le groupe avait déjà les bons réflexes : bravo à tous, et merci pour votre participation !",
+    "sondageSansComparaison": "Merci pour votre participation ! Pour comparer avec le début, comptez les mains levées aux deux moments.",
+    "dansLesTemps": "✅ Dans les temps",
+    "enAvance": "🟢 En avance de {n} min",
+    "enRetard": "🟠 En retard de {n} min",
+    "prevuIci": "Prévu ici : {h} (fin prévue à {total})",
+    "ecranNoir": "Écran noir",
+    "derouleImprimer": "Déroulé à imprimer",
+    "horsLigneBouton": "Préparer l’atelier hors connexion",
+    "horsLigneEnCours": "Enregistrement pour l’atelier sans internet : {n} fichiers sur {total}…",
+    "horsLignePret": "Prêt ! Ce diaporama, ses exercices et ses voix marchent maintenant sans internet sur cet appareil. Seules les vidéos YouTube demandent internet.",
+    "horsLigneRate": "Presque prêt : {n} fichiers n’ont pas pu être enregistrés. Vérifiez la connexion et touchez de nouveau le bouton.",
+    "horsLigneImpossible": "Ce navigateur ne permet pas d’enregistrer le diaporama. Essayez avec Chrome, Edge ou Firefox, en dehors de la navigation privée.",
     "groupeQuiz": "🙋 Votez à main levée. Touchez la réponse choisie par la majorité, puis « Montrer la réponse ».",
     "groupeSimu": "🙋 Qu’est-ce que vous feriez ? Le groupe décide, puis touchez son choix sur le téléphone.",
     "groupeChat": "🙋 Quelle phrase choisiriez-vous ? Votez, puis touchez celle de la majorité.",
@@ -515,6 +545,7 @@ for _s in (SIMU_33700, SIMU_BLOQUER, SIMU_SITE):
         _e["stat"] = None  # rempli plus bas
 
 from nouveaux import *
+from nouveaux2 import *
 
 # ---------------------------------------------------------------- THÈMES ET MODULES
 NIVEAUX = [
@@ -554,6 +585,10 @@ THEMES = [
      "Rencontres en ligne : sincère ou arnaque ? Lisez les messages.",
      consigne="Est-ce une arnaque ?", choix=CHOIX_ARNAQUE, tirage=5, questions=SENTIMENTS,
      reflexes=["Je n’envoie jamais d’argent à quelqu’un que je n’ai jamais vu en vrai.", "Amour très rapide et refus de vidéo : je me méfie.", "J’en parle à un proche de confiance."]),
+   M("arnaques-sante", "Ameli, carte Vitale et Mon espace santé", "💚", "quiz", "3 min",
+     "SMS, mails et appels au nom de l’Assurance Maladie : vrai message ou arnaque ?",
+     consigne="Est-ce une arnaque ?", choix=CHOIX_ARNAQUE, tirage=5, questions=SANTE,
+     reflexes=["Ma carte Vitale n’expire pas : je ne la renouvelle jamais par un lien.", "Ameli ne demande jamais mes coordonnées bancaires ni mes mots de passe.", "Je vérifie en ouvrant moi-même mon compte ameli ou Mon espace santé."]),
  ]},
  {"id": "chutes", "titre": "Les chutes", "emoji": "🏠", "sous": "Le salon piégé et les bons gestes", "modules": [
    M("chutes-salon", "Le salon piégé", "🛋️", "salon", "2 min",
@@ -584,6 +619,9 @@ THEMES = [
      "Carte grise, impôts, amende… Site officiel ou piège ? Regardez bien l’adresse !",
      consigne="Site officiel ou piège ?", choix=C_PIEGE, tirage=5, questions=DEMARCHES,
      reflexes=["Le vrai site de l’État finit par .gouv.fr.", "Le bleu-blanc-rouge ne prouve rien.", "Je passe par service-public.gouv.fr."]),
+   M("demarches-gratuit", "Démarches gratuites : vrai ou faux ?", "🆓", "quiz", "2 min", "Acte de naissance, permis, carte grise : gratuit ou payant ? 5 phrases : vrai ou faux ?",
+     consigne="Vrai ou faux ?", choix=CHOIX_VF, tirage=5, questions=GRATUIT,
+     reflexes=["La plupart des démarches officielles sont gratuites.", "Je commence toujours par service-public.gouv.fr.", "Des frais de service à payer : je vérifie que je suis sur un site en .gouv.fr."]),
  ]},
  {"id": "achats", "titre": "Acheter et vendre en ligne", "emoji": "🛒", "sous": "Annonces, faux paiements, faux sites", "modules": [
    M("achats-annonces", "Petites annonces et faux sites", "🏷️", "quiz", "3 min",
@@ -625,12 +663,18 @@ THEMES = [
    M("gestes-franceconnect", "Se connecter avec FranceConnect", "🔗", "simulation", "2 min", SIMU_FC["intro"], simu=SIMU_FC,
      reflexes=["FranceConnect est gratuit.", "J’utilise un compte que j’ai déjà, comme impots.gouv.fr ou ameli.fr.", "Je me déconnecte sur un ordinateur partagé."]),
  ]},
- {"id": "urgences", "titre": "Urgences et maison", "emoji": "🚑", "sous": "Appeler les secours, monoxyde de carbone", "modules": [
+ {"id": "urgences", "titre": "Urgences et maison", "emoji": "🚑", "sous": "Secours, monoxyde, canicule et grand froid", "modules": [
    M("urgences-appel", "Appeler les secours", "📞", "simulation", "2 min", SIMU_SECOURS["intro"], simu=SIMU_SECOURS,
      reflexes=["15 SAMU, 18 pompiers, 17 police, 112 partout en Europe.", "Adresse exacte, ce qui se passe, numéro de rappel.", "Je ne raccroche pas le premier."]),
    M("urgences-co", "Monoxyde de carbone : vrai ou faux ?", "🔥", "quiz", "2 min", "Le monoxyde de carbone ne se voit pas et ne se sent pas. 5 phrases : vrai ou faux ?",
      consigne="Vrai ou faux ?", choix=CHOIX_VF, tirage=5, questions=MONOXYDE,
      reflexes=["J’aère 10 minutes par jour et je ne bouche pas les aérations.", "Chauffage vérifié chaque année.", "Maux de tête près d’un chauffage : j’aère, je sors, j’appelle le 15, 18 ou 112."]),
+   M("urgences-canicule", "Canicule : vrai ou faux ?", "☀️", "quiz", "2 min", "Quand il fait très chaud, les bons gestes protègent. 5 phrases : vrai ou faux ?",
+     consigne="Vrai ou faux ?", choix=CHOIX_VF, tirage=5, questions=CANICULE,
+     reflexes=["Je bois souvent, même sans soif.", "Volets fermés le jour, et quelques heures au frais.", "Canicule info service : 0 800 06 66 66. Un malaise : le 15."]),
+   M("urgences-froid", "Grand froid : vrai ou faux ?", "❄️", "quiz", "2 min", "Quand il gèle, les bons gestes protègent. 5 phrases : vrai ou faux ?",
+     consigne="Vrai ou faux ?", choix=CHOIX_VF, tirage=5, questions=FROID,
+     reflexes=["Je chauffe sans surchauffer, et j’aère un peu chaque jour.", "Bonnet, gants, et des chaussures qui ne glissent pas.", "Une personne à la rue : le 115. Un malaise : le 15."]),
  ]},
 ]
 

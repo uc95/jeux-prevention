@@ -132,6 +132,57 @@ NOTES_TYPE = {
     'ordre': "• Demander « Quelle est la première étape ? », toucher la réponse du groupe, puis « Et ensuite ? » jusqu’à la fin. • Faire mimer les gestes avec les mains si le groupe le veut bien.",
 }
 
+# Questions posées au début et à la fin de chaque diaporama : on compare les mains levées avant / après.
+# « bonne » : numéro de la bonne réponse (0 = A). Jamais montrée au début, montrée à la fin.
+SONDAGES = {
+ "arnaques": [
+  {"stat": "Banque demande un code", "texte": "Votre « banque » vous appelle pour une opération suspecte et vous demande le code reçu par SMS. Que faites-vous ?",
+   "choix": ["Je donne le code pour bloquer l’opération", "Je raccroche et j’appelle ma banque au numéro habituel", "Je demande son nom au conseiller, puis je donne le code"], "bonne": 1},
+  {"stat": "SMS colis à payer", "texte": "Un SMS dit : « Votre colis est bloqué, payez 1,99 euro de frais de livraison. » C’est…",
+   "choix": ["Une arnaque", "Normal, les frais de livraison existent", "Ça dépend du transporteur"], "bonne": 0},
+  {"stat": "Délai démarchage à domicile", "texte": "Un vendeur à domicile vous a fait signer un contrat. Combien de temps avez-vous pour changer d’avis ?",
+   "choix": ["Aucun délai : c’est signé", "24 heures", "14 jours"], "bonne": 2},
+ ],
+ "chutes": [
+  {"stat": "Se lever du lit", "texte": "Au réveil, pour se lever sans risque, il faut…",
+   "choix": ["Se lever d’un coup pour ne pas perdre de temps", "S’asseoir quelques instants au bord du lit, puis se lever", "Se lever dans le noir pour ne pas réveiller la maison"], "bonne": 1},
+  {"stat": "Se relever après une chute", "texte": "Après une chute, si vous n’êtes pas blessé, pour vous relever il faut d’abord…",
+   "choix": ["Se redresser d’un coup", "S’accrocher à une chaise à roulettes", "Se tourner sur le côté, puis se mettre à quatre pattes"], "bonne": 2},
+  {"stat": "Numéro personne tombée", "texte": "Une personne est tombée et ne peut pas se relever. Quel numéro appeler ?",
+   "choix": ["Le 15 ou le 112", "Le 17", "Le 3646"], "bonne": 0},
+ ],
+ "ia": [
+  {"stat": "IA a toujours raison", "texte": "Une intelligence artificielle comme ChatGPT a toujours raison.",
+   "choix": ["Vrai", "Faux"], "bonne": 1},
+  {"stat": "Voix du petit-fils demande argent", "texte": "Au téléphone, la voix de votre petit-fils vous demande de l’argent en urgence. Que faites-vous ?",
+   "choix": ["Je raccroche et je le rappelle sur son numéro habituel", "J’envoie l’argent vite", "Je lui demande pourquoi, puis j’envoie l’argent"], "bonne": 0},
+  {"stat": "Carte bancaire à une IA", "texte": "Peut-on donner son numéro de carte bancaire ou ses mots de passe à une IA ?",
+   "choix": ["Non, jamais", "Oui, si c’est un site connu"], "bonne": 0},
+ ],
+}
+LETTRES = "ABCD"
+
+def module_sondage(deck):
+    """Le « module » des questions de départ et d'arrivée d'un diaporama (une page, deux phases)."""
+    return {"id": "sondage-" + deck['id'], "titre": "Questions de départ et d’arrivée", "emoji": "🙋", "type": "sondage",
+            "duree": "3 min", "intro": "3 questions, à main levée. On les pose au début et à la fin, pour voir tout ce que le groupe a appris.",
+            "deck": deck['id'], "questions": SONDAGES[deck['id']]}
+
+def _sondage(deck, phase):
+    qs = SONDAGES[deck['id']]
+    bonnes = ', '.join(f"question {k + 1} : {LETTRES[q['bonne']]}" for k, q in enumerate(qs))
+    if phase == 'avant':
+        titre, notes = "Questions de départ", ("QUESTIONS DE DÉPART (3 min)\n• Lire chaque question et ses réponses, puis faire lever la main pour la réponse que chacun pense juste."
+            "\n• Ne pas donner la réponse : on la découvrira pendant l’atelier.\n• Compter les mains levées pour la bonne réponse (" + bonnes + "), et le nombre de participants."
+            "\n• Les mêmes questions reviennent à la fin : le site compare les résultats.")
+        intro = "Avant de commencer : 3 questions, à main levée. Pas de panique, on n’attend pas les bonnes réponses !"
+    else:
+        titre, notes = "Questions d’arrivée", ("QUESTIONS D’ARRIVÉE (3 min)\n• Mêmes questions qu’au début : faire lever la main, compter les mains pour la bonne réponse (" + bonnes + ")."
+            "\n• Toucher « Montrer la réponse » : le site affiche le résultat d’avant et celui de maintenant.\n• À la fin, le tableau compare tout : de quoi féliciter le groupe !")
+        intro = "Les mêmes 3 questions qu’au début. Voyons tout ce que vous avez appris !"
+    return {"type": "exercice", "module": "sondage-" + deck['id'], "params": "&phase=" + phase, "titre": titre, "emoji": "🙋",
+            "duree": "Environ 3 min en groupe", "minutes": 3, "intro": intro, "notes": notes, "parties": ["À vous de jouer !", titre, intro]}
+
 def charger(deck, modules_par_id):
     src = json.load(open(os.path.join(R, 'outils', 'diapos', deck['id'] + '.json')))
     out = []
@@ -153,14 +204,18 @@ def charger(deck, modules_par_id):
             if item.get('lien') and not item.get('youtube'):
                 item['texte'] += ' La vidéo s’ouvre sur le site de l’Institut, dans un nouvel onglet.'
             item['parties'] = [item['titre'], item['texte']]
+            item['minutes'] = minutes_diapo(deck, d)
         else:
             textes = deck['alt'].get(d['id']) or [t for t in d['textes'] if _garder(t)]
             parties = [' '.join(t.split()) for t in textes]
             titre = (deck['titres'].get(d['id']) or _titre(parties)).rstrip('.')
             item = {"type": "image", "src": f"diapos/{deck['id']}/{d['n']:02d}.webp", "titre": titre,
-                    "parties": parties, "notes": d['notes']}
+                    "parties": parties, "notes": d['notes'], "minutes": minutes_diapo(deck, d)}
         out.append(item)
         for e in ex: out.append(_exercice(e, modules_par_id))
+    if deck['id'] in SONDAGES:
+        out.insert(1, _sondage(deck, 'avant'))           # juste après la diapo de titre
+        out.insert(len(out) - 1, _sondage(deck, 'apres'))  # juste avant la dernière diapo
     return out
 
 def _exercice(e, modules_par_id):

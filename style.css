@@ -583,3 +583,61 @@ html.integre .question:not(:has(> .maquette)) .choix { grid-template-columns: re
 footer .droits, .diapo-droits { font-size: .8em; color: #4A5568; }
 .diapo-droits { text-align: center; margin: 6px 0 0; }
 .visionneuse.plein .diapo-droits, html.diapo-public .diapo-droits { display: none; }
+
+/* ===== Questions de départ et d'arrivée ===== */
+.sondage-phase { display: inline-block; background: #1F2A44; color: #fff; border-radius: 999px; padding: 2px 14px; font-size: .85em; }
+.sondage-question { font-size: 1.35em; font-weight: 800; margin: 14px 0; }
+.sondage-choix { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 10px; }
+.sondage-choix li { display: flex; align-items: center; gap: 14px; background: #fff; border: 3px solid #D6DBE6; border-radius: 14px; padding: 10px 16px; font-size: 1.15em; font-weight: 700; }
+.sondage-choix li.bon { border-color: #1E7B3C; background: #E8F6EC; }
+.sondage-lettre { flex: none; width: 2em; height: 2em; border-radius: 50%; background: #F39200; color: #1F2A44; display: grid; place-items: center; font-weight: 900; }
+.sondage-choix li.bon .sondage-lettre { background: #1E7B3C; color: #fff; }
+.sondage-comparaison, .sondage-bilan { font-size: 1.25em; font-weight: 800; color: #1E3A8A; }
+.sondage-tableau { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 1.05em; }
+.sondage-tableau caption { text-align: left; font-weight: 700; margin-bottom: 6px; }
+.sondage-tableau th, .sondage-tableau td { border: 2px solid #D6DBE6; padding: 8px 12px; text-align: left; }
+.sondage-tableau td { font-weight: 800; text-align: center; }
+.grand-texte { font-size: 1.2em; }
+
+/* ===== Écran noir (touche B ou point de la télécommande) ===== */
+.diapo-noir { position: absolute; inset: 0; background: #000; z-index: 60; }
+.diapo-noir[hidden] { display: none; }
+.visionneuse { position: relative; }
+
+/* ===== Vue présentateur : temps prévu ===== */
+.pres-prevu { margin: 6px 0; font-weight: 800; padding: 6px 12px; border-radius: 10px; background: #EEF2FF; }
+.pres-prevu.ok { background: #E8F6EC; color: #145A2B; }
+.pres-prevu.avance { background: #E8F1FF; color: #1E3A8A; }
+.pres-prevu.retard { background: #FFF1E0; color: #8A4B00; }
+#pres-noir[aria-pressed="true"] { background: #000; color: #fff; }
+.hors-ligne-statut { margin: 6px 0 0; }
+
+/* ===== Déroulé de l'animateur ===== */
+.deroule-outils { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 10px 0; }
+.deroule-outils input[type="time"] { font-size: 1.1em; padding: 6px 10px; border: 2px solid #1F2A44; border-radius: 8px; }
+.deroule { border-collapse: collapse; width: 100%; font-size: .95em; }
+.deroule th, .deroule td { border: 1px solid #C9CFDB; padding: 8px; vertical-align: top; text-align: left; }
+.deroule thead th { background: #1F2A44; color: #fff; }
+.deroule-heure { font-weight: 900; white-space: nowrap; }
+.deroule-diapo { min-width: 180px; }
+.deroule-diapo img { display: block; width: 160px; height: auto; border: 1px solid #C9CFDB; margin: 4px 0; }
+.deroule-num { display: inline-block; min-width: 1.8em; font-weight: 900; color: #8A4B00; }
+.deroule-icone { display: block; font-size: 2em; }
+.deroule-notes { white-space: pre-line; }
+.deroule tr.type-exercice td { background: #FFF6E8; }
+.liens-deroules { padding-left: 1.2em; }
+.liens-deroules li { margin: 6px 0; font-weight: 700; }
+@media print {
+  @page { size: A4; margin: 12mm; }
+  body { background: #fff !important; font-size: 10.5pt; }
+  .bandeau, footer, .deroule-outils, #btn-taille, .barre-outils, .lecture { display: none !important; }
+  main { max-width: none !important; padding: 0 !important; }
+  .deroule tr { page-break-inside: avoid; }
+  .deroule thead { display: table-header-group; }
+  .deroule tr.type-exercice td { background: #FFF6E8 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+/* Boutons cachés en plein écran : ils ne doivent pas intercepter les clics sur l'exercice */
+.visionneuse.plein .diapo-commandes { pointer-events: none; }
+.visionneuse.plein.souris .diapo-commandes, .visionneuse.plein .diapo-commandes:focus-within { pointer-events: auto; }
+main:has(.deroule) { max-width: 1180px; }
+.deroule-diapo strong { display: block; }

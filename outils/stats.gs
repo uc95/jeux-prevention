@@ -19,21 +19,23 @@ var NOM_FICHIER = 'Stats – Jeux de prévention (anonymes)';
 // Pages et modules du site (généré par outils/build.py).
 var JEUX = [
   'accessibilite', 'accueil', 'achats', 'achats-annonces', 'arnaques', 'arnaques-banque', 'arnaques-codes',
-  'arnaques-qr', 'arnaques-sentiments', 'arnaques-sms', 'arnaques-tel', 'atelier', 'chutes',
-  'chutes-relever', 'chutes-salon', 'chutes-vf', 'demarchage', 'demarchage-droits', 'demarchage-faux-agents',
-  'demarches', 'demarches-sites', 'diapo-arnaques', 'diapo-chutes', 'diapo-ia', 'diaporamas', 'diplomes',
+  'arnaques-qr', 'arnaques-sante', 'arnaques-sentiments', 'arnaques-sms', 'arnaques-tel', 'atelier',
+  'chutes', 'chutes-relever', 'chutes-salon', 'chutes-vf', 'demarchage', 'demarchage-droits',
+  'demarchage-faux-agents', 'demarches', 'demarches-gratuit', 'demarches-sites', 'deroule-arnaques',
+  'deroule-chutes', 'deroule-ia', 'diapo-arnaques', 'diapo-chutes', 'diapo-ia', 'diaporamas', 'diplomes',
   'droits', 'gestes', 'gestes-33700', 'gestes-alerte', 'gestes-bloquer', 'gestes-franceconnect',
   'gestes-majs', 'gestes-site', 'ia', 'ia-discussion', 'ia-vf', 'ia-voix', 'messageries',
-  'messageries-whatsapp', 'motsdepasse', 'motsdepasse-vf', 'numeros', 'urgences', 'urgences-appel',
-  'urgences-co'
+  'messageries-whatsapp', 'motsdepasse', 'motsdepasse-vf', 'numeros', 'sondage-arnaques', 'sondage-chutes',
+  'sondage-ia', 'urgences', 'urgences-appel', 'urgences-canicule', 'urgences-co', 'urgences-froid'
 ];
 // « vote » : en atelier collectif, mains levées pour la bonne réponse (Valeur) sur le nombre de participants (Max).
 var TYPES = ['visite', 'debut', 'reponse', 'indices', 'fin', 'atelier', 'option', 'vote'];
 var RESULTATS = ['', 'juste', 'faux', 'oui', 'non', 'nsp', 'ecouter', 'lecture-auto', 'agrandir', 'sons-coupes',
-  'vitesse-voix', 'facile-a-lire', 'police-dyslexie', 'installation'];
+  'vitesse-voix', 'facile-a-lire', 'police-dyslexie', 'installation', 'hors-connexion'];
 var ENTETES = ['Date', 'Semaine', 'Jeu', 'Type', 'Question', 'Résultat', 'Valeur', 'Max', 'Juste (1/0)', 'Provenance'];
 
 /* ------------------------------------------------------------------ Installation */
+var BILAN = 'Bilan de mission';
 // Reconstruit le tableau de bord du fichier existant et vide les lignes de test.
 function reparerTableauDeBord() {
   var id = PropertiesService.getScriptProperties().getProperty('SHEET_ID');
@@ -43,6 +45,7 @@ function reparerTableauDeBord() {
   if (ev && ev.getLastRow() > 1 && ev.getLastRow() <= 10) ev.deleteRows(2, ev.getLastRow() - 1);
   ['Tableau de bord', 'Mode d’emploi'].forEach(function (n) { var f = ss.getSheetByName(n); if (f) ss.deleteSheet(f); });
   construire(ss);
+  construireBilan(ss);
   Logger.log('Tableau de bord reconstruit : ' + ss.getUrl());
 }
 
@@ -56,6 +59,7 @@ function installer() {
   ss.setSpreadsheetTimeZone('Europe/Paris');
   props.setProperty('SHEET_ID', ss.getId());
   construire(ss);
+  construireBilan(ss);
   Logger.log('Google Sheet créé : ' + ss.getUrl());
 }
 
@@ -174,6 +178,65 @@ function construire(ss) {
 }
 
 /* ------------------------------------------------------------------ Réception */
+/* ------------------------------------------------------------------ Bilan de mission
+   Un onglet lisible pour le bilan : ateliers, diaporamas, mains levées au début et à la fin,
+   modules les plus joués et questions à retravailler. Tout est en formules : il se met à jour seul. */
+function construireBilan(ss) {
+  ss = ss || SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET_ID'));
+  var ancien = ss.getSheetByName(BILAN); if (ancien) ss.deleteSheet(ancien);
+  var locale = ss.getSpreadsheetLocale();
+  ss.setSpreadsheetLocale('en_US');
+  var CREME = '#FFF8F0', NUIT = '#1F2A44', CARTE = '#FFEBD2', ORANGE = '#F39200';
+  var b = ss.insertSheet(BILAN, 0);
+  b.setHiddenGridlines(true);
+  b.getRange('A1:J120').setBackground(CREME).setFontFamily('Nunito').setVerticalAlignment('middle');
+  b.setColumnWidth(1, 300); b.setColumnWidths(2, 9, 130);
+  b.getRange('A1').setValue('Bilan de mission : ateliers de prévention').setFontSize(18).setFontWeight('bold').setFontColor(NUIT);
+  b.getRange('A2').setValue('Unis-Cité Val-d’Oise · chiffres anonymes · se met à jour tout seul').setFontColor('#4A5568');
+  var E = "'Événements'!", R = "'Événements'!A2:J";
+  var kpi = [
+    ['Ateliers avec questions de départ et d’arrivée', '=ROUNDUP(COUNTIFS(' + E + 'C2:C,"sondage-*",' + E + 'D2:D,"fin")/2,0)', '0'],
+    ['Diaporamas ouverts', '=COUNTIFS(' + E + 'C2:C,"diapo-*",' + E + 'D2:D,"debut")', '0'],
+    ['Exercices joués en groupe', '=COUNTIFS(' + E + 'D2:D,"debut",' + E + 'J2:J,"diaporama")+COUNTIFS(' + E + 'D2:D,"debut",' + E + 'J2:J,"projection*")', '0'],
+    ['Parties jouées seul, chez soi', '=COUNTIFS(' + E + 'D2:D,"debut",' + E + 'J2:J,"<>diaporama",' + E + 'C2:C,"<>diapo-*",' + E + 'C2:C,"<>sondage-*")', '0'],
+    ['Bonnes réponses du groupe au début', '=IFERROR(SUMIFS(' + E + 'G2:G,' + E + 'D2:D,"vote",' + E + 'E2:E,"Avant :*")/SUMIFS(' + E + 'H2:H,' + E + 'D2:D,"vote",' + E + 'E2:E,"Avant :*"),"–")', '0%'],
+    ['Bonnes réponses du groupe à la fin', '=IFERROR(SUMIFS(' + E + 'G2:G,' + E + 'D2:D,"vote",' + E + 'E2:E,"Après :*")/SUMIFS(' + E + 'H2:H,' + E + 'D2:D,"vote",' + E + 'E2:E,"Après :*"),"–")', '0%']
+  ];
+  kpi.forEach(function (k, i) {
+    var ligne = 4 + Math.floor(i / 3) * 3, col = 1 + (i % 3) * 3;
+    b.getRange(ligne, col).setValue(k[0]).setFontWeight('bold').setFontColor('#4A5568').setWrap(true);
+    b.getRange(ligne + 1, col).setFormula(k[1]).setNumberFormat(k[2]).setFontSize(24).setFontWeight('bold').setFontColor('#B45309').setHorizontalAlignment('left');
+    b.getRange(ligne, col, 2, 2).setBackground(CARTE);
+  });
+  function titre(c, t) { b.getRange(c).setValue(t).setFontSize(13).setFontWeight('bold').setFontColor(NUIT); }
+  function entete(p) { b.getRange(p).setFontWeight('bold').setBackground(NUIT).setFontColor('#FFFFFF'); }
+  titre('A11', 'Questions de départ et d’arrivée : mains levées pour la bonne réponse');
+  b.getRange('A12').setFormula('=IFERROR(QUERY(' + R + ",\"select E, sum(G)/sum(H), count(G) where D = 'vote' and (E starts with 'Avant :' or E starts with 'Après :') group by E order by E label E 'Question', sum(G)/sum(H) 'Bonnes réponses', count(G) 'Ateliers'\",0),\"Pas encore de données\")");
+  b.getRange('B13:B40').setNumberFormat('0%');
+  titre('E11', 'Exercices en groupe : mains levées par question');
+  b.getRange('E12').setFormula('=IFERROR(QUERY(' + R + ",\"select E, sum(G)/sum(H), count(G) where D = 'vote' and not E starts with 'Avant :' and not E starts with 'Après :' and E <> '' group by E order by sum(G)/sum(H) asc label E 'Question', sum(G)/sum(H) 'Bonnes réponses', count(G) 'Fois'\",0),\"Pas encore de données\")");
+  b.getRange('F13:F60').setNumberFormat('0%');
+  titre('A44', 'Modules les plus joués (seul ou en groupe)');
+  b.getRange('A45').setFormula('=IFERROR(QUERY(' + R + ",\"select C, count(D) where D = 'debut' and C <> '' and not C starts with 'diapo-' and not C starts with 'sondage-' group by C order by count(D) desc label C 'Module', count(D) 'Parties'\",0),\"Pas encore de données\")");
+  titre('E44', 'Les 10 questions les plus ratées (joueurs seuls)');
+  b.getRange('E45').setFormula('=IFERROR(QUERY(' + R + ",\"select E, avg(I), count(I) where D = 'reponse' and E <> '' group by E order by avg(I) asc limit 10 label E 'Question', avg(I) 'Bonnes réponses', count(I) 'Réponses'\",0),\"Pas encore de données\")");
+  b.getRange('F46:F56').setNumberFormat('0%');
+  titre('A80', 'Visites par mois');
+  b.getRange('A81').setFormula('=IFERROR(QUERY(' + R + ",\"select year(A), month(A)+1, count(D) where D = 'visite' group by year(A), month(A)+1 order by year(A), month(A)+1 label year(A) 'Année', month(A)+1 'Mois', count(D) 'Visites'\",0),\"Pas encore de données\")");
+  ['A12:C12', 'E12:G12', 'A45:B45', 'E45:G45', 'A81:C81'].forEach(entete);
+  b.getRange('A12:A40').setWrap(true); b.getRange('E12:E60').setWrap(true);
+  var g = b.newChart().setChartType(Charts.ChartType.BAR).addRange(b.getRange('A12:B24')).setPosition(4, 9, 0, 0)
+    .setOption('title', 'Questions de départ et d’arrivée').setOption('legend', { position: 'none' })
+    .setOption('colors', [ORANGE]).setOption('hAxis', { format: 'percent', minValue: 0, maxValue: 1 }).setOption('width', 560).setOption('height', 360).build();
+  b.insertChart(g);
+  b.getRange('A110').setValue('Comment lire : « Avant : … » = les mains levées au début de l’atelier, « Après : … » = les mêmes questions à la fin. '
+    + 'L’écart montre ce que le groupe a retenu. Les exercices les moins réussis sont ceux à reprendre au prochain atelier.').setWrap(true).setFontColor('#4A5568');
+  b.getRange('A110:J110').merge();
+  SpreadsheetApp.flush();
+  ss.setSpreadsheetLocale(locale || 'fr_FR');
+  return ss.getUrl();
+}
+
 function doPost(e) {
   try {
     var id = PropertiesService.getScriptProperties().getProperty('SHEET_ID');
@@ -192,8 +255,11 @@ function doPost(e) {
     var verrou = LockService.getScriptLock();
     verrou.waitLock(10000);
     try {
-      var f = SpreadsheetApp.openById(id).getSheetByName('Événements');
+      var ss = SpreadsheetApp.openById(id);
+      var f = ss.getSheetByName('Événements');
       f.getRange(f.getLastRow() + 1, 1, lignes.length, ENTETES.length).setValues(lignes);
+      // L'onglet « Bilan de mission » se crée tout seul la première fois (versions installées avant lui)
+      if (!ss.getSheetByName(BILAN)) construireBilan(ss);
     } finally { verrou.releaseLock(); }
   } catch (err) { /* on ignore les envois invalides */ }
   return reponse();

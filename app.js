@@ -67,7 +67,30 @@
   var PROJECTION = /[?&]projection=1/.test(location.search) || INTEGRE;
   if (PROJECTION) document.documentElement.classList.add('projection');
   if (INTEGRE) document.documentElement.classList.add('integre');
-  function versDiaporama(msg) { try { window.parent.postMessage({ jp: msg }, location.origin); } catch (e) { /* rien */ } }
+  function versDiaporama(msg, extra) { try { var m = { jp: msg }; if (extra) Object.keys(extra).forEach(function (k) { m[k] = extra[k]; }); window.parent.postMessage(m, location.origin); } catch (e) { /* rien */ } }
+  // Touche « suivante » de la télécommande dans un exercice : on appuie sur le bouton principal visible
+  // (Montrer la réponse, Suivante, Continuer le diaporama…). Choisir une réponse reste un geste au doigt ou à la souris.
+  function actionPrincipale() {
+    var jeu = document.getElementById('jeu'); if (!jeu) return false;
+    function visible(b) { return b && !b.disabled && b.offsetParent !== null; }
+    var m = jeu.querySelector('.btn-montrer');
+    if (visible(m)) { m.click(); return true; }
+    var bs = jeu.querySelectorAll('.btn-principal');
+    for (var j = bs.length - 1; j >= 0; j--) if (visible(bs[j])) { bs[j].click(); return true; }
+    return false;
+  }
+  if (INTEGRE) {
+    document.addEventListener('keydown', function (e) {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === 'PageDown') { e.preventDefault(); actionPrincipale(); }
+      else if (e.key === 'PageUp') { e.preventDefault(); versDiaporama('touche', { touche: 'precedente' }); }
+      else if (e.key === 'b' || e.key === 'B' || e.key === '.') { var tg = e.target && e.target.tagName; if (tg !== 'INPUT' && tg !== 'TEXTAREA') versDiaporama('touche', { touche: 'noir' }); }
+      else if (e.key === 'F5') { e.preventDefault(); versDiaporama('touche', { touche: 'plein' }); }
+    });
+    window.addEventListener('message', function (e) {
+      if (e.origin === location.origin && e.data && e.data.jp === 'touche-suivant') actionPrincipale();
+    });
+  }
 
   /* ---------- Outils de tirage au sort ---------- */
   function melanger(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -342,6 +365,7 @@
     stat('visite');
     if (window.MODULE) { lancerModule(window.MODULE); stat('debut'); }
     else if (window.DIAPO) { lancerDiapo(window.DIAPO); stat('debut'); }
+    else if (window.DEROULE) lancerDeroule();
     else if (window.DEMARRER) { window.DEMARRER(); stat('debut'); }
   });
 
@@ -526,7 +550,8 @@
   function ligneGroupe(txt) { return GROUPE ? el('p', { class: 'vote', text: txt }) : null; }
   function tailleGroupe() { try { var n = parseInt(sessionStorage.getItem('jp-groupe-taille'), 10); return n > 0 ? n : 10; } catch (e) { return 10; } }
   // Deux petits compteurs : mains levées pour la bonne réponse, et nombre de participants (gardé pour la séance).
-  function compteurVotes() {
+  function compteurVotes(opts) {
+    opts = opts || {};
     var mains = 0, taille = tailleGroupe(), touche = false;
     function pas(etiquette, moins, plus, lire, ecrire) {
       var sortie = el('output', { class: 'pas-valeur', 'aria-live': 'polite', text: String(lire()) });
@@ -537,8 +562,8 @@
         el('button', { type: 'button', class: 'btn pas-btn', 'aria-label': plus, text: '+', onclick: function () { maj(1); } })]);
     }
     // replié par défaut : une seule ligne à l'écran tant que l'animateur ne s'en sert pas
-    var zone = el('details', { class: 'votes' }, [
-      el('summary', { class: 'votes-titre', text: T.votesTitre }),
+    var zone = el('details', { class: 'votes', open: !!opts.ouvert }, [
+      el('summary', { class: 'votes-titre', text: opts.titre || T.votesTitre }),
       el('div', { class: 'votes-ligne', role: 'group', 'aria-label': T.votesTitre }, [
         pas(T.votesMains, T.mainMoins, T.mainPlus, function () { return mains; }, function (d) { mains = Math.max(0, Math.min(taille, mains + d)); }),
         el('span', { text: T.votesSur }),
@@ -548,7 +573,7 @@
         }),
         el('span', { text: T.votesParticipantsMot })])
     ]);
-    return { el: zone, envoyer: function (question) {
+    return { el: zone, lire: function () { return touche ? mains / taille : null; }, envoyer: function (question) {
       if (!touche) return;
       votesSeance.push(mains / taille);
       stat('vote', question || '', '', mains, taille);
@@ -577,6 +602,113 @@
         annoncer(f(T.choixGroupe, { x: b.textContent }));
       });
     });
+  }
+
+  /* =====================================================================
+     QUESTIONS DE DÉPART ET D'ARRIVÉE (diaporamas) : mêmes 3 questions au début et à la fin,
+     mains levées comptées par l'animateur, puis comparaison avant / après (gardée sur cet appareil)
+     ===================================================================== */
+  function sondage(o) {
+    var racine = document.getElementById(o.racine);
+    var phase = /[?&]phase=apres/.test(location.search) ? 'apres' : 'avant';
+    var cleSondage = 'jp-sondage-' + o.deck;
+    var avant = null;
+    if (phase === 'apres') {
+      try { var x = JSON.parse(localStorage.getItem(cleSondage) || 'null'); if (x && Date.now() - x.t < 12 * 3600000) avant = x.v; } catch (e) { /* rien */ }
+    }
+    var etoiles = document.getElementById('etoiles'); if (etoiles) etoiles.hidden = true;
+    var res = [], k = 0, n = o.questions.length, LET = 'ABCD';
+    function pct(v) { return v === null || v === undefined ? null : Math.round(100 * v); }
+    function moyenne(t) { var v = t.filter(function (x) { return x !== null && x !== undefined; }); return v.length ? v.reduce(function (a, b) { return a + b; }, 0) / v.length : null; }
+    function afficher() {
+      racine.innerHTML = '';
+      var q = o.questions[k];
+      var txtProg = f(T.question, { i: k + 1, n: n });
+      progression(txtProg, k, n);
+      var liste = el('ol', { class: 'sondage-choix' }, q.choix.map(function (c, j) {
+        return el('li', null, [el('span', { class: 'sondage-lettre', 'aria-hidden': 'true', text: LET[j] }), el('span', { text: c })]);
+      }));
+      var compteur = compteurVotes({ ouvert: true, titre: T.sondageCompter });
+      var retour = el('div', { class: 'sondage-retour', 'aria-live': 'polite' });
+      var actions = el('div', { class: 'actions' });
+      var dernier = k + 1 >= n;
+      function suite() {
+        res[k] = compteur.lire();
+        compteur.envoyer((phase === 'avant' ? 'Avant : ' : 'Après : ') + q.stat);
+        k++;
+        if (dernier) terminer(); else afficher();
+      }
+      var bSuite = el('button', { class: 'btn btn-principal', type: 'button', text: dernier ? T.resultat : T.suivante, onclick: suite });
+      if (phase === 'apres') {
+        var bMontrer = el('button', { class: 'btn btn-principal btn-montrer', type: 'button', text: T.montrerReponse, onclick: function () {
+          bMontrer.remove();
+          var li = liste.children[q.bonne]; li.classList.add('bon'); li.appendChild(vh(' (bonne réponse)'));
+          var lire = [T.laBonneReponse, LET[q.bonne], q.choix[q.bonne]];
+          retour.appendChild(el('p', { class: 'verdict', text: T.laBonneReponse + ' ' + LET[q.bonne] + ' : ' + q.choix[q.bonne] }));
+          var pa = avant ? pct(avant[k]) : null, pm = pct(compteur.lire());
+          if (pa !== null && pm !== null) {
+            retour.appendChild(el('p', { class: 'sondage-comparaison', text: T.sondageAvantPre + ' ' + pa + ' % · ' + T.sondageMaintenant + ' ' + pm + ' %' }));
+            lire = lire.concat([T.sondageAvantPre, String(pa), T.pourCent, T.sondageMaintenant, String(pm), T.pourCent]);
+          }
+          actions.appendChild(bSuite);
+          focusSur(retour);
+          aLire(lire);
+        } });
+        actions.appendChild(bMontrer);
+      } else {
+        retour.appendChild(el('p', { class: 'petit', text: T.sondagePasDeReponse }));
+        actions.appendChild(bSuite);
+      }
+      var bloc = el('section', { class: 'question sondage', 'aria-label': txtProg }, [
+        el('h2', { class: 'consigne' }, [vh(txtProg + ' '), el('span', { class: 'sondage-phase', text: phase === 'avant' ? T.sondagePhaseAvant : T.sondagePhaseApres })]),
+        el('p', { class: 'sondage-question', text: q.texte }), liste,
+        ligneGroupe(T.sondageConsigne) || el('p', { class: 'vote', text: T.sondageConsigne }),
+        compteur.el, retour, actions]);
+      racine.appendChild(bloc);
+      focusSur(bloc.querySelector('h2'));
+      aLire([txtProg, q.texte].concat(q.choix.map(function (c, j) { return LET[j] + ' : ' + c; })));
+    }
+    function terminer() {
+      racine.innerHTML = '';
+      progression('', n, n);
+      var corps = [];
+      var lire = [];
+      if (phase === 'avant') {
+        try { localStorage.setItem(cleSondage, JSON.stringify({ t: Date.now(), v: res })); } catch (e) { /* rien */ }
+        corps.push(el('h2', { text: T.sondageMerci }), el('p', { class: 'grand-texte', text: T.sondageFinAvant }));
+        lire = [T.sondageMerci, T.sondageFinAvant];
+      } else {
+        var ma = avant ? pct(moyenne(avant)) : null, mm = pct(moyenne(res));
+        corps.push(el('h2', { text: T.finGroupeTitre }));
+        lire.push(T.finGroupeTitre);
+        if (ma !== null && mm !== null) {
+          var tab = el('table', { class: 'sondage-tableau' }, [
+            el('caption', { text: T.sondageTableau }),
+            el('thead', null, [el('tr', null, [el('th', { scope: 'col', text: T.sondageQuestion }), el('th', { scope: 'col', text: T.sondagePhaseAvant }), el('th', { scope: 'col', text: T.sondagePhaseApres })])]),
+            el('tbody', null, o.questions.map(function (q, j) {
+              var a = avant ? pct(avant[j]) : null, b = pct(res[j]);
+              return el('tr', null, [el('th', { scope: 'row', text: (j + 1) + '. ' + q.stat }), el('td', { text: a === null ? '–' : a + ' %' }), el('td', { text: b === null ? '–' : b + ' %' })]);
+            }))]);
+          corps.push(el('p', { class: 'sondage-bilan', text: T.sondageBilanPre + ' ' + ma + ' % ' + T.sondageBilanMilieu + ' ' + mm + ' % ' + T.sondageBilanPost }), tab);
+          lire = lire.concat([T.sondageBilanPre, String(ma), T.pourCent, T.sondageBilanMilieu, String(mm), T.pourCent, T.sondageBilanPost]);
+          corps.push(el('p', { text: mm > ma ? T.sondageProgres : T.sondageBravo }));
+          lire.push(mm > ma ? T.sondageProgres : T.sondageBravo);
+        } else {
+          corps.push(el('p', { class: 'grand-texte', text: T.sondageSansComparaison }));
+          lire.push(T.sondageSansComparaison);
+        }
+      }
+      var bouton = INTEGRE
+        ? el('button', { class: 'btn btn-principal btn-grand', type: 'button', text: T.continuerDiapo, onclick: function () { arreter(); versDiaporama('diapo-suivante'); } })
+        : el('a', { class: 'btn btn-principal btn-grand', href: window.THEME_PAGE || 'diaporamas.html', text: T.continuerDiapo });
+      var bloc = el('section', { class: 'question resultat sondage-fin' }, corps.concat([el('div', { class: 'actions' }, [bouton])]));
+      racine.appendChild(bloc);
+      focusSur(bloc.querySelector('h2'));
+      aLire(lire);
+      stat('fin', '', '', n, n);
+      if (INTEGRE) versDiaporama('exercice-fini');
+    }
+    afficher();
   }
 
   /* =====================================================================
@@ -965,7 +1097,7 @@
   // Sur un petit écran (téléphone), il reste à taille normale, avec défilement.
   function cadreExercice(d, auto) {
     var boite = el('div', { class: 'cadre-echelle' });
-    var f = el('iframe', { class: 'diapo-cadre', src: 'm-' + d.module + '.html?diapo=1' + (d.questions ? '&q=' + d.questions.join(',') : ''), title: T.exercice + ' : ' + d.titre });
+    var f = el('iframe', { class: 'diapo-cadre', src: 'm-' + d.module + '.html?diapo=1' + (d.questions ? '&q=' + d.questions.join(',') : '') + (d.params || ''), title: T.exercice + ' : ' + d.titre });
     boite.appendChild(f);
     var hMax = HAUT_EXO;
     function ajuster() {
@@ -1040,9 +1172,10 @@
       return carte('carte-exercice', enfants);
     }
     function lancerVideo(d) {
-      var f = el('iframe', { class: 'diapo-video', src: 'https://www.youtube-nocookie.com/embed/' + d.youtube + '?autoplay=1&rel=0',
+      var f = el('iframe', { class: 'diapo-video', src: 'https://www.youtube-nocookie.com/embed/' + d.youtube + '?autoplay=1&rel=0&cc_load_policy=1&cc_lang_pref=fr&hl=fr',
         title: d.titre, allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen', allowfullscreen: true });
-      scene.innerHTML = ''; scene.appendChild(f); f.focus();
+      // le focus reste sur la page : sinon la télécommande et le clavier parlent à YouTube et plus au diaporama
+      scene.innerHTML = ''; scene.appendChild(f); scene.setAttribute('tabindex', '-1'); scene.focus({ preventScroll: true });
     }
     function lancerExercice(d) {
       scene.innerHTML = ''; scene.classList.add('ouvert');
@@ -1063,10 +1196,13 @@
       pNotes.appendChild(el('p', { class: 'texte-notes', text: d.notes || T.pasDeNotes }));
     }
 
+    var exFini = false, distant = { lance: false, fini: false };
     function aller(k, opts) {
       opts = opts || {};
       k = Math.max(0, Math.min(N - 1, k));
       arreter();
+      if (k !== i) { exFini = false; distant = { lance: false, fini: false }; }
+      basculerNoir(false, true);
       i = k;
       var d = L[i];
       rendre(d, i);
@@ -1117,8 +1253,10 @@
       if (invite) invite.hidden = plein;
     });
     var minuteSouris = null;
-    vis.addEventListener('mousemove', function () {
+    vis.addEventListener('mousemove', function (e) {
       if (!vis.classList.contains('plein')) return;
+      // pendant un exercice, les boutons n'apparaissent qu'en bas de l'écran, pour ne pas cacher l'exercice
+      if (scene.classList.contains('ouvert') && e.clientY < window.innerHeight - 120) { vis.classList.remove('souris'); return; }
       vis.classList.add('souris');
       clearTimeout(minuteSouris);
       minuteSouris = setTimeout(function () { vis.classList.remove('souris'); }, 2500);
@@ -1131,12 +1269,44 @@
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (!som.hidden && e.key === 'Escape') { basculerSommaire(false); bSom.focus(); return; }
       var surBouton = tag === 'BUTTON' || tag === 'A';
-      if (e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && !surBouton)) { e.preventDefault(); aller(i + 1); }
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && !surBouton)) { e.preventDefault(); suivantTelecommande(); }
       else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); aller(i - 1); }
       else if (e.key === 'Home' && !surBouton) { e.preventDefault(); aller(0); }
       else if (e.key === 'End' && !surBouton) { e.preventDefault(); aller(N - 1); }
       else if ((e.key === 'f' || e.key === 'F') && !presentateur) { e.preventDefault(); pleinEcran(); }
+      // F5 / Maj+F5 (bouton « lancer » des télécommandes) : plein écran au lieu de recharger la page
+      else if (e.key === 'F5') { e.preventDefault(); if (!presentateur) pleinEcran(); }
+      // B ou point (bouton « écran noir » des télécommandes) : écran noir, comme PowerPoint
+      else if (e.key === 'b' || e.key === 'B' || e.key === '.') { e.preventDefault(); basculerNoir(); }
     });
+    // Touche « suivante » : sur un exercice ou une vidéo, elle le lance d'abord ; pendant l'exercice, elle appuie
+    // sur le bouton principal (Montrer la réponse, Suivante…) ; une fois l'exercice fini, elle passe à la diapo suivante.
+    function exerciceOuvert() { return scene.classList.contains('ouvert') || !!scene.querySelector('iframe.diapo-video'); }
+    function pousserExercice() {
+      var f = scene.querySelector('iframe:not(.diapo-video)');
+      if (f && f.contentWindow) f.contentWindow.postMessage({ jp: 'touche-suivant' }, location.origin);
+    }
+    function suivantTelecommande() {
+      var d = L[i], media = d.type === 'exercice' || (d.type === 'video' && d.youtube);
+      if (media && presentateur) {
+        if (!distant.lance) { distant.lance = true; envoyer({ jp: d.type === 'exercice' ? 'exercice' : 'video' }); return; }
+        if (d.type === 'exercice' && !distant.fini) { envoyer({ jp: 'touche-suivant' }); return; }
+      } else if (media) {
+        if (!exerciceOuvert()) { if (d.type === 'exercice') lancerExercice(d); else lancerVideo(d); envoyer({ jp: d.type === 'exercice' ? 'exercice' : 'video' }); return; }
+        if (d.type === 'exercice' && !exFini) { pousserExercice(); return; }
+      }
+      aller(i + 1);
+    }
+    // Écran noir
+    var noir = el('div', { class: 'diapo-noir', hidden: true, 'aria-hidden': 'true' });
+    vis.appendChild(noir);
+    function basculerNoir(v, local) {
+      if (v === undefined) v = noir.hidden;
+      if (noir.hidden === !v) return;
+      noir.hidden = !v;
+      var bN = document.getElementById('pres-noir'); if (bN) bN.setAttribute('aria-pressed', String(v));
+      if (!local) envoyer({ jp: 'noir', v: v });
+    }
     // Glisser du doigt sur la diapo (tablette, téléphone)
     var x0 = null;
     scene.addEventListener('pointerdown', function (e) { if (scene.classList.contains('type-image')) x0 = e.clientX; });
@@ -1149,7 +1319,12 @@
     window.addEventListener('message', function (e) {
       if (e.origin !== location.origin || !e.data) return;
       if (e.data.jp === 'diapo-suivante') { aller(i + 1); if (!PUBLIC) bSuiv.focus(); }
-      else if (e.data.jp === 'exercice-fini') { bSuiv.classList.add('attire'); envoyer({ jp: 'exercice-fini' }); }
+      else if (e.data.jp === 'exercice-fini') { exFini = true; bSuiv.classList.add('attire'); envoyer({ jp: 'exercice-fini' }); }
+      else if (e.data.jp === 'touche') {
+        if (e.data.touche === 'precedente') aller(i - 1);
+        else if (e.data.touche === 'noir') basculerNoir();
+        else if (e.data.touche === 'plein') pleinEcran();
+      }
     });
     window.addEventListener('hashchange', function () {
       var n = parseInt((location.hash || '').slice(1), 10);
@@ -1160,10 +1335,14 @@
     if (canal) canal.onmessage = function (e) {
       var m = e.data || {};
       if (m.jp === 'aller' && m.i !== i) aller(m.i, { distant: true });
-      else if (m.jp === 'exercice' && L[i].type === 'exercice' && !scene.classList.contains('ouvert')) lancerExercice(L[i]);
-      else if (m.jp === 'video' && L[i].type === 'video' && L[i].youtube) lancerVideo(L[i]);
+      else if (m.jp === 'exercice' && !presentateur && L[i].type === 'exercice' && !scene.classList.contains('ouvert')) lancerExercice(L[i]);
+      else if (m.jp === 'exercice' && presentateur) distant.lance = true;
+      else if (m.jp === 'video' && !presentateur && L[i].type === 'video' && L[i].youtube && !exerciceOuvert()) lancerVideo(L[i]);
+      else if (m.jp === 'video' && presentateur) distant.lance = true;
+      else if (m.jp === 'touche-suivant' && !presentateur) { if (L[i].type === 'exercice' && !scene.classList.contains('ouvert')) lancerExercice(L[i]); else pousserExercice(); }
+      else if (m.jp === 'noir') basculerNoir(!!m.v, true);
       else if (m.jp === 'ou-en-est-on' && !PUBLIC) envoyer({ jp: 'aller', i: i });
-      else if (m.jp === 'exercice-fini' && presentateur) { var s = document.getElementById('pres-suiv'); if (s) s.classList.add('attire'); }
+      else if (m.jp === 'exercice-fini' && presentateur) { distant.fini = true; var s = document.getElementById('pres-suiv'); if (s) s.classList.add('attire'); }
     };
 
     // ---------------- Fenêtre projetée (?public=1) : seulement la diapo
@@ -1182,6 +1361,17 @@
     var pres = null, minuteur = { debut: 0, cumul: 0, marche: false, id: null }, taillesNotes = [1, 1.2, 1.45, 1.75, 2.1], tailleNotes = 1;
     function hms(ms) { var s = Math.floor(ms / 1000); function d2(x) { return (x < 10 ? '0' : '') + x; } return d2(Math.floor(s / 3600)) + ':' + d2(Math.floor(s / 60) % 60) + ':' + d2(s % 60); }
     function tempsEcoule() { return minuteur.cumul + (minuteur.marche ? Date.now() - minuteur.debut : 0); }
+    // Temps prévu : la somme des durées des diapos d'avant, comparée au minuteur
+    var prevuAvant = [], prevuTotal = 0;
+    L.forEach(function (d, k) { prevuAvant[k] = prevuTotal; prevuTotal += d.minutes || 2; });
+    function hm(mn) { mn = Math.round(mn); return Math.floor(mn / 60) + ':' + (mn % 60 < 10 ? '0' : '') + (mn % 60); }
+    function majPrevu() {
+      var aff = pres && pres.querySelector('.pres-prevu'); if (!aff) return;
+      var ecart = Math.round(tempsEcoule() / 60000 - prevuAvant[i]);
+      var etat = Math.abs(ecart) <= 2 ? T.dansLesTemps : (ecart < 0 ? f(T.enAvance, { n: -ecart }) : f(T.enRetard, { n: ecart }));
+      aff.textContent = f(T.prevuIci, { h: hm(prevuAvant[i]), total: hm(prevuTotal) }) + ' · ' + etat;
+      aff.className = 'pres-prevu ' + (Math.abs(ecart) <= 2 ? 'ok' : ecart < 0 ? 'avance' : 'retard');
+    }
     function vignette(k, legende) {
       var b = el('button', { type: 'button', class: 'pres-vignette', 'aria-label': legende + (k >= 0 && k < N ? ' : ' + L[k].titre : ''), disabled: k < 0 || k >= N });
       var cadre = el('div', { class: 'pres-mini' });
@@ -1197,7 +1387,7 @@
       if (d.type === 'exercice' || (d.type === 'video' && d.youtube)) {
         cur.appendChild(el('div', { class: 'pres-action' }, [
           el('button', { type: 'button', class: 'btn btn-principal', text: d.type === 'exercice' ? T.lancerExerciceProjete : T.lancerVideoProjetee,
-            onclick: function () { envoyer({ jp: d.type === 'exercice' ? 'exercice' : 'video' }); } }),
+            onclick: function () { distant.lance = true; envoyer({ jp: d.type === 'exercice' ? 'exercice' : 'video' }); } }),
           d.type === 'exercice' ? el('p', { class: 'petit', text: T.aideExerciceProjete }) : null
         ]));
       }
@@ -1209,6 +1399,7 @@
       notes.textContent = d.notes || T.pasDeNotes;
       pres.querySelector('#pres-prec').disabled = i === 0;
       var s = pres.querySelector('#pres-suiv'); s.disabled = i === N - 1; s.classList.remove('attire');
+      majPrevu();
     }
     function ouvrirPresentateur() {
       presentateur = true;
@@ -1227,14 +1418,16 @@
       });
       var bZero = el('button', { type: 'button', class: 'btn', text: T.reinitialiser, onclick: function () { minuteur.cumul = 0; minuteur.debut = Date.now(); affTemps.textContent = hms(tempsEcoule()); } });
       minuteur.debut = Date.now(); minuteur.cumul = 0; minuteur.marche = true;
-      minuteur.id = setInterval(function () { affTemps.textContent = hms(tempsEcoule()); }, 500);
+      minuteur.id = setInterval(function () { affTemps.textContent = hms(tempsEcoule()); majPrevu(); }, 500);
       var notesTexte = el('div', { class: 'pres-notes-texte', 'aria-live': 'polite' });
       function taille(dt) { tailleNotes = Math.max(0, Math.min(taillesNotes.length - 1, tailleNotes + dt)); notesTexte.style.fontSize = taillesNotes[tailleNotes] + 'rem'; }
       pres = el('section', { class: 'presentateur', 'aria-label': T.modePresentateur }, [
         el('div', { class: 'pres-gauche' }, [
           el('div', { class: 'pres-barre' }, [affTemps, bPause, bZero,
+            el('button', { type: 'button', class: 'btn', id: 'pres-noir', 'aria-pressed': 'false', text: '⬛ ' + T.ecranNoir, onclick: function () { basculerNoir(); } }),
             el('button', { type: 'button', class: 'btn', text: T.rouvrirProjection, onclick: function () { window.open(location.pathname + '?public=1#' + (i + 1), 'jp-projection-' + D.id, 'popup,width=1280,height=760'); } }),
             el('button', { type: 'button', class: 'btn', text: T.quitterPresentateur, onclick: fermerPresentateur })]),
+          el('p', { class: 'pres-prevu', role: 'status' }),
           select,
           el('div', { class: 'pres-courante' }),
           el('div', { class: 'pres-nav' }, [
@@ -1266,12 +1459,62 @@
     }
     if (!PUBLIC) {
       var bPres = el('button', { type: 'button', class: 'btn-outil', id: 'diapo-presentateur', text: '🎤 ' + T.modePresentateur, onclick: ouvrirPresentateur });
-      document.querySelector('.diapo-outils').insertBefore(bPres, document.getElementById('diapo-plein'));
+      var outils = document.querySelector('.diapo-outils');
+      outils.insertBefore(bPres, document.getElementById('diapo-plein'));
+      if (D.deroule) outils.appendChild(el('a', { class: 'btn-outil', href: D.deroule, text: '🖨️ ' + T.derouleImprimer }));
+      if (window.HORS_LIGNE && 'caches' in window) {
+        var statutHL = el('p', { class: 'petit hors-ligne-statut', role: 'status' });
+        var bHL = el('button', { type: 'button', class: 'btn-outil', text: '📥 ' + T.horsLigneBouton, onclick: function () { preparerHorsLigne(bHL, statutHL); } });
+        outils.appendChild(bHL);
+        outils.parentNode.insertBefore(statutHL, outils.nextSibling);
+      }
     }
 
     var depart = parseInt((location.hash || '').slice(1), 10);
     if (!(depart >= 1)) { try { depart = parseInt(sessionStorage.getItem(cle_pos), 10) + 1; } catch (e) { depart = 1; } }
     aller((depart >= 1 ? depart : 1) - 1, { distant: PUBLIC });
+  }
+
+  /* ---------- Préparer un atelier sans internet : tout le diaporama, ses exercices et ses voix vont dans le cache ---------- */
+  function preparerHorsLigne(btn, statut) {
+    var liste = (window.HORS_LIGNE || []).slice();
+    Object.keys(AUDIO).forEach(function (k) { liste.push('audio/' + AUDIO[k]); });
+    liste = liste.filter(function (u, j) { return liste.indexOf(u) === j; });
+    var n = liste.length, fait = 0, rate = 0;
+    btn.disabled = true;
+    statut.textContent = f(T.horsLigneEnCours, { n: 0, total: n });
+    Promise.all([caches.open('jp-atelier'), caches.open('jp-audio')]).then(function (cs) {
+      function suivant() {
+        var u = liste.shift(); if (!u) return Promise.resolve();
+        var c = u.indexOf('audio/') === 0 ? cs[1] : cs[0];
+        return fetch(u, { cache: 'no-cache' }).then(function (res) { if (!res.ok) throw new Error(String(res.status)); return c.put(u, res); })
+          .catch(function () { rate++; })
+          .then(function () { fait++; if (fait % 10 === 0 || fait === n) statut.textContent = f(T.horsLigneEnCours, { n: fait, total: n }); return suivant(); });
+      }
+      var t = []; for (var j = 0; j < 6; j++) t.push(suivant());
+      return Promise.all(t);
+    }).then(function () {
+      try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* rien */ }
+      statut.textContent = rate ? f(T.horsLigneRate, { n: rate }) : T.horsLignePret;
+      btn.disabled = false; btn.textContent = '✅ ' + T.horsLigneBouton;
+      if (!rate) stat('option', '', 'hors-connexion', 0, 0);
+    }).catch(function () { btn.disabled = false; statut.textContent = T.horsLigneImpossible; });
+  }
+
+  /* ---------- Déroulé de l'animateur : heures recalculées selon l'heure de début ---------- */
+  function lancerDeroule() {
+    var champ = document.getElementById('deroule-debut'); if (!champ) return;
+    try { var memo = localStorage.getItem('jp-deroule-debut'); if (memo) champ.value = memo; } catch (e) { /* rien */ }
+    function maj() {
+      var p = (champ.value || '14:00').split(':'), base = parseInt(p[0], 10) * 60 + parseInt(p[1], 10);
+      Array.prototype.forEach.call(document.querySelectorAll('.deroule-heure'), function (td) {
+        var t = Math.round(base + parseFloat(td.getAttribute('data-debut'))) % 1440;
+        td.textContent = Math.floor(t / 60) + ' h ' + (t % 60 < 10 ? '0' : '') + (t % 60);
+      });
+      try { localStorage.setItem('jp-deroule-debut', champ.value); } catch (e) { /* rien */ }
+    }
+    champ.addEventListener('input', maj); champ.addEventListener('change', maj);
+    maj();
   }
 
   function lancerModule(M) {
@@ -1280,6 +1523,7 @@
     o.lectureAvant = window.LECTURE_PAGE;
     o.titreStat = M.titre;
     if (M.type === 'quiz') quiz(o);
+    else if (M.type === 'sondage') sondage(o);
     else if (M.type === 'chat') { o.ensuite = function () { fin(o); }; chat(o); }
     else if (M.type === 'salon') { o.ensuite = function () { fin(o); }; salon(o); }
     else if (M.type === 'ordre') { o.ensuite = function () { fin(o); }; ordre(o); }

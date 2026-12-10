@@ -104,3 +104,27 @@ Les mentions sont posées partout : pied de chaque page, page `droits.html`, en-
 commentaire en haut de chaque page HTML, balises `meta`, message dans la console, et une petite mention
 en bas à droite de chaque image de diapo (ajoutée par `outils/preparer_diapos.py`).
 Les éléments de tiers (logos, vidéos officielles, voix Siwis, police OpenDyslexic) gardent leurs propres conditions.
+
+
+## Outils d’atelier (décembre 2026)
+
+- **Questions de départ et d’arrivée** : chaque diaporama commence et finit par les mêmes 3 questions
+  (`SONDAGES` dans `outils/diaporamas.py`, page `m-sondage-<diaporama>.html`). L’animateur compte les mains
+  levées ; à la fin, le site compare le début et la fin (gardé sur l’appareil 12 heures) et envoie des
+  statistiques anonymes de type `vote` (« Avant : … », « Après : … »).
+- **Déroulés à imprimer** : `deroule-<diaporama>.html` (heure de début réglable) et `deroules/Deroule-<diaporama>.pdf`
+  (régénérer les PDF avec Playwright après un changement de diaporama). Durées : « (x min) » dans les notes,
+  sinon `durees` dans `outils/diaporamas.py`, sinon 2 minutes.
+- **Préparer l’atelier hors connexion** : bouton dans chaque diaporama ; met en cache (`jp-atelier`, `jp-audio`)
+  le diaporama, ses images, ses exercices et leurs voix (liste `HORS_LIGNE` générée par `build.py`).
+  Les vidéos YouTube demandent internet.
+- **Vue présentateur** : temps prévu à la diapo en cours, « en avance » ou « en retard », bouton Écran noir.
+- **Télécommande de présentation** : Page suivante / flèche droite lance l’exercice ou la vidéo, puis appuie
+  sur le bouton principal de l’exercice (Montrer la réponse, Suivante…), puis passe à la diapo suivante.
+  Page précédente revient en arrière ; B ou point = écran noir ; F5 = plein écran. Choisir une réponse se fait
+  au doigt ou à la souris.
+- **Vidéos** : sous-titres français demandés par défaut.
+- **Bilan de mission** : onglet « Bilan de mission » du Google Sheet des statistiques (créé tout seul au
+  premier envoi après la mise à jour du script, ou avec `construireBilan()` dans Apps Script).
+- **Affiche** : `diplomes/Affiche-jeux-prevention.pdf` (A4, QR code vers le site avec `?src=affiche` pour
+  compter les visites venues de l’affiche).
