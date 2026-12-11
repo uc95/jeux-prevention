@@ -429,6 +429,8 @@ function envoyerRappels() {
   try { checklistVeille_(); } catch (e) { Logger.log(e); }
   if (Utilities.formatDate(new Date(), FUSEAU, 'u') === '1') { try { suiviHebdo_(); } catch (e) { Logger.log(e); } }
 }
+// À lancer à la main depuis l’éditeur si besoin : envoie tout de suite le suivi du lundi (demandes en attente, relances, bilans).
+function envoyerSuiviMaintenant() { suiviHebdo_(); }
 function rappelsPartenaires_() {
   var cal = agenda_(), j2 = new Date(Date.now() + 2 * 86400000), jour = Utilities.formatDate(j2, FUSEAU, 'yyyy-MM-dd');
   var debut = dateParis_(jour, '00:00'), fin = dateParis_(jour, '23:59');
@@ -674,6 +676,7 @@ function accepter_(d, par) {
     if (hOk !== true) return { ok: false, erreur: hOk, seance: i + 1 };
     prevues.push({ dispo: dispo, deb: deb, fin: fin, theme: THEMES[s.theme] ? s.theme : 'autre' });
   }
+  prevues.sort(function (a, b) { return a.deb - b.deb; });   // les séances dans l’ordre des dates (e-mail, affiche, .ics)
   var v = ligne ? ligne.valeurs : null;
   var structure = v ? v[COL['Structure'] - 1] : texte_(d.structure, 120);
   var commune = texte_(d.commune, 60) || (v ? v[COL['Commune'] - 1] : '');
