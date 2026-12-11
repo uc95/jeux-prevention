@@ -414,12 +414,21 @@ aide_diapos = ("Les diaporamas des ateliers sont aussi sur le site, avec les exe
 liens_deroules = '<ul class="liens-deroules">' + ''.join(
     f'<li><a href="deroule-{d["id"]}.html">🖨️ Déroulé à imprimer : {esc(d["titre"])}</a></li>' for d in DIAPOS.proposes()) + \
     '<li><a href="diplomes/Affiche-jeux-prevention.pdf">🖼️ L’affiche du site à imprimer (A4, PDF), avec un QR code : pour les résidences, les CCAS et les clubs</a></li></ul>'
+def ko_papier(i): f = os.path.join(R, 'papier', f'Atelier-sans-ecran-{i}.pdf'); return round(os.path.getsize(f) / 1024 / 1024, 1) if os.path.exists(f) else 0
+def _pages_pdf(f):
+    try: return len(re.findall(rb'/Type\s*/Page[^s]', open(f, 'rb').read()))
+    except OSError: return 0
+liens_papier = '<ul class="liens-deroules">' + ''.join(
+    f'<li><a href="papier/Atelier-sans-ecran-{d["id"]}.pdf" type="application/pdf">📄 Version sans écran : {esc(d["titre"])} <span class="petit">(PDF, {_pages_pdf(os.path.join(R, "papier", "Atelier-sans-ecran-" + d["id"] + ".pdf"))} pages, {str(ko_papier(d["id"])).replace(".", ",")} Mo)</span></a></li>'
+    for d in DIAPOS.proposes()) + '</ul>'
 liens_diapos = '<div class="modules">' + ''.join(
     f'<a class="carte-jeu carte-module" href="diapo-{d["id"]}.html"><span class="emoji" aria-hidden="true">{d["emoji"]}</span><span class="infos"><strong>▶ {esc(d["titre"])}</strong><span class="duree">{esc(d["sous"])}</span></span></a>'
     for d in DIAPOS.proposes()) + '</div>'
 corps = ('<p class="retour info">🔐 Agenda, demandes des partenaires et disponibilités : <a href="volontaires.html">l’espace volontaires</a>.</p>'
          f'<h2>🖼️ Les diaporamas</h2><p>{aide_diapos}</p>{liens_diapos}'
          f'<h2 id="deroules">🖨️ Les déroulés de l’animateur</h2><p>Pour préparer l’atelier : chaque diapo avec l’heure prévue et ce qu’il faut dire. Pratique pour une première animation.</p>{liens_deroules}'
+         '<h2 id="sans-ecran">📄 Sans vidéoprojecteur : la version sur papier</h2><p>Pas d’écran sur place, ou une panne ? Chaque atelier existe en classeur A4 paysage à imprimer : les diapos en grand, puis chaque question sur une page et sa réponse sur la suivante, avec une feuille de comptage des votes pour le bilan. Imprimez en couleur, recto seul, et glissez les pages dans un porte-vues.</p>'
+         + liens_papier +
          '<h2>🎓 Les diplômes</h2><p>À la fin de l’atelier, imprimez les diplômes et remplissez-les à la main. <a href="diplomes.html">Voir les diplômes à imprimer</a>.</p>'
          f'<h2>🎮 Projeter un module seul</h2><p>{aide_atelier}</p>{liste}')
 h1, intro = "📽️ Mode atelier", "Pour les volontaires en service civique : projetez un module sur grand écran et jouez avec tout le groupe."
@@ -431,6 +440,8 @@ THEMES_AGENDA = {"arnaques": "Les arnaques : ne vous faites pas avoir !", "chute
                  "ia": "L’intelligence artificielle : mode d’emploi", "urgences": "Urgences et maison : les bons réflexes",
                  "autre": "Autre thème, à définir ensemble"}
 import math
+DELAI_MODIF_JOURS, DELAI_RESA_JOURS = 7, 14   # mêmes valeurs que dans outils/agenda.gs
+TELEPHONES_HTML = '<a href="tel:0612289314">06 12 28 93 14</a> (Nina) ou <a href="tel:0663986225">06 63 98 62 25</a> (Virasay)'
 for _d in DIAPOS.DECKS:
     if not _d.get('propose', True): THEMES_AGENDA.pop(_d['id'], None)
 def _minutes(d):
@@ -447,7 +458,7 @@ ORG = [
  ("Pour qui ?", "Pour les CCAS, les mairies, les résidences autonomie, les EHPAD, les clubs, les centres sociaux, les médiathèques et les associations du Val-d’Oise qui accueillent des personnes âgées. Nous venons dans tout le Val-d’Oise (95), dans vos locaux."),
  ("Comment se passe un atelier ?", "Deux volontaires animent l’atelier, pour un groupe de 6 à 15 personnes. On part de situations de tous les jours, on joue ensemble sur grand écran, on vote à main levée, et chacun repart avec un diplôme et un marque-page avec les numéros utiles. Pas besoin de savoir se servir d’un ordinateur. Un atelier dure de 1 h 30 à 2 h, jeux compris, en semaine entre 10 h et 17 h."),
  ("Combien ça coûte ?", "Rien : les ateliers sont gratuits. Ils sont animés par des volontaires en service civique d’Unis-Cité."),
- ("De quoi avons-nous besoin ?", "Une salle avec des chaises, une prise électrique, et si possible un vidéoprojecteur ou une grande télévision avec une prise HDMI. Internet est pratique, mais pas obligatoire : les jeux marchent aussi hors connexion. Dites-nous ce que vous avez dans le formulaire."),
+ ("De quoi avons-nous besoin ?", "Une salle avec des chaises, une prise électrique, et si possible un vidéoprojecteur ou une grande télévision avec une prise HDMI. Pas d’écran ? Nous venons avec une version sur papier de l’atelier. Internet est pratique, mais pas obligatoire : les jeux marchent aussi hors connexion. Dites-nous ce que vous avez dans le formulaire."),
  ("Et après l’atelier ?", "Nous vous envoyons un bilan d’une page : le nombre de participants et ce que le groupe a retenu, entre les questions du début et celles de la fin. Vous pouvez le reprendre dans votre bilan d’activité. Les participants peuvent rejouer chez eux, gratuitement et sans inscription, sur ce site."),
  ("Un cycle de 3 ateliers", "Pour aller plus loin, nous proposons un cycle de 3 ateliers sur 3 dates : les arnaques, la prévention des chutes, puis l’intelligence artificielle. Il suffit de cocher « cycle » dans la demande et de choisir 3 créneaux."),
 ]
@@ -456,23 +467,26 @@ FAQ = [
  ("Faut-il savoir se servir d’un téléphone ou d’un ordinateur ?", "Non. Tout se fait en groupe, sur grand écran, en votant à main levée. Personne n’a besoin de toucher un appareil."),
  ("Faut-il une connexion internet ?", "Non. Nous venons avec notre ordinateur et les jeux marchent hors connexion. Il nous faut seulement une prise électrique, et si possible un vidéoprojecteur ou une grande télévision avec une prise HDMI."),
  ("Qui invite les participants ?", "C’est vous : vous connaissez votre public. Dès que l’atelier est confirmé, nous vous envoyons une affiche à votre nom avec la date et le lieu, et un petit texte d’invitation prêt à l’emploi."),
- ("Combien de temps à l’avance faut-il demander ?", "Le plus tôt est le mieux, pour vous laisser le temps d’inviter les participants : idéalement 2 à 3 semaines avant. Nous vous recontactons au plus vite après votre demande."),
+ ("Combien de temps à l’avance faut-il demander ?", "Au moins 2 semaines avant, pour vous laisser le temps d’inviter les participants : notre agenda en ligne propose donc des dates à partir de 2 semaines. Pour une date plus proche, appelez-nous : nous verrons ensemble si c’est possible. Nous vous recontactons au plus vite après votre demande."),
+ ("Et sans vidéoprojecteur ni télévision ?", "Pas de souci : nous venons avec une version sur papier de l’atelier, en grand format. Les questions se posent de la même façon, à main levée. Dites-le-nous simplement dans la demande."),
  ("Où intervenez-vous ?", "Dans tout le Val-d’Oise (95), directement dans vos locaux : salle de CCAS, résidence, club, médiathèque, centre social…"),
  ("Et pour les personnes malentendantes ou malvoyantes ?", "Tout ce qui est dit est aussi écrit en grand à l’écran, et les jeux peuvent être lus à voix haute. Dites-nous dans la demande si certains participants ont des besoins particuliers."),
  ("Combien ça coûte ?", "Rien. Les ateliers sont gratuits : ils sont animés par des volontaires en service civique d’Unis-Cité."),
- ("Et si nous devons annuler ?", "Pas de souci : répondez simplement à notre e-mail de confirmation, ou écrivez-nous. Nous vous proposerons une autre date."),
+ ("Et si nous devons changer la date ou annuler ?", "L’e-mail de confirmation contient un lien personnel : jusqu’à 7 jours avant l’atelier, vous pouvez le reporter (une fois) ou l’annuler en ligne. Après, vos participants sont déjà invités et nous avons préparé l’atelier : appelez-nous, nous trouverons une solution ensemble."),
 ]
 corps = (f'<p><a class="btn btn-principal" href="agenda.html#form-demande-titre">📅 Voir nos disponibilités et demander un atelier</a></p>'
+         '<section id="chiffres-direct" class="encart-chiffres" aria-labelledby="chiffres-titre" hidden></section>'
          + ''.join(f'<h2>{esc(a)}</h2><p>{esc(b)}</p>' for a, b in ORG)
          + f'<h2>Les ateliers proposés</h2><ul class="liste-ateliers">{cartes_ateliers}</ul>'
          + '<p>Un autre sujet vous intéresse ? Dites-le-nous dans la demande : on en parle ensemble.</p>'
-         '<h2>Comment demander un atelier ?</h2><ol class="etapes"><li>Regardez nos créneaux libres dans l’agenda.</li><li>Choisissez un ou plusieurs créneaux, ou proposez vos dates, et remplissez la demande (2 minutes).</li><li>Vous recevez tout de suite un e-mail de confirmation, et un volontaire vous recontacte au plus vite.</li><li>Une fois l’atelier calé, nous vous envoyons une affiche à votre nom, un texte d’invitation et un rappel 2 jours avant.</li></ol>'
+         '<h2>Comment demander un atelier ?</h2><ol class="etapes"><li>Regardez nos créneaux libres dans l’agenda.</li><li>Choisissez un ou plusieurs créneaux, ou proposez vos dates, et remplissez la demande (2 minutes).</li><li>Vous recevez tout de suite un e-mail de confirmation, et un volontaire vous recontacte au plus vite.</li><li>Une fois l’atelier calé, nous vous envoyons une affiche à votre nom, un texte d’invitation, la date à ajouter à votre agenda et un rappel 2 jours avant.</li><li>Après l’atelier : le bilan, et une minute pour nous donner votre avis.</li></ol>'
          '<p><a class="btn btn-principal" href="agenda.html#form-demande-titre">📝 Faire une demande</a> <a class="btn" href="diplomes/Brochure-ateliers-Unis-Cite-95.pdf">📄 Notre brochure de présentation (PDF)</a></p>'
          + '<h2>Questions fréquentes</h2>' + ''.join(f'<details class="faq"><summary>{esc(q)}</summary><p>{esc(r)}</p></details>' for q, r in FAQ)
-         + '<h2>Nous contacter</h2><p>Unis-Cité Val-d’Oise, 22 rue de la Voie des Bans, 95100 Argenteuil. E-mail : <a href="mailto:prevuc95@gmail.com">prevuc95@gmail.com</a>.</p>')
+         + f'<h2>Nous contacter</h2><p>Unis-Cité Val-d’Oise, 22 rue de la Voie des Bans, 95100 Argenteuil. E-mail : <a href="mailto:prevuc95@gmail.com">prevuc95@gmail.com</a>. Téléphone : {TELEPHONES_HTML}.</p>')
 h1, intro = "🤝 Organiser un atelier", "Les volontaires en service civique d’Unis-Cité viennent animer gratuitement chez vous des ateliers de prévention pour les seniors : arnaques, chutes, intelligence artificielle."
 lp = [h1, intro] + [x for ab in ORG for x in ab] + [x for qr in FAQ for x in qr]
-tous['organiser'] = page('organiser.html', 'Organiser un atelier', h1, intro, corps, lp, lecture_page=lp, jeu_id='organiser', extra_js={"PARTAGE": "Organiser un atelier de prévention seniors"})
+tous['organiser'] = page('organiser.html', 'Organiser un atelier', h1, intro, corps, lp, lecture_page=lp, jeu_id='organiser',
+                         extra_js={"PARTAGE": "Organiser un atelier de prévention seniors", "AGENDA_URL": AGENDA_URL}, script='<script src="agenda.js"></script>')
 
 types_struct = ['CCAS', 'Mairie', 'Résidence autonomie ou EHPAD', 'Association', 'Centre social', 'Médiathèque', 'Autre']
 def _champ(id_, label, inp, aide=''):
@@ -513,7 +527,8 @@ form = (
 corps = ('<p>Les jours en vert sont ceux où nos volontaires sont disponibles. Touchez un jour, puis « Choisir ce créneau ». '
          'Vous pouvez choisir plusieurs créneaux (pour un cycle d’ateliers, ou pour nous laisser le choix), ou proposer vos propres dates. <a href="organiser.html">Comment se passe un atelier ?</a></p>'
          '<h2>🟢 Nos disponibilités</h2><p class="retour info">⏰ Nous animons les ateliers en semaine, entre 10 h et 17 h. '
-         f'Un atelier dure de {_h(min(DUREES_AGENDA.values()))} à {_h(max(DUREES_AGENDA.values()))}, jeux compris : les créneaux proposés laissent le temps de tout faire.</p>'
+         f'Un atelier dure de {_h(min(DUREES_AGENDA.values()))} à {_h(max(DUREES_AGENDA.values()))}, jeux compris : les créneaux proposés laissent le temps de tout faire. '
+         f'Ils commencent au moins 2 semaines après aujourd’hui, pour vous laisser le temps d’inviter les participants. Une date plus proche ? Appelez-nous : {TELEPHONES_HTML}.</p>'
          '<div id="agenda-calendrier" class="agenda-calendrier"></div>'
          '<h2>🎤 Ateliers ouverts à tous</h2><div id="agenda-ateliers"></div>' + form)
 h1, intro = "📅 Agenda des ateliers", "Pour les CCAS, mairies, résidences et associations : voyez quand nos volontaires sont disponibles, et demandez un atelier gratuit en 2 minutes."
@@ -529,6 +544,15 @@ tous['agenda'] = page('agenda.html', 'Agenda des ateliers', h1, intro, corps, lp
 h1, intro = "🔐 Espace volontaires", "Pour l’équipe Unis-Cité Val-d’Oise : les demandes des partenaires, nos disponibilités et les ateliers prévus, reliés à l’agenda Google de l’équipe."
 tous['volontaires'] = page('volontaires.html', 'Espace volontaires', h1, intro, '<div id="espace-volontaires"></div>', [], lecture_page=[h1, intro], jeu_id='volontaires',
                            extra_js={"AGENDA_URL": AGENDA_URL, "AGENDA_THEMES": THEMES_AGENDA, "AGENDA_DUREES": DUREES_AGENDA}, script='<script src="agenda.js"></script>', noindex=True)
+
+h1, intro = "📅 Votre atelier", "Suivez votre demande d’atelier, changez la date ou annulez."
+corps = (f'<p class="retour info">⏰ Vous pouvez reporter un atelier (une fois) ou l’annuler en ligne jusqu’à {DELAI_MODIF_JOURS} jours avant. '
+         f'Après, vos participants sont déjà invités : appelez-nous au {TELEPHONES_HTML}.</p><div id="gerer" aria-live="polite"></div>')
+tous['gerer'] = page('gerer.html', 'Votre atelier', h1, intro, corps, [], lecture_page=[h1, intro], jeu_id='gerer',
+                     extra_js={"AGENDA_URL": AGENDA_URL}, script='<script src="agenda.js"></script>', noindex=True)
+h1, intro = "💬 Votre avis sur l’atelier", "4 questions, 1 minute : votre avis nous aide à améliorer les ateliers."
+tous['avis'] = page('avis.html', 'Votre avis sur l’atelier', h1, intro, '<div id="avis" aria-live="polite"></div>', [], lecture_page=[h1, intro], jeu_id='avis',
+                    extra_js={"AGENDA_URL": AGENDA_URL}, script='<script src="agenda.js"></script>', noindex=True)
 
 # ---------------- diplômes à imprimer
 def taille_ko(f): return round(os.path.getsize(os.path.join(R, 'diplomes', f)) / 1024)
@@ -608,7 +632,7 @@ for d in DIAPOS.DECKS:
         cumul += mn
     corps = (f'<div class="deroule-outils"><label for="deroule-debut">Heure de début de l’atelier</label> <input type="time" id="deroule-debut" value="14:00"> '
              f'<button type="button" class="btn btn-principal" onclick="window.print()">🖨️ Imprimer</button> '
-             f'<a class="btn" href="deroules/Deroule-{d["id"]}.pdf" download>📄 PDF</a> <a class="btn" href="diapo-{d["id"]}.html">▶ Ouvrir le diaporama</a></div>'
+             f'<a class="btn" href="deroules/Deroule-{d["id"]}.pdf" download>📄 PDF</a> <a class="btn" href="diapo-{d["id"]}.html">▶ Ouvrir le diaporama</a> <a class="btn" href="papier/Atelier-sans-ecran-{d["id"]}.pdf">📄 Version sans écran</a></div>'
              f'<p class="deroule-total">Durée prévue : <strong>{DIAPOS.en_heures(a + b)}</strong>, dont {DIAPOS.en_heures(b)} d’exercices en groupe. '
              f'Prévoir une pause de 10 minutes si le groupe le demande. Les vidéos YouTube demandent internet.</p>'
              '<table class="deroule"><caption class="vh">Déroulé diapo par diapo</caption><thead><tr><th scope="col">Heure</th><th scope="col">Durée</th><th scope="col">Diapo</th><th scope="col">Ce que fait l’animateur</th></tr></thead>'

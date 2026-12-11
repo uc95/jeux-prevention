@@ -20,11 +20,11 @@ var NOM_FICHIER = 'Stats – Jeux de prévention (anonymes)';
 var JEUX = [
   'accessibilite', 'accueil', 'achats', 'achats-annonces', 'agenda', 'arnaques', 'arnaques-banque',
   'arnaques-codes', 'arnaques-qr', 'arnaques-sante', 'arnaques-sentiments', 'arnaques-sms', 'arnaques-tel',
-  'atelier', 'chutes', 'chutes-relever', 'chutes-salon', 'chutes-vf', 'demarchage', 'demarchage-droits',
+  'atelier', 'avis', 'chutes', 'chutes-relever', 'chutes-salon', 'chutes-vf', 'demarchage', 'demarchage-droits',
   'demarchage-faux-agents', 'demarches', 'demarches-gratuit', 'demarches-sites', 'deroule-arnaques',
   'deroule-chutes', 'deroule-ia', 'deroule-urgences', 'diapo-arnaques', 'diapo-chutes', 'diapo-ia',
   'diapo-urgences', 'diaporamas', 'diplomes', 'droits', 'gestes', 'gestes-33700', 'gestes-alerte',
-  'gestes-bloquer', 'gestes-franceconnect', 'gestes-majs', 'gestes-site', 'ia', 'ia-discussion', 'ia-vf',
+  'gerer', 'gestes-bloquer', 'gestes-franceconnect', 'gestes-majs', 'gestes-site', 'ia', 'ia-discussion', 'ia-vf',
   'ia-voix', 'messageries', 'messageries-whatsapp', 'motsdepasse', 'motsdepasse-vf', 'numeros', 'organiser',
   'sondage-arnaques', 'sondage-chutes', 'sondage-ia', 'sondage-urgences', 'traduction-ar', 'traduction-pt',
   'traduction-tr', 'urgences', 'urgences-appel', 'urgences-canicule', 'urgences-co', 'urgences-froid',

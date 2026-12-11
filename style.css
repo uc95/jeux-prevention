@@ -789,3 +789,10 @@ main:has(.deroule) { max-width: 1180px; }
 .faq { background: var(--blanc); border: 2px solid var(--bord); border-radius: 14px; padding: .2rem 1rem; margin: .5rem 0; }
 .faq summary { cursor: pointer; font-weight: 700; padding: .7rem 0; min-height: 44px; }
 .faq[open] summary { border-bottom: 1px solid var(--bord); margin-bottom: .4rem; }
+/* Chiffres en direct (organiser) et rapport d’activité (espace volontaires) */
+.encart-chiffres { margin: 1.2em 0; }
+ul.chiffres { list-style: none; padding: 0; margin: 0.6em 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+ul.chiffres li { border: 3px solid #F39200; border-radius: 12px; padding: 10px 12px; text-align: center; background: #fff; color: #1F2A44; }
+ul.chiffres strong { display: block; font-size: 1.9em; line-height: 1.1; }
+ul.chiffres span { display: block; font-size: 0.95em; }
+.groupe-avis .case { margin: 0.25em 0; }

@@ -154,3 +154,18 @@ Les éléments de tiers (logos, vidéos officielles, voix Siwis, police OpenDysl
   - Le convertisseur PDF de Google ignore les fonds de couleur : les PDF utilisent des cadres.
 - **Prospection** : onglet « Prospection » du fichier des demandes et de l’espace volontaires : 303 CCAS et mairies du Val-d’Oise (coordonnées publiques de l’annuaire Service-public, importées le 11/12/2026). « Écrire » ouvre un e-mail déjà rédigé, à relire et envoyer soi-même, un par un ; le statut se met à jour dans la liste.
 - L’atelier « Premiers pas sur le téléphone » n’est plus proposé.
+
+## Garde-fous, suivi et bilan (décembre 2026, suite)
+
+- **Garde-fous** (constantes en haut de `outils/agenda.gs`, et `DELAI_*` dans `outils/build.py` pour les textes) :
+  - `DELAI_RESA_JOURS = 14` : l’agenda public ne montre que les créneaux qui commencent au moins 14 jours plus tard, et une demande ou un report ne peut pas viser un créneau plus proche (le temps d’inviter les participants). Les volontaires peuvent toujours caler une date plus proche depuis l’espace volontaires.
+  - `DELAI_MODIF_JOURS = 7` : un partenaire peut reporter ou annuler en ligne jusqu’à 7 jours avant ; après, la page lui donne les numéros de l’équipe.
+  - `REPORTS_MAX = 1` : un seul report en ligne par atelier.
+- **gerer.html** (lien personnel dans l’accusé de réception et la confirmation) : le partenaire suit sa demande, l’annule, ou reporte / annule un atelier. Le lien contient une signature (`LIEN_SECRET` dans les propriétés du script) : impossible d’agir sur la demande d’un autre. L’équipe reçoit un e-mail à chaque changement, et l’ancien créneau redevient libre.
+- **avis.html** : lien dans l’e-mail du bilan. 4 questions ; réponses dans l’onglet « Avis » du fichier des demandes, e-mail à l’équipe.
+- **Chiffres en direct** sur organiser.html : ateliers animés, participants, communes, note moyenne (à partir de 3 avis), ateliers prévus, créneaux libres. Un chiffre à zéro n’est pas affiché.
+- **Confirmation** : fichier `.ics` joint (ajout à Outlook, Google Agenda, téléphone).
+- **Version sans écran** : `python3 outils/version_papier.py` → `papier/Atelier-sans-ecran-<atelier>.pdf` (A4 paysage : diapos, une question par page et sa réponse, feuille de comptage). Liens sur atelier.html#sans-ecran, les déroulés et l’espace volontaires. Au bilan, les pourcentages comptés à la main peuvent être saisis.
+- **Déclencheur quotidien `envoyerRappels`** (8 h) : rappel J-2 aux partenaires, check-list J-1 à l’équipe (matériel, contact, liens), et le lundi un suivi : demandes sans réponse depuis 2 jours, prospects à relancer (14 jours après le premier message, une seule relance, puis « Sans réponse » après 3 semaines), ateliers sans bilan.
+- **Prospection** : filtre « À relancer », modèle de relance (toujours envoyé à la main, un par un), colonne « Relancé le ».
+- **Rapport d’activité** (espace volontaires, onglet Outils) : résumé à l’écran et PDF envoyé sur prevuc95 (ateliers, participants, avant / après, avis, demandes, prospection, fréquentation du site).

@@ -43,6 +43,13 @@ var STATS_ID = '1ejOojQee74i8IXy3jffjTzr8J901kwIQLP0f-Cap0h0';   // fichier des 
 var SITE = 'https://uc95.github.io/jeux-prevention/';
 var EXPEDITEUR = 'Unis-Cité Val-d’Oise – ateliers seniors';
 var ADRESSE_ANTENNE = 'Unis-Cité Val-d’Oise, 22 rue de la Voie des Bans, 95100 Argenteuil';
+// Garde-fous : pas de changement de dernière minute.
+var DELAI_MODIF_JOURS = 7;    // un partenaire peut reporter ou annuler en ligne jusqu’à 7 jours avant ; après, il appelle l’équipe
+var DELAI_RESA_JOURS = 14;    // une nouvelle date (demande ou report) commence au moins 14 jours plus tard : le temps d’inviter les participants
+var REPORTS_MAX = 1;          // un seul report en ligne par atelier ; ensuite, on en parle au téléphone
+var TELEPHONES = '06 12 28 93 14 (Nina) ou 06 63 98 62 25 (Virasay)';
+var DEBUT_MISSION = '2026-10-01';   // début des chiffres publics et du rapport d’activité
+var RELANCE_JOURS = 14;       // prospection : relancer une structure contactée sans réponse après 14 jours
 // Nous intervenons seulement dans le Val-d’Oise : les 183 communes du département.
 var COMMUNES_95 = ["Ableiges", "Aincourt", "Ambleville", "Amenucourt", "Andilly", "Argenteuil", "Arnouville", "Arronville", "Arthies", "Asnières-sur-Oise", "Attainville", "Auvers-sur-Oise", "Avernes", "Baillet-en-France", "Banthelu", "Beauchamp", "Beaumont-sur-Oise", "Bellefontaine", "Belloy-en-France", "Bernes-sur-Oise", "Berville", "Bessancourt", "Bezons", "Boisemont", "Boissy-l'Aillerie", "Bonneuil-en-France", "Bouffémont", "Bouqueval", "Bray-et-Lû", "Brignancourt", "Bruyères-sur-Oise", "Bréançon", "Buhy", "Butry-sur-Oise", "Béthemont-la-Forêt", "Cergy", "Champagne-sur-Oise", "Charmont", "Chars", "Chaumontel", "Chaussy", "Chauvry", "Chennevières-lès-Louvres", "Châtenay-en-France", "Chérence", "Cléry-en-Vexin", "Commeny", "Condécourt", "Cormeilles-en-Parisis", "Cormeilles-en-Vexin", "Courcelles-sur-Viosne", "Courdimanche", "Deuil-la-Barre", "Domont", "Eaubonne", "Enghien-les-Bains", "Ennery", "Ermont", "Fontenay-en-Parisis", "Fosses", "Franconville", "Frouville", "Frémainville", "Frémécourt", "Frépillon", "Garges-lès-Gonesse", "Genainville", "Gonesse", "Goussainville", "Grisy-les-Plâtres", "Groslay", "Guiry-en-Vexin", "Génicourt", "Haravilliers", "Haute-Isle", "Herblay-sur-Seine", "Hodent", "Hédouville", "Hérouville-en-Vexin", "Jagny-sous-Bois", "Jouy-le-Moutier", "L'Isle-Adam", "La Chapelle-en-Vexin", "La Frette-sur-Seine", "La Roche-Guyon", "Labbeville", "Lassy", "Le Bellay-en-Vexin", "Le Heaulme", "Le Mesnil-Aubry", "Le Perchay", "Le Plessis-Bouchard", "Le Plessis-Gassot", "Le Plessis-Luzarches", "Le Thillay", "Livilliers", "Longuesse", "Louvres", "Luzarches", "Maffliers", "Magny-en-Vexin", "Mareil-en-France", "Margency", "Marines", "Marly-la-Ville", "Maudétour-en-Vexin", "Menouville", "Menucourt", "Moisselles", "Montgeroult", "Montigny-lès-Cormeilles", "Montlignon", "Montmagny", "Montmorency", "Montreuil-sur-Epte", "Montsoult", "Mours", "Moussy", "Mériel", "Méry-sur-Oise", "Nerville-la-Forêt", "Nesles-la-Vallée", "Neuilly-en-Vexin", "Neuville-sur-Oise", "Nointel", "Noisy-sur-Oise", "Nucourt", "Omerville", "Osny", "Parmain", "Persan", "Pierrelaye", "Piscop", "Pontoise", "Presles", "Puiseux-Pontoise", "Puiseux-en-France", "Roissy-en-France", "Ronquerolles", "Sagy", "Saint-Brice-sous-Forêt", "Saint-Clair-sur-Epte", "Saint-Cyr-en-Arthies", "Saint-Gervais", "Saint-Gratien", "Saint-Leu-la-Forêt", "Saint-Martin-du-Tertre", "Saint-Ouen-l'Aumône", "Saint-Prix", "Saint-Witz", "Sannois", "Santeuil", "Sarcelles", "Seraincourt", "Seugy", "Soisy-sous-Montmorency", "Survilliers", "Taverny", "Theuville", "Théméricourt", "Us", "Vallangoujard", "Valmondois", "Vaudherland", "Vauréal", "Viarmes", "Vienne-en-Arthies", "Vigny", "Villaines-sous-Bois", "Villeron", "Villers-en-Arthies", "Villiers-Adam", "Villiers-le-Bel", "Villiers-le-Sec", "Vémars", "Vétheuil", "Wy-dit-Joli-Village", "Écouen", "Épiais-Rhus", "Épiais-lès-Louvres", "Épinay-Champlâtreux", "Éragny-sur-Oise", "Ézanville"];
 var TYPES = ['CCAS', 'Mairie', 'Résidence autonomie ou EHPAD', 'Association', 'Centre social', 'Médiathèque', 'Autre'];
@@ -163,6 +170,24 @@ function compter_(cle, max, secondes) {
   c.put(cle, String(n), secondes);
   return n <= max;
 }
+// Liens personnels envoyés aux partenaires (suivre, reporter ou annuler sa demande ; donner son avis).
+// Le jeton est une signature de la référence : sans lui, impossible d’agir sur la demande d’un autre.
+function secret_() {
+  var p = PropertiesService.getScriptProperties(), s = p.getProperty('LIEN_SECRET');
+  if (!s) { s = Utilities.getUuid() + Utilities.getUuid(); p.setProperty('LIEN_SECRET', s); }
+  return s;
+}
+function jeton_(ref, usage) {
+  var sig = Utilities.computeHmacSha256Signature((usage || 'gerer') + '|' + ref, secret_(), Utilities.Charset.UTF_8);
+  return Utilities.base64EncodeWebSafe(sig).replace(/=+$/, '').slice(0, 22);
+}
+function jetonOk_(ref, k, usage) { return !!ref && typeof k === 'string' && k.length === 22 && k === jeton_(ref, usage); }
+function lienGestion_(ref) { return SITE + 'gerer.html?ref=' + encodeURIComponent(ref) + '&k=' + jeton_(ref, 'gerer'); }
+function lienAvis_(ref) { return SITE + 'avis.html?ref=' + encodeURIComponent(ref) + '&k=' + jeton_(ref, 'avis'); }
+function joursAvant_(d) { return (d.getTime() - Date.now()) / 86400000; }
+function modifiable_(ev) { return joursAvant_(ev.getStartTime()) >= DELAI_MODIF_JOURS; }
+function assezTot_(d) { return joursAvant_(d) >= DELAI_RESA_JOURS; }
+function dateLimite_(ev) { return plageLisible_(new Date(ev.getStartTime().getTime() - DELAI_MODIF_JOURS * 86400000), ev.getStartTime()).split(',')[0]; }
 
 /* ------------------------------------------------------------------ Lecture publique */
 function doGet(e) {
@@ -172,6 +197,7 @@ function doGet(e) {
   var dispos = [], ateliers = [];
   agenda_().getEvents(debut, fin).forEach(function (ev) {
     var t = typeEvenement_(ev);
+    if (t === 'dispo' && !assezTot_(ev.getStartTime())) return;   // trop proche pour inviter les participants
     if (t === 'dispo') {
       dispos.push({ id: ev.getId(), debut: iso_(ev.getStartTime()), fin: iso_(ev.getEndTime()),
         statut: ev.getTag('jp_statut') === 'demande' ? 'demande' : 'libre', secteur: texte_(ev.getTag('jp_secteur'), 60) });
@@ -180,7 +206,9 @@ function doGet(e) {
         theme: texte_(ev.getTag('jp_theme'), 20), commune: texte_(ev.getTag('jp_commune'), 60), lieu: texte_(ev.getTag('jp_lieu_public'), 160) });
     }
   });
-  var r = JSON.stringify({ ok: true, maj: iso_(new Date()), dispos: dispos, ateliers: ateliers });
+  var chiffres = null;
+  try { chiffres = chiffres_(); } catch (err) { chiffres = null; }
+  var r = JSON.stringify({ ok: true, maj: iso_(new Date()), delai: DELAI_RESA_JOURS, dispos: dispos, ateliers: ateliers, chiffres: chiffres });
   c.put('agenda_public', r, 300);
   return ContentService.createTextOutput(r).setMimeType(ContentService.MimeType.JSON);
 }
@@ -193,6 +221,8 @@ function doPost(e) {
   if (!verrou.tryLock(20000)) return json_({ ok: false, erreur: 'occupe' });
   try {
     if (d.action === 'demande') return json_(demande_(d));
+    if (d.action === 'p-etat' || d.action === 'p-annuler' || d.action === 'p-reporter') return json_(gestion_(d));
+    if (d.action === 'avis') return json_(avis_(d));
     if (String(d.action || '').indexOf('v-') === 0) {
       var acces = verifierCode_(d.code);
       if (acces !== true) return json_({ ok: false, erreur: acces });
@@ -244,7 +274,7 @@ function demande_(d) {
   ids.forEach(function (id) {
     var ev = null;
     try { ev = cal.getEventById(texte_(id, 200)); } catch (err) { ev = null; }
-    if (ev && typeEvenement_(ev) === 'dispo' && ev.getStartTime() > new Date()) {
+    if (ev && typeEvenement_(ev) === 'dispo' && assezTot_(ev.getStartTime())) {
       var l = plageLisible_(ev.getStartTime(), ev.getEndTime());
       if (ev.getTag('jp_statut') !== 'demande') {
         ev.setTag('jp_type', 'dispo'); ev.setTag('jp_statut', 'demande'); ev.setTag('jp_demande', ref);
@@ -276,20 +306,26 @@ function demande_(d) {
 
 /* ------------------------------------------------------------------ E-mails aux partenaires */
 function echapper_(t) { return String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-function mailHtml_(titre, paragraphes) {
+function mailHtml_(titre, paragraphes, equipe) {
   return '<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#1F2A44;max-width:620px">' +
     '<div style="background:#F39200;padding:14px 18px;border-radius:12px 12px 0 0;font-weight:bold;font-size:18px">Unis-Cité Val-d’Oise – Ateliers de prévention seniors</div>' +
     '<div style="border:2px solid #F39200;border-top:0;padding:18px;border-radius:0 0 12px 12px">' +
     '<h1 style="font-size:20px;margin:0 0 12px">' + echapper_(titre) + '</h1>' +
     paragraphes.map(function (p) { return p.indexOf('<') === 0 ? p : '<p style="margin:0 0 12px">' + echapper_(p).replace(/\n/g, '<br>') + '</p>'; }).join('') +
-    '<p style="margin:18px 0 0;font-size:13px;color:#555">' + echapper_(ADRESSE_ANTENNE) + ' – <a href="' + SITE + '">' + SITE + '</a><br>' +
-    'Vos coordonnées servent seulement à organiser les ateliers ; elles sont effacées 3 ans après votre demande. Pour les voir, les corriger ou les effacer : répondez à ce message, ou écrivez à dpo@uniscite.fr.</p>' +
+    '<p style="margin:18px 0 0;font-size:13px;color:#555">' + echapper_(ADRESSE_ANTENNE) + ' – <a href="' + SITE + '">' + SITE + '</a>' +
+    (equipe ? ' – message automatique pour l’équipe' : '<br>Vos coordonnées servent seulement à organiser les ateliers ; elles sont effacées 3 ans après votre demande. Pour les voir, les corriger ou les effacer : répondez à ce message, ou écrivez à dpo@uniscite.fr.') + '</p>' +
     '</div></div>';
 }
 function liste_(items) { return '<ul style="margin:0 0 12px;padding-left:22px">' + items.map(function (i) { return '<li>' + echapper_(i) + '</li>'; }).join('') + '</ul>'; }
+function bouton_(texte, url) {
+  return '<p style="margin:0 0 14px"><a href="' + echapper_(url) + '" style="display:inline-block;background:#1F2A44;color:#ffffff;padding:11px 18px;border-radius:8px;text-decoration:none;font-weight:bold">' + echapper_(texte) + '</a></p>';
+}
 function texteBrut_(titre, paragraphes) {
-  return titre + '\n\n' + paragraphes.map(function (p) { return p.indexOf('<ul') === 0 ? p.replace(/<li>/g, '- ').replace(/<\/li>/g, '\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&') : p; }).join('\n\n') +
-    '\n\n' + ADRESSE_ANTENNE + ' – ' + SITE;
+  return titre + '\n\n' + paragraphes.map(function (p) {
+    if (p.indexOf('<') !== 0) return p;
+    return p.replace(/<a href="([^"]+)"[^>]*>([^<]*)<\/a>/g, '$2 : $1').replace(/<li>/g, '- ').replace(/<\/li>/g, '\n').replace(/<[^>]+>/g, '')
+      .replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').trim();
+  }).join('\n\n') + '\n\n' + ADRESSE_ANTENNE + ' – ' + SITE;
 }
 function envoyer_(a, sujet, titre, paragraphes, piecesJointes) {
   var opts = { to: a, subject: sujet, name: EXPEDITEUR, replyTo: Session.getEffectiveUser().getEmail(),
@@ -297,9 +333,15 @@ function envoyer_(a, sujet, titre, paragraphes, piecesJointes) {
   if (piecesJointes && piecesJointes.length) opts.attachments = piecesJointes;
   MailApp.sendEmail(opts);
 }
+function envoyerEquipe_(sujet, titre, paragraphes, piecesJointes) {
+  var opts = { to: Session.getEffectiveUser().getEmail(), subject: sujet, name: EXPEDITEUR,
+    body: texteBrut_(titre, paragraphes), htmlBody: mailHtml_(titre, paragraphes, true) };
+  if (piecesJointes && piecesJointes.length) opts.attachments = piecesJointes;
+  MailApp.sendEmail(opts);
+}
 var MATERIEL = ['Une salle avec des chaises, et une table pour notre ordinateur',
   'Une prise électrique',
-  'Si possible : un vidéoprojecteur ou une grande télévision avec une prise HDMI (dites-nous si vous n’en avez pas)',
+  'Si possible : un vidéoprojecteur ou une grande télévision avec une prise HDMI (sinon, dites-le-nous : nous venons avec une version sur papier)',
   'Internet n’est pas obligatoire : les jeux marchent aussi hors connexion',
   'Un groupe de 6 à 15 personnes, invitées par vos soins'];
 
@@ -313,6 +355,8 @@ function accuseReception_(email, ref, champs, ateliers, lisibles, equipe) {
         .concat(champs.dates ? ['Vos dates possibles : ' + champs.dates] : [])),
       'Pour préparer la suite, voici ce dont nous aurons besoin sur place :',
       liste_(MATERIEL),
+      'Pour suivre votre demande, ou l’annuler :',
+      bouton_('Suivre ma demande', lienGestion_(ref)),
       'Une question ? Répondez simplement à cet e-mail.',
       'À très bientôt,\nL’équipe des volontaires Unis-Cité Val-d’Oise'
     ]);
@@ -352,14 +396,40 @@ function envoyerKit_(ligne, seances) {
         'Atelier gratuit « ' + seances[0].titre + ' » le ' + seances[0].quand + '. Des jeux en groupe sur grand écran pour apprendre les bons réflexes, animés par les volontaires d’Unis-Cité. Aucune connaissance en informatique n’est nécessaire. Inscription auprès de ' + structure + '.') + '</blockquote>',
       'Le jour J, nous arrivons environ 15 minutes avant pour nous installer. Merci de prévoir :',
       liste_(MATERIEL),
-      'Nous vous enverrons un petit rappel 2 jours avant. Un empêchement ? Répondez simplement à cet e-mail.',
+      'Le fichier joint « ateliers-unis-cite.ics » ajoute ' + (seances.length > 1 ? 'les dates' : 'la date') + ' à votre agenda (Outlook, Google Agenda, téléphone) : ouvrez-le simplement.',
+      'Nous vous enverrons un petit rappel 2 jours avant.',
+      'Un empêchement ? Jusqu’à ' + DELAI_MODIF_JOURS + ' jours avant ' + (seances.length > 1 ? 'chaque atelier' : 'l’atelier') + ', vous pouvez le reporter (une fois) ou l’annuler en ligne :',
+      bouton_('Reporter ou annuler', lienGestion_(v[COL['Référence'] - 1])),
+      'Moins de ' + DELAI_MODIF_JOURS + ' jours avant, les participants sont déjà invités : appelez-nous au ' + TELEPHONES + '.',
       'À très bientôt,\nL’équipe des volontaires Unis-Cité Val-d’Oise'
-    ], [affichePdf_(seances, structure)]);
+    ], [affichePdf_(seances, structure), ics_(seances)]);
   return true;
+}
+
+// Fichier .ics : ajoute les ateliers à l’agenda du partenaire (Outlook, Google, Apple…).
+function ics_(seances) {
+  function u(d) { return Utilities.formatDate(d, 'UTC', "yyyyMMdd'T'HHmmss'Z'"); }
+  function e(t) { return String(t || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+  function plier(l) { var out = []; while (l.length > 70) { out.push(l.slice(0, 70)); l = ' ' + l.slice(70); } out.push(l); return out.join('\r\n'); }
+  var l = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Unis-Cite Val-d-Oise//Ateliers de prevention//FR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+  seances.forEach(function (s) {
+    l.push('BEGIN:VEVENT', 'UID:' + e(s.id), 'DTSTAMP:' + u(new Date()), 'DTSTART:' + u(s.deb), 'DTEND:' + u(s.fin),
+      'SUMMARY:' + e('Atelier « ' + s.titre + ' » – Unis-Cité Val-d’Oise'),
+      'LOCATION:' + e(s.lieu || ''),
+      'DESCRIPTION:' + e('Atelier de prévention gratuit pour les seniors, animé par les volontaires en service civique d’Unis-Cité Val-d’Oise. Nous arrivons 15 minutes avant pour nous installer. Contact : ' + TELEPHONES + '.'),
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + e('Atelier Unis-Cité demain'), 'TRIGGER:-P1D', 'END:VALARM', 'END:VEVENT');
+  });
+  l.push('END:VCALENDAR');
+  return Utilities.newBlob(l.map(plier).join('\r\n') + '\r\n', 'text/calendar', 'ateliers-unis-cite.ics');
 }
 
 // Chaque matin : rappel aux partenaires dont l’atelier a lieu dans 2 jours (et copie à l’équipe).
 function envoyerRappels() {
+  try { rappelsPartenaires_(); } catch (e) { Logger.log(e); }
+  try { checklistVeille_(); } catch (e) { Logger.log(e); }
+  if (Utilities.formatDate(new Date(), FUSEAU, 'u') === '1') { try { suiviHebdo_(); } catch (e) { Logger.log(e); } }
+}
+function rappelsPartenaires_() {
   var cal = agenda_(), j2 = new Date(Date.now() + 2 * 86400000), jour = Utilities.formatDate(j2, FUSEAU, 'yyyy-MM-dd');
   var debut = dateParis_(jour, '00:00'), fin = dateParis_(jour, '23:59');
   var equipe = Session.getEffectiveUser().getEmail(), resume = [];
@@ -375,7 +445,7 @@ function envoyerRappels() {
           'Petit rappel : l’atelier « ' + titre + ' » a lieu ' + quand + (ev.getLocation() ? ', ' + ev.getLocation() : '') + '.',
           'Nous arriverons environ 15 minutes avant pour nous installer. Merci de prévoir :',
           liste_(MATERIEL),
-          'Un empêchement ? Répondez à cet e-mail le plus tôt possible.',
+          'Un empêchement de dernière minute ? Appelez-nous au plus vite : ' + TELEPHONES + '.',
           'À après-demain !\nL’équipe des volontaires Unis-Cité Val-d’Oise']);
       } catch (e) { /* quota */ }
     }
@@ -431,14 +501,18 @@ function bilanPdf_(ev, structure, participants, commentaire, res) {
 }
 
 /* ------------------------------------------------------------------ Prospection (CCAS et mairies du Val-d’Oise) */
-var ENTETES_PROSPECTS = ['Commune', 'Type', 'Nom', 'E-mail', 'Téléphone', 'Site', 'Adresse', 'Statut', 'Contacté le', 'Notes'];
+var ENTETES_PROSPECTS = ['Commune', 'Type', 'Nom', 'E-mail', 'Téléphone', 'Site', 'Adresse', 'Statut', 'Contacté le', 'Notes', 'Relancé le'];
+var STATUTS_PROSPECT = ['À contacter', 'Contacté', 'Intéressé', 'Atelier demandé', 'Pas intéressé', 'Sans réponse'];
 function prospection_() {
   var ss = feuille_(), f = ss.getSheetByName('Prospection');
   if (!f) {
     f = ss.insertSheet('Prospection');
     f.getRange(1, 1, 1, ENTETES_PROSPECTS.length).setValues([ENTETES_PROSPECTS]).setFontWeight('bold').setBackground('#FDE7C8');
     f.setFrozenRows(1);
-    f.getRange(2, 8, 1000, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['À contacter', 'Contacté', 'Intéressé', 'Atelier demandé', 'Pas intéressé'], true).build());
+  }
+  if (f.getRange(1, 11).getValue() !== 'Relancé le') {   // mise à jour d’un onglet créé avant les relances
+    f.getRange(1, 1, 1, ENTETES_PROSPECTS.length).setValues([ENTETES_PROSPECTS]).setFontWeight('bold').setBackground('#FDE7C8');
+    f.getRange(2, 8, Math.max(1000, f.getLastRow()), 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(STATUTS_PROSPECT, true).build());
   }
   return f;
 }
@@ -502,13 +576,24 @@ function volontaire_(d) {
       var res = resultatsAtelier_(eb), refB = eb.getTag('jp_demande'), lb = refB ? ligneDemande_(refB) : null;
       if (!d.envoyer) return { ok: true, resultats: res, contact: lb ? lb.valeurs[COL['E-mail'] - 1] : '' };
       var structureB = lb ? lb.valeurs[COL['Structure'] - 1] : texte_(d.structure, 120);
-      var pdf = bilanPdf_(eb, structureB, texte_(d.participants, 10) || res.participants, texteLong_(d.commentaire, 1200), res);
+      ['avant', 'apres'].forEach(function (ph) {   // version sans écran : pourcentages comptés à la main
+        var m = Number(d[ph + 'Pct']);
+        if (!res[ph][1] && d[ph + 'Pct'] !== '' && d[ph + 'Pct'] !== undefined && m >= 0 && m <= 100) res[ph] = [Math.round(m), 100];
+      });
+      var nbPart = parseInt(texte_(d.participants, 10), 10) || res.participants || '';
+      var pdf = bilanPdf_(eb, structureB, nbPart, texteLong_(d.commentaire, 1200), res);
+      eb.setTag('jp_participants', String(nbPart || ''));
+      eb.setTag('jp_avant', res.avant[1] ? String(Math.round(100 * res.avant[0] / res.avant[1])) : '');
+      eb.setTag('jp_apres', res.apres[1] ? String(Math.round(100 * res.apres[0] / res.apres[1])) : '');
+      CacheService.getScriptCache().remove('chiffres_publics');
       var dest = lb ? lb.valeurs[COL['E-mail'] - 1] : '';
       if (dest) envoyer_(dest, 'Bilan de l’atelier « ' + (eb.getTag('jp_titre') || eb.getTitle()) + ' » – Unis-Cité Val-d’Oise', 'Merci pour votre accueil !', [
         'Bonjour ' + lb.valeurs[COL['Contact'] - 1] + ',',
         'Merci d’avoir accueilli l’atelier « ' + (eb.getTag('jp_titre') || eb.getTitle()) + ' » ' + plageLisible_(eb.getStartTime(), eb.getEndTime()) + '.',
         'Vous trouverez en pièce jointe le bilan : le nombre de participants et ce que le groupe a retenu, entre les questions du début et celles de la fin. Vous pouvez l’utiliser dans votre propre bilan d’activité.',
         'Les participants peuvent rejouer chez eux, gratuitement : ' + SITE,
+        'Votre avis nous aide à améliorer les ateliers : 4 questions, 1 minute.',
+        bouton_('Donner mon avis', lienAvis_(refB)),
         'Un autre atelier vous ferait plaisir ? Répondez simplement à cet e-mail, ou choisissez une date sur ' + SITE + 'agenda.html',
         'Bien cordialement,\nL’équipe des volontaires Unis-Cité Val-d’Oise'], [pdf]);
       else MailApp.sendEmail({ to: Session.getEffectiveUser().getEmail(), subject: 'Bilan d’atelier (sans contact partenaire)', body: 'Le bilan est en pièce jointe.', attachments: [pdf], name: EXPEDITEUR });
@@ -528,7 +613,7 @@ function volontaire_(d) {
       var fi = prospection_(), ni = fi.getLastRow(), deja = {};
       if (ni >= 2) fi.getRange(2, 1, ni - 1, 3).getValues().forEach(function (r) { deja[r[0] + '|' + r[1] + '|' + r[2]] = true; });
       var nouv = (Array.isArray(d.lignes) ? d.lignes : []).slice(0, 600).map(function (r) {
-        return [texte_(r.commune, 80), texte_(r.type, 20), texte_(r.nom, 160), texte_(r.email, 120), texte_(r.telephone, 40), texte_(r.site, 200), texte_(r.adresse, 200), 'À contacter', '', ''];
+        return [texte_(r.commune, 80), texte_(r.type, 20), texte_(r.nom, 160), texte_(r.email, 120), texte_(r.telephone, 40), texte_(r.site, 200), texte_(r.adresse, 200), 'À contacter', '', '', ''];
       }).filter(function (r) { var k = r[0] + '|' + r[1] + '|' + r[2]; if (!r[0] || deja[k]) return false; deja[k] = true; return true; })
         .map(function (r) { return r.map(cellule_); });
       if (nouv.length) fi.getRange(fi.getLastRow() + 1, 1, nouv.length, ENTETES_PROSPECTS.length).setValues(nouv);
@@ -539,13 +624,15 @@ function volontaire_(d) {
       var fm = prospection_(), lm = Number(d.ligne);
       if (!(lm >= 2 && lm <= fm.getLastRow())) return { ok: false, erreur: 'introuvable' };
       var st2 = texte_(d.statut, 20);
-      if (['À contacter', 'Contacté', 'Intéressé', 'Atelier demandé', 'Pas intéressé'].indexOf(st2) < 0) return { ok: false, erreur: 'statut' };
+      if (STATUTS_PROSPECT.indexOf(st2) < 0) return { ok: false, erreur: 'statut' };
       fm.getRange(lm, 8).setValue(st2);
       if (st2 === 'Contacté' && !fm.getRange(lm, 9).getValue()) fm.getRange(lm, 9).setValue(new Date());
+      if (d.relance) fm.getRange(lm, 11).setValue(new Date());
       if (d.notes !== undefined) fm.getRange(lm, 10).setValue(cellule_(texteLong_(d.notes, 500)));
       return { ok: true };
     }
     case 'v-atelier': return accepter_(d, par);
+    case 'v-rapport': return rapport_(d, par);
     case 'v-statut': {
       var st = texte_(d.statut, 20);
       if (['Nouvelle', 'En discussion', 'Acceptée', 'Refusée', 'Réalisée', 'Annulée'].indexOf(st) < 0) return { ok: false, erreur: 'statut' };
@@ -607,7 +694,7 @@ function accepter_(d, par) {
     ev.setTag('jp_lieu_public', d.public ? texte_(d.lieuPublic || lieu, 160) : '');
     if (ref) ev.setTag('jp_demande', ref);
     if (p.dispo && typeEvenement_(p.dispo) === 'dispo') { utilises[p.dispo.getId()] = true; p.dispo.deleteEvent(); }
-    crees.push({ id: ev.getId(), titre: titreAtelier, quand: plageLisible_(p.deb, p.fin), lieu: lieu, deb: p.deb });
+    crees.push({ id: ev.getId(), titre: titreAtelier, quand: plageLisible_(p.deb, p.fin), lieu: lieu, deb: p.deb, fin: p.fin });
   });
   var kit = false;
   if (ligne) {
@@ -672,4 +759,338 @@ function purgerAnciennesDemandes() {
   cal.getEvents(new Date(limite.getTime() - 365 * 86400000), limite).forEach(function (ev) {
     if (typeEvenement_(ev) === 'atelier') ev.setDescription('Atelier de prévention seniors – Unis-Cité Val-d’Oise (coordonnées effacées après ' + DUREE_CONSERVATION_ANS + ' ans).');
   });
+}
+
+/* ------------------------------------------------------------------ Chiffres publics (page « Organiser un atelier ») */
+function chiffres_() {
+  var c = CacheService.getScriptCache(), deja = c.get('chiffres_publics');
+  if (deja) return JSON.parse(deja);
+  var maintenant = new Date(), cal = agenda_();
+  var r = { ateliers: 0, participants: 0, communes: 0, aVenir: 0, avis: 0, note: null };
+  var communes = {};
+  cal.getEvents(dateParis_(DEBUT_MISSION, '00:00'), maintenant).forEach(function (ev) {
+    if (typeEvenement_(ev) !== 'atelier' || ev.getEndTime() > maintenant) return;
+    r.ateliers++;
+    r.participants += parseInt(ev.getTag('jp_participants') || '0', 10) || 0;
+    if (ev.getTag('jp_commune')) communes[ev.getTag('jp_commune')] = true;
+  });
+  r.communes = Object.keys(communes).length;
+  cal.getEvents(maintenant, new Date(maintenant.getTime() + 365 * 86400000)).forEach(function (ev) { if (typeEvenement_(ev) === 'atelier') r.aVenir++; });
+  var notes = lireAvis_().map(function (a) { return a.note; }).filter(function (n) { return n >= 1 && n <= 5; });
+  r.avis = notes.length;
+  if (notes.length >= 3) r.note = Math.round(10 * notes.reduce(function (a, b) { return a + b; }, 0) / notes.length) / 10;   // moyenne affichée seulement à partir de 3 avis
+  c.put('chiffres_publics', JSON.stringify(r), 3 * 3600);
+  return r;
+}
+
+/* ------------------------------------------------------------------ Avis des partenaires */
+var ENTETES_AVIS = ['Reçu le', 'Référence', 'Structure', 'Commune', 'Note (sur 5)', 'Les participants ont aimé', 'Un autre atelier', 'Commentaire', 'Peut être cité'];
+function feuilleAvis_() {
+  var ss = feuille_(), f = ss.getSheetByName('Avis');
+  if (!f) {
+    f = ss.insertSheet('Avis');
+    f.getRange(1, 1, 1, ENTETES_AVIS.length).setValues([ENTETES_AVIS]).setFontWeight('bold').setBackground('#FDE7C8');
+    f.setFrozenRows(1);
+  }
+  return f;
+}
+function lireAvis_() {
+  var f = feuille_().getSheetByName('Avis');
+  if (!f || f.getLastRow() < 2) return [];
+  return f.getRange(2, 1, f.getLastRow() - 1, ENTETES_AVIS.length).getValues().map(function (r) {
+    return { date: r[0] instanceof Date ? r[0] : new Date(r[0]), ref: String(r[1]), structure: String(r[2]), commune: String(r[3]), note: Number(r[4]),
+      aime: String(r[5]), revenir: String(r[6]), commentaire: String(r[7]), citer: String(r[8]) === 'Oui' };
+  });
+}
+function avis_(d) {
+  var ref = texte_(d.ref, 30);
+  if (!jetonOk_(ref, d.k, 'avis')) return { ok: false, erreur: 'lien' };
+  if (!compter_('avis_' + ref, 10, 3600)) return { ok: false, erreur: 'trop' };
+  var l = ligneDemande_(ref);
+  if (!l) return { ok: false, erreur: 'introuvable' };
+  if (d.lire) return { ok: true, structure: l.valeurs[COL['Structure'] - 1] };
+  var note = Number(d.note);
+  if (!(note >= 1 && note <= 5)) return { ok: false, erreur: 'champs', champs: ['note'] };
+  var aime = ['Beaucoup', 'Un peu', 'Pas vraiment'].indexOf(d.aime) >= 0 ? d.aime : '';
+  var revenir = ['Oui', 'Peut-être', 'Non'].indexOf(d.revenir) >= 0 ? d.revenir : '';
+  var ligne = [new Date(), ref, l.valeurs[COL['Structure'] - 1], l.valeurs[COL['Commune'] - 1], Math.round(note), aime, revenir,
+    texteLong_(d.commentaire, 1000), d.citer ? 'Oui' : 'Non'].map(function (v) { return v instanceof Date || typeof v === 'number' ? v : cellule_(v); });
+  var f = feuilleAvis_(), n = f.getLastRow(), place = 0;
+  if (n >= 2) f.getRange(2, 2, n - 1, 1).getValues().forEach(function (r, i) { if (r[0] === ref) place = i + 2; });   // un avis par demande : le dernier remplace le précédent
+  if (place) f.getRange(place, 1, 1, ligne.length).setValues([ligne]); else f.appendRow(ligne);
+  CacheService.getScriptCache().remove('chiffres_publics');
+  try {
+    envoyerEquipe_('Avis reçu : ' + l.valeurs[COL['Structure'] - 1] + ' (' + Math.round(note) + '/5)', 'Un partenaire a donné son avis', [
+      liste_(['Structure : ' + l.valeurs[COL['Structure'] - 1] + ' (' + ref + ')', 'Note : ' + Math.round(note) + ' sur 5',
+        'Les participants ont aimé : ' + (aime || '—'), 'Un autre atelier : ' + (revenir || '—'), 'Peut être cité : ' + (d.citer ? 'oui' : 'non')]),
+      d.commentaire ? 'Commentaire : « ' + texteLong_(d.commentaire, 1000) + ' »' : 'Pas de commentaire.',
+      revenir === 'Oui' ? 'Ils veulent un autre atelier : recontactez-les pour caler une date.' : 'Tous les avis sont dans l’onglet « Avis » du fichier des demandes.']);
+  } catch (e) { /* quota */ }
+  return { ok: true };
+}
+
+/* ------------------------------------------------------------------ Le partenaire suit, reporte ou annule (lien personnel) */
+function ateliersDeDemande_(ligne) {
+  var cal = agenda_(), ref = ligne.valeurs[0], l = [];
+  String(ligne.valeurs[COL['Événement'] - 1] || '').split(/\s+/).filter(String).forEach(function (id) {
+    var ev = null;
+    try { ev = cal.getEventById(id); } catch (e) { ev = null; }
+    if (ev && typeEvenement_(ev) === 'atelier' && ev.getTag('jp_demande') === ref) l.push(ev);
+  });
+  return l.sort(function (a, b) { return a.getStartTime() - b.getStartTime(); });
+}
+function creneauxRetenus_(ligne) {
+  var cal = agenda_(), ref = ligne.valeurs[0], l = [];
+  String(ligne.valeurs[COL['Événement'] - 1] || '').split(/\s+/).filter(String).forEach(function (id) {
+    var ev = null;
+    try { ev = cal.getEventById(id); } catch (e) { ev = null; }
+    if (ev && typeEvenement_(ev) === 'dispo' && ev.getTag('jp_demande') === ref) l.push(ev);
+  });
+  return l;
+}
+function majPrevus_(ref, evs, note) {
+  var l = ligneDemande_(ref), maj = { 'Atelier prévu le': evs.map(function (e) { return lisible_(e.getStartTime()); }).join(' ; '), 'Événement': evs.map(function (e) { return e.getId(); }).join(' ') };
+  if (note) maj['Suivi'] = (l.valeurs[COL['Suivi'] - 1] ? l.valeurs[COL['Suivi'] - 1] + ' | ' : '') + note;
+  return majDemande_(ref, maj);
+}
+function gestion_(d) {
+  var ref = texte_(d.ref, 30);
+  if (!jetonOk_(ref, d.k, 'gerer')) return { ok: false, erreur: 'lien' };
+  if (!compter_('gerer_' + ref, 40, 3600) || !compter_('gerer_heure', 400, 3600)) return { ok: false, erreur: 'trop' };
+  var ligne = ligneDemande_(ref);
+  if (!ligne) return { ok: false, erreur: 'introuvable' };
+  var v = ligne.valeurs, statut = v[COL['Statut'] - 1], cal = agenda_();
+  var ateliers = ateliersDeDemande_(ligne);
+  var futurs = ateliers.filter(function (e) { return e.getStartTime() > new Date(); });
+
+  if (d.action === 'p-etat') {
+    var reportable = futurs.some(function (e) { return modifiable_(e) && Number(e.getTag('jp_reports') || 0) < REPORTS_MAX; });
+    var libres = [];
+    if (reportable) cal.getEvents(new Date(Date.now() + DELAI_RESA_JOURS * 86400000), new Date(Date.now() + JOURS_PUBLICS * 86400000)).forEach(function (ev) {
+      if (typeEvenement_(ev) === 'dispo' && ev.getTag('jp_statut') !== 'demande' && libres.length < 60)
+        libres.push({ id: ev.getId(), debut: iso_(ev.getStartTime()), fin: iso_(ev.getEndTime()), secteur: texte_(ev.getTag('jp_secteur'), 60) });
+    });
+    return { ok: true, ref: ref, structure: v[COL['Structure'] - 1], statut: statut, souhaits: v[COL['Ateliers souhaités'] - 1],
+      delaiModif: DELAI_MODIF_JOURS, delaiResa: DELAI_RESA_JOURS, reportsMax: REPORTS_MAX, telephones: TELEPHONES,
+      ateliers: ateliers.map(function (e) {
+        var rep = Number(e.getTag('jp_reports') || 0), passe = e.getStartTime() <= new Date();
+        return { id: e.getId(), titre: e.getTag('jp_titre') || e.getTitle(), debut: iso_(e.getStartTime()), fin: iso_(e.getEndTime()), lieu: e.getLocation(),
+          passe: passe, modifiable: !passe && modifiable_(e), reportable: !passe && modifiable_(e) && rep < REPORTS_MAX, limite: passe ? '' : dateLimite_(e) };
+      }),
+      creneaux: creneauxRetenus_(ligne).map(function (e) { return { debut: iso_(e.getStartTime()), fin: iso_(e.getEndTime()) }; }),
+      libres: libres };
+  }
+
+  if (['Annulée', 'Refusée', 'Réalisée'].indexOf(statut) >= 0) return { ok: false, erreur: 'statut' };
+  var motif = texteLong_(d.motif, 500), qui = v[COL['Contact'] - 1], email = v[COL['E-mail'] - 1], structure = v[COL['Structure'] - 1];
+  var quand = 'le ' + lisible_(new Date());
+
+  if (d.action === 'p-annuler') {
+    if (ateliers.length && !futurs.length) return { ok: false, erreur: 'statut' };   // ateliers déjà passés
+    if (!futurs.length) {   // demande pas encore acceptée : on libère les créneaux retenus
+      liberer_(v[COL['Événement'] - 1], ref);
+      majDemande_(ref, { 'Statut': 'Annulée', 'Suivi': (v[COL['Suivi'] - 1] ? v[COL['Suivi'] - 1] + ' | ' : '') + 'Annulée en ligne par le partenaire ' + quand + (motif ? ' : ' + motif : '') });
+      journal_('Demande annulée en ligne', ref, qui);
+      viderCache_(); CacheService.getScriptCache().remove('chiffres_publics');
+      try { envoyerEquipe_('Demande annulée par le partenaire : ' + structure, 'Demande annulée en ligne', ['La demande ' + ref + ' de ' + structure + ' a été annulée par le partenaire.', 'Motif : ' + (motif || 'non précisé'), 'Les créneaux retenus sont de nouveau libres.']); } catch (e) { /* quota */ }
+      try { envoyer_(email, 'Votre demande d’atelier est annulée (' + ref + ')', 'Votre demande est bien annulée', ['Bonjour ' + qui + ',', 'Votre demande d’atelier (référence ' + ref + ') est bien annulée.', 'Une autre fois, avec plaisir : ' + SITE + 'agenda.html', 'L’équipe des volontaires Unis-Cité Val-d’Oise']); } catch (e) { /* quota */ }
+      return { ok: true, annule: 'demande' };
+    }
+    var cibles = d.tout ? futurs : futurs.filter(function (e) { return e.getId() === texte_(d.id, 200); });
+    if (!cibles.length) return { ok: false, erreur: 'introuvable' };
+    if (cibles.some(function (e) { return !modifiable_(e); })) return { ok: false, erreur: 'tard', telephones: TELEPHONES };   // garde-fou : moins de 7 jours avant
+    var lignesAnnul = [];
+    cibles.forEach(function (e) {
+      lignesAnnul.push((e.getTag('jp_titre') || e.getTitle()) + ' : ' + plageLisible_(e.getStartTime(), e.getEndTime()));
+      if (horairesOk_(e.getStartTime(), e.getEndTime()) === true) creerDispo_(cal, e.getStartTime(), e.getEndTime(), '');   // le créneau redevient libre
+      e.deleteEvent();
+    });
+    var restent = ateliers.filter(function (e) { return cibles.indexOf(e) < 0; });
+    majPrevus_(ref, restent, 'Annulé en ligne par le partenaire ' + quand + ' : ' + lignesAnnul.join(', ') + (motif ? ' (motif : ' + motif + ')' : ''));
+    if (!restent.length) majDemande_(ref, { 'Statut': 'Annulée' });
+    journal_('Atelier annulé en ligne (' + cibles.length + ')', ref, qui);
+    viderCache_(); CacheService.getScriptCache().remove('chiffres_publics');
+    try { envoyerEquipe_('Atelier annulé par le partenaire : ' + structure, 'Atelier annulé en ligne', ['Le partenaire ' + structure + ' (' + ref + ') a annulé :', liste_(lignesAnnul), 'Motif : ' + (motif || 'non précisé'), 'Les créneaux sont de nouveau libres dans l’agenda.']); } catch (e) { /* quota */ }
+    try { envoyer_(email, 'Annulation confirmée – Unis-Cité Val-d’Oise', 'Votre annulation est bien prise en compte', ['Bonjour ' + qui + ',', 'Nous avons bien annulé :', liste_(lignesAnnul), restent.length ? 'Les autres ateliers sont maintenus.' : 'Une autre fois, avec plaisir : choisissez une nouvelle date sur ' + SITE + 'agenda.html', 'L’équipe des volontaires Unis-Cité Val-d’Oise']); } catch (e) { /* quota */ }
+    return { ok: true, annule: cibles.length };
+  }
+
+  if (d.action === 'p-reporter') {
+    var at = futurs.filter(function (e) { return e.getId() === texte_(d.id, 200); })[0];
+    if (!at) return { ok: false, erreur: 'introuvable' };
+    if (!modifiable_(at)) return { ok: false, erreur: 'tard', telephones: TELEPHONES };
+    if (Number(at.getTag('jp_reports') || 0) >= REPORTS_MAX) return { ok: false, erreur: 'reports', telephones: TELEPHONES };
+    var dispo = null;
+    try { dispo = cal.getEventById(texte_(d.creneau, 200)); } catch (e) { dispo = null; }
+    if (!dispo || typeEvenement_(dispo) !== 'dispo' || dispo.getTag('jp_statut') === 'demande') return { ok: false, erreur: 'pris' };
+    if (!assezTot_(dispo.getStartTime())) return { ok: false, erreur: 'proche' };
+    var duree = at.getEndTime() - at.getStartTime(), nDeb = dispo.getStartTime(), nFin = new Date(nDeb.getTime() + duree);
+    if (horairesOk_(nDeb, nFin) !== true) return { ok: false, erreur: 'horaires' };
+    var avant = plageLisible_(at.getStartTime(), at.getEndTime()), apres = plageLisible_(nDeb, nFin);
+    if (horairesOk_(at.getStartTime(), at.getEndTime()) === true) creerDispo_(cal, at.getStartTime(), at.getEndTime(), '');
+    dispo.deleteEvent();
+    at.setTime(nDeb, nFin);
+    at.setTag('jp_reports', String(Number(at.getTag('jp_reports') || 0) + 1));
+    at.deleteTag('jp_rappel'); at.deleteTag('jp_checklist');
+    majPrevus_(ref, ateliersDeDemande_(ligneDemande_(ref)), 'Reporté en ligne par le partenaire ' + quand + ' : ' + avant + ' → ' + apres + (motif ? ' (motif : ' + motif + ')' : ''));
+    journal_('Atelier reporté en ligne', ref + ' : ' + avant + ' → ' + apres, qui);
+    viderCache_();
+    var titre = at.getTag('jp_titre') || at.getTitle(), s = [{ id: at.getId(), titre: titre, quand: apres, lieu: at.getLocation(), deb: nDeb, fin: nFin }];
+    try { envoyerEquipe_('Atelier reporté par le partenaire : ' + structure, 'Atelier reporté en ligne', ['Le partenaire ' + structure + ' (' + ref + ') a reporté l’atelier « ' + titre + ' » :', liste_(['Avant : ' + avant, 'Maintenant : ' + apres]), 'Motif : ' + (motif || 'non précisé'), 'L’agenda Google est à jour, et l’ancien créneau est de nouveau libre.']); } catch (e) { /* quota */ }
+    try { envoyer_(email, 'Nouvelle date confirmée : atelier « ' + titre + ' »', 'Votre atelier est reporté', ['Bonjour ' + qui + ',', 'C’est noté ! L’atelier « ' + titre + ' » est reporté :', liste_(['Nouvelle date : ' + apres, 'Ancienne date (annulée) : ' + avant]),
+      'Vous trouverez en pièce jointe la nouvelle affiche, et le fichier .ics pour mettre la date à jour dans votre agenda.',
+      'Ce report était le seul possible en ligne pour cet atelier. Pour tout autre changement, appelez-nous au ' + TELEPHONES + '.',
+      'À très bientôt,\nL’équipe des volontaires Unis-Cité Val-d’Oise'], [affichePdf_(s, structure), ics_(s)]); } catch (e) { /* quota */ }
+    return { ok: true, nouvelle: iso_(nDeb) };
+  }
+  return { ok: false, erreur: 'action' };
+}
+
+/* ------------------------------------------------------------------ La veille : check-list pour l’équipe */
+function checklistVeille_() {
+  var cal = agenda_(), demain = Utilities.formatDate(new Date(Date.now() + 86400000), FUSEAU, 'yyyy-MM-dd');
+  cal.getEvents(dateParis_(demain, '00:00'), dateParis_(demain, '23:59')).forEach(function (ev) {
+    if (typeEvenement_(ev) !== 'atelier' || ev.getTag('jp_checklist') === '1') return;
+    var theme = ev.getTag('jp_theme'), titre = ev.getTag('jp_titre') || ev.getTitle(), ref = ev.getTag('jp_demande'), l = ref ? ligneDemande_(ref) : null, v = l ? l.valeurs : null;
+    var infos = ['Quand : ' + plageLisible_(ev.getStartTime(), ev.getEndTime()) + ' (arriver 15 minutes avant)', 'Où : ' + (ev.getLocation() || 'adresse à vérifier')];
+    if (v) infos.push('Structure : ' + v[COL['Structure'] - 1] + ' (' + v[COL['Type'] - 1] + ', ' + v[COL['Commune'] - 1] + ')',
+      'Contact : ' + v[COL['Contact'] - 1] + (v[COL['Téléphone'] - 1] ? ' – ' + v[COL['Téléphone'] - 1] : '') + ' – ' + v[COL['E-mail'] - 1],
+      'Participants attendus : ' + (v[COL['Participants'] - 1] || 'non précisé'), 'Sur place : ' + (v[COL['Équipement'] - 1] || 'équipement non précisé : prévoir la version sans écran'));
+    var aTheme = theme && ['arnaques', 'chutes', 'ia', 'urgences'].indexOf(theme) >= 0;
+    var check = ['Ordinateur chargé, avec son chargeur',
+      aTheme ? 'Le diaporama préparé hors connexion (bouton « Préparer l’atelier hors connexion » sur la page du diaporama)' : 'Le support de l’atelier préparé',
+      'Câble HDMI et adaptateur, rallonge ou multiprise', 'Une petite enceinte si la salle est grande',
+      'La version sans écran imprimée, au cas où l’écran ne marche pas', 'Le déroulé imprimé', 'Les diplômes imprimés (un par participant) et les marque-pages',
+      'Aux questions de départ et d’arrivée : compter les mains, pour le bilan', 'Téléphone chargé, et le numéro du contact', 'Le trajet : partir à temps'];
+    var liens = aTheme ? ['Diaporama : ' + SITE + 'diapo-' + theme + '.html', 'Déroulé : ' + SITE + 'deroule-' + theme + '.html', 'Version sans écran : ' + SITE + 'papier/Atelier-sans-ecran-' + theme + '.pdf'] : ['Outils : ' + SITE + 'atelier.html'];
+    try { envoyerEquipe_('Demain : atelier « ' + titre + ' » – check-list', 'Demain : ' + titre, ['L’atelier', liste_(infos), 'À ne pas oublier', liste_(check), 'Les liens', liste_(liens), 'Bon atelier !']); } catch (e) { /* quota */ }
+    ev.setTag('jp_checklist', '1');
+  });
+}
+
+/* ------------------------------------------------------------------ Le lundi : ce qui attend une action */
+function aRelancer_(r) {
+  var contacte = r[8] instanceof Date ? r[8] : null, relance = r[10] instanceof Date ? r[10] : null;
+  if (r[7] !== 'Contacté' || !contacte) return '';
+  if (!relance && (Date.now() - contacte) / 86400000 >= RELANCE_JOURS) return 'relancer';
+  if (relance && (Date.now() - relance) / 86400000 >= 21) return 'sans-reponse';
+  return '';
+}
+function suiviHebdo_() {
+  var parts = [], f = feuille_().getSheetByName('Demandes'), n = f.getLastRow();
+  var attente = [];
+  if (n >= 2) f.getRange(2, 1, n - 1, ENTETES.length).getValues().forEach(function (v) {
+    if (v[COL['Statut'] - 1] === 'Nouvelle' && v[1] instanceof Date && Date.now() - v[1] > 2 * 86400000) attente.push(v[0] + ' – ' + v[COL['Structure'] - 1] + ' (reçue le ' + lisible_(v[1]).slice(0, 10) + ')');
+  });
+  if (attente.length) parts.push('📨 Demandes sans réponse depuis plus de 2 jours : à recontacter en priorité', liste_(attente));
+  var fp = prospection_(), np = fp.getLastRow(), rel = [], sr = [];
+  if (np >= 2) fp.getRange(2, 1, np - 1, ENTETES_PROSPECTS.length).getValues().forEach(function (r) {
+    var a = aRelancer_(r);
+    if (a === 'relancer') rel.push(r[2] + ' (' + r[0] + ')'); else if (a === 'sans-reponse') sr.push(r[2] + ' (' + r[0] + ')');
+  });
+  if (rel.length) parts.push('📣 Prospection : ' + rel.length + ' structure' + (rel.length > 1 ? 's' : '') + ' contactée' + (rel.length > 1 ? 's' : '') + ' il y a plus de ' + RELANCE_JOURS + ' jours, sans réponse. Relancez-les une fois, une par une, depuis l’onglet Prospection (filtre « À relancer ») :',
+    liste_(rel.slice(0, 15).concat(rel.length > 15 ? ['… et ' + (rel.length - 15) + ' autres'] : [])));
+  if (sr.length) parts.push('Relancées il y a plus de 3 semaines, toujours sans réponse : passez-les en « Sans réponse » (pas de troisième message).', liste_(sr.slice(0, 15)));
+  var sansBilan = [];
+  agenda_().getEvents(new Date(Date.now() - 60 * 86400000), new Date()).forEach(function (ev) {
+    if (typeEvenement_(ev) === 'atelier' && ev.getEndTime() < new Date() && ev.getTag('jp_bilan') !== '1') sansBilan.push((ev.getTag('jp_titre') || ev.getTitle()) + ' – ' + lisible_(ev.getStartTime()).slice(0, 10));
+  });
+  if (sansBilan.length) parts.push('📊 Ateliers passés sans bilan envoyé (onglet Ateliers) :', liste_(sansBilan));
+  if (!parts.length) return;
+  try { envoyerEquipe_('Suivi de la semaine – ateliers et prospection', 'Ce qui attend une action cette semaine', parts.concat(['Espace volontaires : ' + SITE + 'volontaires.html'])); } catch (e) { /* quota */ }
+}
+
+/* ------------------------------------------------------------------ Rapport d’activité (fin de mission) */
+function rapport_(d, par) {
+  var du = /^\d{4}-\d{2}-\d{2}$/.test(d.du) ? d.du : DEBUT_MISSION, au = /^\d{4}-\d{2}-\d{2}$/.test(d.au) ? d.au : Utilities.formatDate(new Date(), FUSEAU, 'yyyy-MM-dd');
+  var t0 = dateParis_(du, '00:00'), t1 = new Date(Math.min(dateParis_(au, '23:59').getTime(), Date.now()));
+  var r = { du: du, au: au, ateliers: [], parTheme: {}, participants: 0, communes: [], structures: [], avant: null, apres: null,
+    demandes: { total: 0, parStatut: {}, parType: {} }, avis: { n: 0, note: null, revenir: 0, citations: [] }, prospection: { parStatut: {}, contactes: 0 }, site: null };
+  var communes = {}, structures = {}, av = [], ap = [];
+  agenda_().getEvents(t0, t1).forEach(function (ev) {
+    if (typeEvenement_(ev) !== 'atelier' || ev.getEndTime() > new Date()) return;
+    var ref = ev.getTag('jp_demande'), l = ref ? ligneDemande_(ref) : null;
+    var structure = l ? l.valeurs[COL['Structure'] - 1] : (ev.getTitle().split(' – ')[1] || '');
+    var a = { date: lisible_(ev.getStartTime()).slice(0, 10), titre: ev.getTag('jp_titre') || ev.getTitle(), theme: ev.getTag('jp_theme') || 'autre', structure: structure,
+      commune: ev.getTag('jp_commune') || '', participants: parseInt(ev.getTag('jp_participants') || '0', 10) || 0,
+      avant: ev.getTag('jp_avant') === '' || ev.getTag('jp_avant') === null ? null : Number(ev.getTag('jp_avant')),
+      apres: ev.getTag('jp_apres') === '' || ev.getTag('jp_apres') === null ? null : Number(ev.getTag('jp_apres')), bilan: ev.getTag('jp_bilan') === '1' };
+    r.ateliers.push(a);
+    r.parTheme[a.theme] = (r.parTheme[a.theme] || 0) + 1;
+    r.participants += a.participants;
+    if (a.commune) communes[a.commune] = true;
+    if (structure) structures[structure] = true;
+    if (a.avant !== null && a.apres !== null && !isNaN(a.avant) && !isNaN(a.apres)) { av.push(a.avant); ap.push(a.apres); }
+  });
+  function moy(x) { return x.length ? Math.round(x.reduce(function (s, y) { return s + y; }, 0) / x.length) : null; }
+  r.avant = moy(av); r.apres = moy(ap); r.communes = Object.keys(communes).sort(); r.structures = Object.keys(structures).sort();
+  var f = feuille_().getSheetByName('Demandes'), n = f.getLastRow();
+  if (n >= 2) f.getRange(2, 1, n - 1, ENTETES.length).getValues().forEach(function (v) {
+    if (!(v[1] instanceof Date) || v[1] < t0 || v[1] > t1 || /TEST/i.test(String(v[COL['Structure'] - 1]))) return;
+    r.demandes.total++;
+    r.demandes.parStatut[v[2]] = (r.demandes.parStatut[v[2]] || 0) + 1;
+    r.demandes.parType[v[4]] = (r.demandes.parType[v[4]] || 0) + 1;
+  });
+  var notes = [];
+  lireAvis_().forEach(function (a) {
+    if (a.date < t0 || a.date > t1) return;
+    r.avis.n++; notes.push(a.note); if (a.revenir === 'Oui') r.avis.revenir++;
+    if (a.citer && a.commentaire && r.avis.citations.length < 6) r.avis.citations.push({ texte: a.commentaire, qui: a.structure });
+  });
+  r.avis.note = notes.length ? Math.round(10 * notes.reduce(function (s, y) { return s + y; }, 0) / notes.length) / 10 : null;
+  var fp = prospection_(), np = fp.getLastRow();
+  if (np >= 2) fp.getRange(2, 1, np - 1, ENTETES_PROSPECTS.length).getValues().forEach(function (p) {
+    r.prospection.parStatut[p[7]] = (r.prospection.parStatut[p[7]] || 0) + 1;
+    if (p[8] instanceof Date && p[8] >= t0 && p[8] <= t1) r.prospection.contactes++;
+  });
+  try {   // statistiques anonymes du site (pages vues, parties terminées, votes en atelier)
+    var fs = SpreadsheetApp.openById(STATS_ID).getSheetByName('Événements'), ns = fs.getLastRow();
+    if (ns >= 2) {
+      var dep = Math.max(2, ns - 60000), site = { visites: 0, parties: 0, votes: 0 };
+      fs.getRange(dep, 1, ns - dep + 1, 4).getValues().forEach(function (x) {
+        var q = x[0] instanceof Date ? x[0] : new Date(x[0]);
+        if (q < t0 || q > t1) return;
+        if (x[3] === 'visite') site.visites++; else if (x[3] === 'fin') site.parties++; else if (x[3] === 'vote') site.votes++;
+      });
+      r.site = site;
+    }
+  } catch (e) { r.site = null; }
+  if (d.envoyer) {
+    var pdf = rapportPdf_(r);
+    envoyerEquipe_('Rapport d’activité ' + du + ' → ' + au, 'Rapport d’activité', ['Le rapport d’activité des ateliers (' + du + ' → ' + au + ') est en pièce jointe, en PDF.', 'Préparé à la demande de : ' + (par || 'un volontaire') + '.'], [pdf]);
+    journal_('Rapport d’activité envoyé', du + ' → ' + au, par);
+    r.envoye = Session.getEffectiveUser().getEmail();
+  }
+  r.ok = true;
+  return r;
+}
+function rapportPdf_(r) {
+  function dateFr(ymd) { var p = ymd.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+  function bloc(lib, val, couleur) { return '<td style="padding:10px;border:3pt solid ' + (couleur || '#F39200') + ';width:25%;text-align:center"><div style="font-size:26pt;font-weight:bold">' + val + '</div><div style="font-size:10.5pt">' + lib + '</div></td>'; }
+  var noms = { arnaques: 'Arnaques', chutes: 'Prévention des chutes', ia: 'Intelligence artificielle', urgences: 'Urgences et maison', autre: 'Autre thème' };
+  var th = 'style="padding:6px;border:1px solid #bbb;text-align:left;background:#FFF4E0"', td = 'style="padding:6px;border:1px solid #bbb"';
+  var lignes = r.ateliers.map(function (a) {
+    return '<tr><td ' + td + '>' + a.date + '</td><td ' + td + '>' + echapper_(noms[a.theme] || a.titre) + '</td><td ' + td + '>' + echapper_(a.structure) + '</td><td ' + td + '>' + echapper_(a.commune) + '</td><td ' + td + ' align="center">' + (a.participants || '—') +
+      '</td><td ' + td + ' align="center">' + (a.avant === null || isNaN(a.avant) ? '—' : a.avant + ' %') + ' → ' + (a.apres === null || isNaN(a.apres) ? '—' : a.apres + ' %') + '</td></tr>';
+  }).join('');
+  function compte(o) { return Object.keys(o).map(function (k) { return echapper_(k || '—') + ' : ' + o[k]; }).join(' · ') || '—'; }
+  var html = '<html><head><meta charset="utf-8"><style>@page{size:A4;margin:15mm}td,th{font-size:10.5pt}h2{font-size:14pt;margin:16pt 0 6pt;border-bottom:2pt solid #F39200}</style></head>' +
+    '<body style="font-family:Arial,sans-serif;color:#1F2A44;font-size:11.5pt;line-height:1.4">' +
+    '<div style="border-bottom:6pt solid #F39200;padding-bottom:6pt"><div style="font-size:20pt;font-weight:bold">Rapport d’activité – Ateliers de prévention seniors</div>' +
+    '<div>Unis-Cité Val-d’Oise, volontaires en service civique – du ' + dateFr(r.du) + ' au ' + dateFr(r.au) + '</div></div>' +
+    '<table style="border-collapse:separate;border-spacing:6pt;width:100%;margin-top:10pt"><tr>' +
+    bloc('ateliers animés', r.ateliers.length) + bloc('participants', r.participants || '—') + bloc('communes', r.communes.length) + bloc('structures partenaires', r.structures.length) + '</tr><tr>' +
+    bloc('bonnes réponses au début', r.avant === null ? '—' : r.avant + ' %', '#1F2A44') + bloc('bonnes réponses à la fin', r.apres === null ? '—' : r.apres + ' %', '#1d7a3a') +
+    bloc('note des partenaires', r.avis.note === null ? '—' : String(r.avis.note).replace('.', ',') + '/5', '#1F2A44') + bloc('demandes reçues', r.demandes.total, '#1F2A44') + '</tr></table>' +
+    '<h2>Les ateliers</h2>' + (lignes ? '<table style="border-collapse:collapse;width:100%"><tr><th ' + th + '>Date</th><th ' + th + '>Atelier</th><th ' + th + '>Structure</th><th ' + th + '>Commune</th><th ' + th + '>Participants</th><th ' + th + '>Bonnes réponses début → fin</th></tr>' + lignes + '</table>' : '<p>Aucun atelier sur cette période.</p>') +
+    '<p>Par thème : ' + compte(Object.keys(r.parTheme).reduce(function (o, k) { o[noms[k] || k] = r.parTheme[k]; return o; }, {})) + '</p>' +
+    (r.communes.length ? '<p>Communes : ' + echapper_(r.communes.join(', ')) + '.</p>' : '') +
+    '<h2>Les demandes et les partenaires</h2><p>' + r.demandes.total + ' demande' + (r.demandes.total > 1 ? 's' : '') + ' reçue' + (r.demandes.total > 1 ? 's' : '') + ' en ligne. Par statut : ' + compte(r.demandes.parStatut) + '.<br>Par type de structure : ' + compte(r.demandes.parType) + '.</p>' +
+    '<p>Avis des partenaires : ' + r.avis.n + (r.avis.n ? ' (note moyenne ' + String(r.avis.note).replace('.', ',') + '/5 ; ' + r.avis.revenir + ' souhaitent un autre atelier)' : '') + '.</p>' +
+    r.avis.citations.map(function (c) { return '<p style="margin:4pt 0 4pt 14pt;font-style:italic">« ' + echapper_(c.texte) + ' » – ' + echapper_(c.qui) + '</p>'; }).join('') +
+    '<h2>La prospection</h2><p>' + r.prospection.contactes + ' structure' + (r.prospection.contactes > 1 ? 's' : '') + ' contactée' + (r.prospection.contactes > 1 ? 's' : '') + ' sur la période (CCAS et mairies du Val-d’Oise). État de la liste : ' + compte(r.prospection.parStatut) + '.</p>' +
+    (r.site ? '<h2>Le site des jeux</h2><p>' + r.site.visites + ' pages vues, ' + r.site.parties + ' parties terminées et ' + r.site.votes + ' votes en atelier, sur la période (statistiques anonymes, sans cookie).</p>' : '') +
+    '<p style="font-size:9pt;color:#444;margin-top:18pt">Rapport préparé automatiquement à partir de l’agenda des ateliers, des demandes en ligne, des avis des partenaires et des statistiques anonymes du site uc95.github.io/jeux-prevention. ' +
+    'Participants et résultats : saisis par les volontaires dans le bilan de chaque atelier. ' + echapper_(ADRESSE_ANTENNE) + '.</p></body></html>';
+  return Utilities.newBlob(html, 'text/html', 'rapport.html').getAs('application/pdf').setName('Rapport-activite-ateliers-' + r.du + '-' + r.au + '.pdf');
 }
