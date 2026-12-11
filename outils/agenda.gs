@@ -48,7 +48,9 @@ var DELAI_MODIF_JOURS = 7;    // un partenaire peut reporter ou annuler en ligne
 var DELAI_RESA_JOURS = 14;    // une nouvelle date (demande ou report) commence au moins 14 jours plus tard : le temps d’inviter les participants
 var REPORTS_MAX = 1;          // un seul report en ligne par atelier ; ensuite, on en parle au téléphone
 var TELEPHONES = '06 12 28 93 14 (Nina) ou 06 63 98 62 25 (Virasay)';
-var DEBUT_MISSION = '2026-10-01';   // début des chiffres publics et du rapport d’activité
+var DEBUT_MISSION = '2026-10-01';
+var TRANCHES_AGE = ['moins de 60 ans', '60 à 74 ans', '75 à 84 ans', '85 ans et plus'];   // feuille de présence (papier/Feuille-de-presence.pdf)
+var FEUILLE_PRESENCE = 'papier/Feuille-de-presence.pdf';   // début des chiffres publics et du rapport d’activité
 var RELANCE_JOURS = 14;       // prospection : relancer une structure contactée sans réponse après 14 jours
 // Nous intervenons seulement dans le Val-d’Oise : les 183 communes du département.
 var COMMUNES_95 = ["Ableiges", "Aincourt", "Ambleville", "Amenucourt", "Andilly", "Argenteuil", "Arnouville", "Arronville", "Arthies", "Asnières-sur-Oise", "Attainville", "Auvers-sur-Oise", "Avernes", "Baillet-en-France", "Banthelu", "Beauchamp", "Beaumont-sur-Oise", "Bellefontaine", "Belloy-en-France", "Bernes-sur-Oise", "Berville", "Bessancourt", "Bezons", "Boisemont", "Boissy-l'Aillerie", "Bonneuil-en-France", "Bouffémont", "Bouqueval", "Bray-et-Lû", "Brignancourt", "Bruyères-sur-Oise", "Bréançon", "Buhy", "Butry-sur-Oise", "Béthemont-la-Forêt", "Cergy", "Champagne-sur-Oise", "Charmont", "Chars", "Chaumontel", "Chaussy", "Chauvry", "Chennevières-lès-Louvres", "Châtenay-en-France", "Chérence", "Cléry-en-Vexin", "Commeny", "Condécourt", "Cormeilles-en-Parisis", "Cormeilles-en-Vexin", "Courcelles-sur-Viosne", "Courdimanche", "Deuil-la-Barre", "Domont", "Eaubonne", "Enghien-les-Bains", "Ennery", "Ermont", "Fontenay-en-Parisis", "Fosses", "Franconville", "Frouville", "Frémainville", "Frémécourt", "Frépillon", "Garges-lès-Gonesse", "Genainville", "Gonesse", "Goussainville", "Grisy-les-Plâtres", "Groslay", "Guiry-en-Vexin", "Génicourt", "Haravilliers", "Haute-Isle", "Herblay-sur-Seine", "Hodent", "Hédouville", "Hérouville-en-Vexin", "Jagny-sous-Bois", "Jouy-le-Moutier", "L'Isle-Adam", "La Chapelle-en-Vexin", "La Frette-sur-Seine", "La Roche-Guyon", "Labbeville", "Lassy", "Le Bellay-en-Vexin", "Le Heaulme", "Le Mesnil-Aubry", "Le Perchay", "Le Plessis-Bouchard", "Le Plessis-Gassot", "Le Plessis-Luzarches", "Le Thillay", "Livilliers", "Longuesse", "Louvres", "Luzarches", "Maffliers", "Magny-en-Vexin", "Mareil-en-France", "Margency", "Marines", "Marly-la-Ville", "Maudétour-en-Vexin", "Menouville", "Menucourt", "Moisselles", "Montgeroult", "Montigny-lès-Cormeilles", "Montlignon", "Montmagny", "Montmorency", "Montreuil-sur-Epte", "Montsoult", "Mours", "Moussy", "Mériel", "Méry-sur-Oise", "Nerville-la-Forêt", "Nesles-la-Vallée", "Neuilly-en-Vexin", "Neuville-sur-Oise", "Nointel", "Noisy-sur-Oise", "Nucourt", "Omerville", "Osny", "Parmain", "Persan", "Pierrelaye", "Piscop", "Pontoise", "Presles", "Puiseux-Pontoise", "Puiseux-en-France", "Roissy-en-France", "Ronquerolles", "Sagy", "Saint-Brice-sous-Forêt", "Saint-Clair-sur-Epte", "Saint-Cyr-en-Arthies", "Saint-Gervais", "Saint-Gratien", "Saint-Leu-la-Forêt", "Saint-Martin-du-Tertre", "Saint-Ouen-l'Aumône", "Saint-Prix", "Saint-Witz", "Sannois", "Santeuil", "Sarcelles", "Seraincourt", "Seugy", "Soisy-sous-Montmorency", "Survilliers", "Taverny", "Theuville", "Théméricourt", "Us", "Vallangoujard", "Valmondois", "Vaudherland", "Vauréal", "Viarmes", "Vienne-en-Arthies", "Vigny", "Villaines-sous-Bois", "Villeron", "Villers-en-Arthies", "Villiers-Adam", "Villiers-le-Bel", "Villiers-le-Sec", "Vémars", "Vétheuil", "Wy-dit-Joli-Village", "Écouen", "Épiais-Rhus", "Épiais-lès-Louvres", "Épinay-Champlâtreux", "Éragny-sur-Oise", "Ézanville"];
@@ -186,6 +188,7 @@ function jetonOk_(ref, k, usage) { return !!ref && typeof k === 'string' && k.le
 // Référence et jeton après le « # » : les bloqueurs de pub (uBlock, Firefox…) retirent souvent « ?ref=… » des adresses,
 // mais ne touchent pas à la partie après le « # » (qui, en plus, n’est jamais envoyée au serveur du site).
 function lienGestion_(ref) { return SITE + 'gerer.html#d=' + encodeURIComponent(ref) + '&k=' + jeton_(ref, 'gerer'); }
+function lienReprise_(ref) { return SITE + 'agenda.html#reprise=' + encodeURIComponent(ref) + '&k=' + jeton_(ref, 'gerer'); }
 function lienAvis_(ref) { return SITE + 'avis.html#d=' + encodeURIComponent(ref) + '&k=' + jeton_(ref, 'avis'); }
 function joursAvant_(d) { return (d.getTime() - Date.now()) / 86400000; }
 function modifiable_(ev) { return joursAvant_(ev.getStartTime()) >= DELAI_MODIF_JOURS; }
@@ -222,12 +225,13 @@ function doPost(e) {
   var d;
   try { d = JSON.parse(e.postData.contents); } catch (err) { return json_({ ok: false, erreur: 'format' }); }
   // Les lectures (suivi d’une demande, rapport) se passent du verrou : une écriture lente ne les bloque pas.
-  var lecture = d.action === 'p-etat' || (d.action === 'avis' && d.lire) || d.action === 'v-rapport';
+  var lecture = d.action === 'p-etat' || d.action === 'p-reprise' || (d.action === 'avis' && d.lire) || d.action === 'v-rapport';
   var verrou = LockService.getScriptLock();
   if (!lecture && !verrou.tryLock(20000)) return json_({ ok: false, erreur: 'occupe' });
   try {
     if (d.action === 'demande') return json_(demande_(d));
-    if (d.action === 'p-etat' || d.action === 'p-annuler' || d.action === 'p-reporter') return json_(gestion_(d));
+    if (d.action === 'p-etat' || d.action === 'p-annuler' || d.action === 'p-reporter' || d.action === 'p-reprise') return json_(gestion_(d));
+    if (d.action === 'alerte') return json_(alerte_(d));
     if (d.action === 'avis') return json_(avis_(d));
     if (String(d.action || '').indexOf('v-') === 0) {
       var acces = verifierCode_(d.code);
@@ -406,6 +410,7 @@ function envoyerKit_(ligne, seances) {
       liensAgenda_(seances),
       'Proton Calendar, Apple Calendrier, Thunderbird, téléphone… : ouvrez le fichier joint « ateliers-unis-cite.ics » (dans Proton Calendar : Paramètres, Importer).',
       'Nous vous enverrons un petit rappel 2 jours avant.',
+      'Le jour de l’atelier, nous apportons une feuille de présence sans nom (âges, femmes et hommes) : vous retrouverez ces chiffres dans le bilan, pour vos propres comptes rendus. Elle est aussi ici, si vous voulez l’imprimer : ' + SITE + FEUILLE_PRESENCE,
       'Un empêchement ? Jusqu’à ' + DELAI_MODIF_JOURS + ' jours avant ' + (seances.length > 1 ? 'chaque atelier' : 'l’atelier') + ', vous pouvez le reporter (une fois) ou l’annuler en ligne :',
       bouton_('Reporter ou annuler', lienGestion_(v[COL['Référence'] - 1])),
       'Moins de ' + DELAI_MODIF_JOURS + ' jours avant, les participants sont déjà invités : appelez-nous au ' + TELEPHONES + '.',
@@ -451,6 +456,7 @@ function ics_(seances, nomAgenda) {
 function envoyerRappels() {
   try { rappelsPartenaires_(); } catch (e) { Logger.log(e); }
   try { checklistVeille_(); } catch (e) { Logger.log(e); }
+  try { alertesNouvellesDates_(); } catch (e) { Logger.log(e); }
   if (Utilities.formatDate(new Date(), FUSEAU, 'u') === '1') { try { suiviHebdo_(); } catch (e) { Logger.log(e); } }
 }
 // À lancer à la main depuis l’éditeur si besoin : envoie tout de suite le suivi du lundi (demandes en attente, relances, bilans).
@@ -520,6 +526,8 @@ function bilanPdf_(ev, structure, participants, commentaire, res) {
     '<td style="padding:10px;border:1px solid #ccc;width:33%"><div style="font-size:11pt">Bonnes réponses au début</div><div style="font-size:26pt;font-weight:bold">' + pct_(res.avant) + '</div></td>' +
     '<td style="padding:10px;border:3pt solid #1d7a3a"><div style="font-size:11pt">Bonnes réponses à la fin</div><div style="font-size:26pt;font-weight:bold;color:#1d7a3a">' + pct_(res.apres) + '</div></td></tr></table>' +
     (lignes ? '<h2 style="font-size:15pt">Les questions posées au début et à la fin (à main levée)</h2><table style="border-collapse:collapse;width:100%"><tr style="background:#FFF4E0"><th style="padding:8px;border:1px solid #ccc;text-align:left">Question</th><th style="padding:8px;border:1px solid #ccc">Au début</th><th style="padding:8px;border:1px solid #ccc">À la fin</th></tr>' + lignes + '</table>' : '') +
+    (res.presence ? '<p style="margin:0 0 14px">Âge des participants : ' + TRANCHES_AGE.map(function (t, i) { return t + ' : ' + (res.presence.ages[i] || 0); }).join(' · ') +
+      (res.presence.sexes[0] || res.presence.sexes[1] ? '<br>Femmes : ' + (res.presence.sexes[0] || 0) + ' · Hommes : ' + (res.presence.sexes[1] || 0) : '') + '</p>' : '') +
     (commentaire ? '<h2 style="font-size:15pt">Le mot des volontaires</h2><p>' + echapper_(commentaire).replace(/\n/g, '<br>') + '</p>' : '') +
     '<h2 style="font-size:15pt">Et après ?</h2><p>Les participants peuvent rejouer chez eux, gratuitement et sans inscription : <b>uc95.github.io/jeux-prevention</b>. Nous pouvons revenir pour un autre atelier : arnaques, chutes, intelligence artificielle.</p>' +
     '<p style="font-size:10pt;color:#444;margin-top:24pt">Résultats anonymes, comptés à main levée par les volontaires. ' + echapper_(ADRESSE_ANTENNE) + '.</p></body></html>';
@@ -578,6 +586,7 @@ function volontaire_(d) {
       });
       if (!crees && refus.length) return { ok: false, erreur: 'horaires' };
       journal_('Créneaux ajoutés (' + crees + ')', liste.length === 1 ? d.date + ' ' + d.debut + '-' + d.fin : liste.length + ' créneaux demandés', par);
+      if (crees) PropertiesService.getScriptProperties().setProperty('NOUVELLES_DATES', '1');   // les inscrits seront prévenus demain matin
       viderCache_(); return { ok: true, crees: crees, deja: deja, refus: refus };
     }
     case 'v-supprimer': {
@@ -618,9 +627,14 @@ function volontaire_(d) {
         var m = Number(d[ph + 'Pct']);
         if (!res[ph][1] && d[ph + 'Pct'] !== '' && d[ph + 'Pct'] !== undefined && m >= 0 && m <= 100) res[ph] = [Math.round(m), 100];
       });
-      var nbPart = parseInt(texte_(d.participants, 10), 10) || res.participants || '';
+      var ages = (Array.isArray(d.ages) ? d.ages : []).slice(0, 4).map(function (x) { return Math.max(0, Math.min(200, parseInt(x, 10) || 0)); });
+      var sexes = (Array.isArray(d.sexes) ? d.sexes : []).slice(0, 2).map(function (x) { return Math.max(0, Math.min(200, parseInt(x, 10) || 0)); });
+      var totalAges = ages.reduce(function (a, b) { return a + b; }, 0);
+      res.presence = totalAges || sexes[0] || sexes[1] ? { ages: ages, sexes: sexes } : null;
+      var nbPart = parseInt(texte_(d.participants, 10), 10) || totalAges || res.participants || '';
       var pdf = bilanPdf_(eb, structureB, nbPart, texteLong_(d.commentaire, 1200), res);
       eb.setTag('jp_participants', String(nbPart || ''));
+      if (res.presence) { eb.setTag('jp_ages', ages.join(',')); eb.setTag('jp_sexes', sexes.join(',')); }
       eb.setTag('jp_avant', res.avant[1] ? String(Math.round(100 * res.avant[0] / res.avant[1])) : '');
       eb.setTag('jp_apres', res.apres[1] ? String(Math.round(100 * res.apres[0] / res.apres[1])) : '');
       CacheService.getScriptCache().remove('chiffres_publics');
@@ -632,7 +646,8 @@ function volontaire_(d) {
         'Les participants peuvent rejouer chez eux, gratuitement : ' + SITE,
         'Votre avis nous aide à améliorer les ateliers : 4 questions, 1 minute.',
         bouton_('Donner mon avis', lienAvis_(refB)),
-        'Un autre atelier vous ferait plaisir ? Répondez simplement à cet e-mail, ou choisissez une date sur ' + SITE + 'agenda.html',
+        'Un autre atelier vous ferait plaisir ? Vos coordonnées sont déjà remplies : il ne reste qu’à choisir le thème et la date.',
+        bouton_('Redemander un atelier', lienReprise_(refB)),
         'Bien cordialement,\nL’équipe des volontaires Unis-Cité Val-d’Oise'], [pdf]);
       else MailApp.sendEmail({ to: Session.getEffectiveUser().getEmail(), subject: 'Bilan d’atelier (sans contact partenaire)', body: 'Le bilan est en pièce jointe.', attachments: [pdf], name: EXPEDITEUR });
       eb.setTag('jp_bilan', '1');
@@ -651,12 +666,20 @@ function volontaire_(d) {
       var fi = prospection_(), ni = fi.getLastRow(), dejaVu = {};
       if (ni >= 2) fi.getRange(2, 1, ni - 1, 3).getValues().forEach(function (r) { dejaVu[r[0] + '|' + r[1] + '|' + r[2]] = true; });
       var nouv = (Array.isArray(d.lignes) ? d.lignes : []).slice(0, 600).map(function (r) {
-        return [texte_(r.commune, 80), texte_(r.type, 20), texte_(r.nom, 160), texte_(r.email, 120), texte_(r.telephone, 40), texte_(r.site, 200), texte_(r.adresse, 200), 'À contacter', '', '', ''];
+        return [texte_(r.commune, 80), texte_(r.type, 20), texte_(r.nom, 160), texte_(r.email, 120), texte_(r.telephone, 40), texte_(r.site, 200), texte_(r.adresse, 200), 'À contacter', '', texte_(r.notes, 300), ''];
       }).filter(function (r) { var k = r[0] + '|' + r[1] + '|' + r[2]; if (!r[0] || dejaVu[k]) return false; dejaVu[k] = true; return true; })
         .map(function (r) { return r.map(cellule_); });
       if (nouv.length) fi.getRange(fi.getLastRow() + 1, 1, nouv.length, ENTETES_PROSPECTS.length).setValues(nouv);
       fi.sort(1);
       return { ok: true, ajoutes: nouv.length };
+    }
+    case 'v-prospect-ajout': {
+      if (!d.nonLucratif) return { ok: false, erreur: 'statut-juridique' };   // service civique : structures publiques ou associatives seulement
+      var pa = [texte_(d.commune, 80), texte_(d.type, 20), texte_(d.nom, 160), texte_(d.email, 120), texte_(d.telephone, 40), texte_(d.site, 200), texte_(d.adresse, 200), 'À contacter', '', texte_('Ajouté par ' + (par || 'un volontaire') + (d.notes ? ' – ' + d.notes : ''), 300), ''];
+      if (!pa[0] || !pa[2]) return { ok: false, erreur: 'champs' };
+      prospection_().appendRow(pa.map(cellule_));
+      journal_('Prospect ajouté', pa[2], par);
+      return { ok: true };
     }
     case 'v-prospect-maj': {
       var fm = prospection_(), lm = Number(d.ligne);
@@ -671,6 +694,18 @@ function volontaire_(d) {
     }
     case 'v-atelier': return accepter_(d, par);
     case 'v-rapport': return rapport_(d, par);
+    case 'v-avis': {   // liste des avis, et publication d’un témoignage après relecture
+      if (d.ligne) {
+        var aP = lireAvis_().filter(function (a) { return a.ligne === Number(d.ligne); })[0];
+        if (!aP) return { ok: false, erreur: 'introuvable' };
+        if (d.publier && !aP.citer) return { ok: false, erreur: 'pas-accord' };   // le partenaire n’a pas accepté d’être cité
+        feuilleAvis_().getRange(aP.ligne, 10).setValue(d.publier ? 'Oui' : 'Non');
+        CacheService.getScriptCache().remove('chiffres_publics'); CacheService.getScriptCache().remove('agenda_public');
+        journal_(d.publier ? 'Témoignage publié' : 'Témoignage retiré', aP.structure, par);
+      }
+      return { ok: true, avis: lireAvis_().reverse().slice(0, 60).map(function (a) { return { ligne: a.ligne, date: lisible_(a.date).slice(0, 10), structure: a.structure, commune: a.commune,
+        note: a.note, aime: a.aime, revenir: a.revenir, commentaire: a.commentaire, citer: a.citer, publie: a.publie }; }) };
+    }
     case 'v-statut': {
       var st = texte_(d.statut, 20);
       if (['Nouvelle', 'En discussion', 'Acceptée', 'Refusée', 'Réalisée', 'Annulée'].indexOf(st) < 0) return { ok: false, erreur: 'statut' };
@@ -817,6 +852,8 @@ function purgerAnciennesDemandes() {
   var limite = new Date(); limite.setFullYear(limite.getFullYear() - DUREE_CONSERVATION_ANS);
   var dates = f.getRange(2, COL['Reçue le'], n - 1, 1).getValues();
   for (var i = dates.length - 1; i >= 0; i--) if (dates[i][0] instanceof Date && dates[i][0] < limite) f.deleteRow(i + 2);
+  var fa = feuille_().getSheetByName('Alertes'), un = new Date(Date.now() - 365 * 86400000);   // inscriptions aux nouvelles dates : 1 an au plus
+  if (fa && fa.getLastRow() >= 2) { var da = fa.getRange(2, 1, fa.getLastRow() - 1, 1).getValues(); for (var j = da.length - 1; j >= 0; j--) if (da[j][0] instanceof Date && da[j][0] < un) fa.deleteRow(j + 2); }
   var cal = agenda_();
   cal.getEvents(new Date(limite.getTime() - 365 * 86400000), limite).forEach(function (ev) {
     if (typeEvenement_(ev) === 'atelier') ev.setDescription('Atelier de prévention seniors – Unis-Cité Val-d’Oise (coordonnées effacées après ' + DUREE_CONSERVATION_ANS + ' ans).');
@@ -828,7 +865,7 @@ function chiffres_() {
   var c = CacheService.getScriptCache(), deja = c.get('chiffres_publics');
   if (deja) return JSON.parse(deja);
   var maintenant = new Date(), cal = agenda_();
-  var r = { ateliers: 0, participants: 0, communes: 0, aVenir: 0, avis: 0, note: null };
+  var r = { ateliers: 0, participants: 0, communes: 0, aVenir: 0, avis: 0, note: null, temoignages: [] };
   var communes = {};
   cal.getEvents(dateParis_(DEBUT_MISSION, '00:00'), maintenant).forEach(function (ev) {
     if (typeEvenement_(ev) !== 'atelier' || ev.getEndTime() > maintenant) return;
@@ -838,30 +875,76 @@ function chiffres_() {
   });
   r.communes = Object.keys(communes).length;
   cal.getEvents(maintenant, new Date(maintenant.getTime() + 365 * 86400000)).forEach(function (ev) { if (typeEvenement_(ev) === 'atelier') r.aVenir++; });
-  var notes = lireAvis_().map(function (a) { return a.note; }).filter(function (n) { return n >= 1 && n <= 5; });
+  var tousAvis = lireAvis_();
+  var notes = tousAvis.map(function (a) { return a.note; }).filter(function (n) { return n >= 1 && n <= 5; });
+  // Témoignages : seulement ceux que le partenaire accepte de voir cités ET qu’un volontaire a relus et publiés.
+  r.temoignages = tousAvis.filter(function (a) { return a.citer && a.publie && a.commentaire; }).sort(function (a, b) { return b.date - a.date; }).slice(0, 6)
+    .map(function (a) { return { texte: a.commentaire, structure: a.structure, commune: a.commune }; });
   r.avis = notes.length;
   if (notes.length >= 3) r.note = Math.round(10 * notes.reduce(function (a, b) { return a + b; }, 0) / notes.length) / 10;   // moyenne affichée seulement à partir de 3 avis
   c.put('chiffres_publics', JSON.stringify(r), 3 * 3600);
   return r;
 }
 
+/* ------------------------------------------------------------------ « Prévenez-moi des nouvelles dates » */
+function feuilleAlertes_() {
+  var ss = feuille_(), f = ss.getSheetByName('Alertes');
+  if (!f) { f = ss.insertSheet('Alertes'); f.getRange(1, 1, 1, 3).setValues([['Inscrit le', 'E-mail', 'Commune']]).setFontWeight('bold').setBackground('#FDE7C8'); f.setFrozenRows(1); }
+  return f;
+}
+function alerte_(d) {
+  if (d.site) return { ok: true };   // piège à robots
+  if (!(Number(d.t) > 2500)) return { ok: false, erreur: 'trop' };
+  if (!compter_('alertes_heure', 40, 3600)) return { ok: false, erreur: 'trop' };
+  var email = texte_(d.email, 120).toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || !d.accord) return { ok: false, erreur: 'champs' };
+  var commune = texte_(d.commune, 80);
+  if (commune && !communeDu95_(commune)) return { ok: false, erreur: 'zone' };
+  var f = feuilleAlertes_(), n = f.getLastRow();
+  var deja = n >= 2 && f.getRange(2, 2, n - 1, 1).getValues().some(function (r) { return String(r[0]).toLowerCase() === email; });
+  if (!deja) f.appendRow([new Date(), cellule_(email), cellule_(communeDu95_(commune) || '')]);
+  return { ok: true };
+}
+// Appelé chaque matin (envoyerRappels) : si des créneaux ont été ajoutés, un message à chaque inscrit, puis on efface son adresse.
+function alertesNouvellesDates_() {
+  var p = PropertiesService.getScriptProperties();
+  if (p.getProperty('NOUVELLES_DATES') !== '1') return;
+  var f = feuille_().getSheetByName('Alertes');
+  if (!f || f.getLastRow() < 2) { p.deleteProperty('NOUVELLES_DATES'); return; }
+  var libres = 0;
+  agenda_().getEvents(new Date(Date.now() + DELAI_RESA_JOURS * 86400000), new Date(Date.now() + JOURS_PUBLICS * 86400000)).forEach(function (ev) { if (typeEvenement_(ev) === 'dispo' && ev.getTag('jp_statut') !== 'demande') libres++; });
+  if (!libres) return;
+  var n = Math.min(f.getLastRow() - 1, 40), lignes = f.getRange(2, 1, n, 3).getValues();   // 40 par jour au plus (quota d’e-mails) ; la suite part le lendemain
+  lignes.forEach(function (r) {
+    try {
+      envoyer_(String(r[1]), 'De nouvelles dates d’ateliers sont ouvertes – Unis-Cité Val-d’Oise', 'De nouvelles dates sont ouvertes', [
+        'Bonjour,', 'Vous nous aviez demandé de vous prévenir : de nouvelles dates d’ateliers de prévention pour les seniors sont ouvertes (' + libres + ' créneaux libres).',
+        bouton_('Voir les dates et demander un atelier', SITE + 'agenda.html'),
+        'C’est le seul message que vous recevrez : votre adresse est maintenant effacée de notre liste.', 'L’équipe des volontaires Unis-Cité Val-d’Oise']);
+    } catch (e) { /* quota */ }
+  });
+  f.deleteRows(2, n);
+  journal_('Alertes nouvelles dates envoyées', String(n), '');
+  if (f.getLastRow() < 2) p.deleteProperty('NOUVELLES_DATES');
+}
+
 /* ------------------------------------------------------------------ Avis des partenaires */
-var ENTETES_AVIS = ['Reçu le', 'Référence', 'Structure', 'Commune', 'Note (sur 5)', 'Les participants ont aimé', 'Un autre atelier', 'Commentaire', 'Peut être cité'];
+var ENTETES_AVIS = ['Reçu le', 'Référence', 'Structure', 'Commune', 'Note (sur 5)', 'Les participants ont aimé', 'Un autre atelier', 'Commentaire', 'Peut être cité', 'Publié'];
 function feuilleAvis_() {
   var ss = feuille_(), f = ss.getSheetByName('Avis');
   if (!f) {
     f = ss.insertSheet('Avis');
-    f.getRange(1, 1, 1, ENTETES_AVIS.length).setValues([ENTETES_AVIS]).setFontWeight('bold').setBackground('#FDE7C8');
     f.setFrozenRows(1);
   }
+  if (f.getRange(1, ENTETES_AVIS.length).getValue() !== 'Publié') f.getRange(1, 1, 1, ENTETES_AVIS.length).setValues([ENTETES_AVIS]).setFontWeight('bold').setBackground('#FDE7C8');
   return f;
 }
 function lireAvis_() {
   var f = feuille_().getSheetByName('Avis');
   if (!f || f.getLastRow() < 2) return [];
-  return f.getRange(2, 1, f.getLastRow() - 1, ENTETES_AVIS.length).getValues().map(function (r) {
-    return { date: r[0] instanceof Date ? r[0] : new Date(r[0]), ref: String(r[1]), structure: String(r[2]), commune: String(r[3]), note: Number(r[4]),
-      aime: String(r[5]), revenir: String(r[6]), commentaire: String(r[7]), citer: String(r[8]) === 'Oui' };
+  return f.getRange(2, 1, f.getLastRow() - 1, ENTETES_AVIS.length).getValues().map(function (r, i) {
+    return { ligne: i + 2, date: r[0] instanceof Date ? r[0] : new Date(r[0]), ref: String(r[1]), structure: String(r[2]), commune: String(r[3]), note: Number(r[4]),
+      aime: String(r[5]), revenir: String(r[6]), commentaire: String(r[7]), citer: String(r[8]) === 'Oui', publie: String(r[9]) === 'Oui' };
   });
 }
 function avis_(d) {
@@ -876,7 +959,7 @@ function avis_(d) {
   var aime = ['Beaucoup', 'Un peu', 'Pas vraiment'].indexOf(d.aime) >= 0 ? d.aime : '';
   var revenir = ['Oui', 'Peut-être', 'Non'].indexOf(d.revenir) >= 0 ? d.revenir : '';
   var ligne = [new Date(), ref, l.valeurs[COL['Structure'] - 1], l.valeurs[COL['Commune'] - 1], Math.round(note), aime, revenir,
-    texteLong_(d.commentaire, 1000), d.citer ? 'Oui' : 'Non'].map(function (v) { return v instanceof Date || typeof v === 'number' ? v : cellule_(v); });
+    texteLong_(d.commentaire, 1000), d.citer ? 'Oui' : 'Non', 'Non'].map(function (v) { return v instanceof Date || typeof v === 'number' ? v : cellule_(v); });
   var f = feuilleAvis_(), n = f.getLastRow(), place = 0;
   if (n >= 2) f.getRange(2, 2, n - 1, 1).getValues().forEach(function (r, i) { if (r[0] === ref) place = i + 2; });   // un avis par demande : le dernier remplace le précédent
   if (place) f.getRange(place, 1, 1, ligne.length).setValues([ligne]); else f.appendRow(ligne);
@@ -886,7 +969,8 @@ function avis_(d) {
       liste_(['Structure : ' + l.valeurs[COL['Structure'] - 1] + ' (' + ref + ')', 'Note : ' + Math.round(note) + ' sur 5',
         'Les participants ont aimé : ' + (aime || '—'), 'Un autre atelier : ' + (revenir || '—'), 'Peut être cité : ' + (d.citer ? 'oui' : 'non')]),
       d.commentaire ? 'Commentaire : « ' + texteLong_(d.commentaire, 1000) + ' »' : 'Pas de commentaire.',
-      revenir === 'Oui' ? 'Ils veulent un autre atelier : recontactez-les pour caler une date.' : 'Tous les avis sont dans l’onglet « Avis » du fichier des demandes.']);
+      revenir === 'Oui' ? 'Ils veulent un autre atelier : recontactez-les pour caler une date.' : 'Tous les avis sont dans l’onglet « Avis » du fichier des demandes.',
+      d.citer && d.commentaire ? 'Le partenaire accepte d’être cité : relisez le commentaire, puis publiez-le si tout va bien (espace volontaires, onglet Outils, « Avis des partenaires »). Rien n’est publié sans vous.' : ''].filter(String));
   } catch (e) { /* quota */ }
   return { ok: true };
 }
@@ -941,6 +1025,14 @@ function gestion_(d) {
       }),
       creneaux: creneauxRetenus_(ligne).map(function (e) { return { debut: iso_(e.getStartTime()), fin: iso_(e.getEndTime()) }; }),
       libres: libres };
+  }
+
+  if (d.action === 'p-reprise') {   // « Redemander un atelier » : on préremplit la nouvelle demande
+    var faits = {};
+    ateliers.forEach(function (e) { if (e.getTag('jp_theme')) faits[e.getTag('jp_theme')] = true; });
+    return { ok: true, structure: v[COL['Structure'] - 1], type: v[COL['Type'] - 1], commune: v[COL['Commune'] - 1], contact: v[COL['Contact'] - 1],
+      email: v[COL['E-mail'] - 1], telephone: v[COL['Téléphone'] - 1], lieu: v[COL['Lieu'] - 1], participants: v[COL['Participants'] - 1],
+      equipement: v[COL['Équipement'] - 1], faits: Object.keys(faits) };
   }
 
   if (['Annulée', 'Refusée', 'Réalisée'].indexOf(statut) >= 0) return { ok: false, erreur: 'statut' };
@@ -1025,6 +1117,7 @@ function checklistVeille_() {
       aTheme ? 'Le diaporama préparé hors connexion (bouton « Préparer l’atelier hors connexion » sur la page du diaporama)' : 'Le support de l’atelier préparé',
       'Câble HDMI et adaptateur, rallonge ou multiprise', 'Une petite enceinte si la salle est grande',
       'La version sans écran imprimée, au cas où l’écran ne marche pas', 'Le déroulé imprimé', 'Les diplômes imprimés (un par participant) et les marque-pages',
+      'La feuille de présence imprimée (âges, femmes et hommes, sans nom) : ' + SITE + FEUILLE_PRESENCE,
       'Aux questions de départ et d’arrivée : compter les mains, pour le bilan', 'Téléphone chargé, et le numéro du contact', 'Le trajet : partir à temps'];
     var liens = aTheme ? ['Diaporama : ' + SITE + 'diapo-' + theme + '.html', 'Déroulé : ' + SITE + 'deroule-' + theme + '.html', 'Version sans écran : ' + SITE + 'papier/Atelier-sans-ecran-' + theme + '.pdf'] : ['Outils : ' + SITE + 'atelier.html'];
     try { envoyerEquipe_('Demain : atelier « ' + titre + ' » – check-list', 'Demain : ' + titre, ['L’atelier', liste_(infos), 'À ne pas oublier', liste_(check), 'Les liens', liste_(liens), 'Bon atelier !']); } catch (e) { /* quota */ }
@@ -1068,7 +1161,7 @@ function suiviHebdo_() {
 function rapport_(d, par) {
   var du = /^\d{4}-\d{2}-\d{2}$/.test(d.du) ? d.du : DEBUT_MISSION, au = /^\d{4}-\d{2}-\d{2}$/.test(d.au) ? d.au : Utilities.formatDate(new Date(), FUSEAU, 'yyyy-MM-dd');
   var t0 = dateParis_(du, '00:00'), t1 = new Date(Math.min(dateParis_(au, '23:59').getTime(), Date.now()));
-  var r = { du: du, au: au, ateliers: [], parTheme: {}, participants: 0, communes: [], structures: [], avant: null, apres: null,
+  var r = { du: du, au: au, ateliers: [], parTheme: {}, participants: 0, ages: [0, 0, 0, 0], sexes: [0, 0], tranches: TRANCHES_AGE, communes: [], structures: [], avant: null, apres: null,
     demandes: { total: 0, parStatut: {}, parType: {} }, avis: { n: 0, note: null, revenir: 0, citations: [] }, prospection: { parStatut: {}, contactes: 0 }, site: null };
   var communes = {}, structures = {}, av = [], ap = [];
   agenda_().getEvents(t0, t1).forEach(function (ev) {
@@ -1081,6 +1174,8 @@ function rapport_(d, par) {
       apres: ev.getTag('jp_apres') === '' || ev.getTag('jp_apres') === null ? null : Number(ev.getTag('jp_apres')), bilan: ev.getTag('jp_bilan') === '1' };
     r.ateliers.push(a);
     r.parTheme[a.theme] = (r.parTheme[a.theme] || 0) + 1;
+    String(ev.getTag('jp_ages') || '').split(',').forEach(function (x, i) { if (i < 4) r.ages[i] += parseInt(x, 10) || 0; });
+    String(ev.getTag('jp_sexes') || '').split(',').forEach(function (x, i) { if (i < 2) r.sexes[i] += parseInt(x, 10) || 0; });
     r.participants += a.participants;
     if (a.commune) communes[a.commune] = true;
     if (structure) structures[structure] = true;
@@ -1147,6 +1242,8 @@ function rapportPdf_(r) {
     bloc('bonnes réponses au début', r.avant === null ? '—' : r.avant + ' %', '#1F2A44') + bloc('bonnes réponses à la fin', r.apres === null ? '—' : r.apres + ' %', '#1d7a3a') +
     bloc('note des partenaires', r.avis.note === null ? '—' : String(r.avis.note).replace('.', ',') + '/5', '#1F2A44') + bloc('demandes reçues', r.demandes.total, '#1F2A44') + '</tr></table>' +
     '<h2>Les ateliers</h2>' + (lignes ? '<table style="border-collapse:collapse;width:100%"><tr><th ' + th + '>Date</th><th ' + th + '>Atelier</th><th ' + th + '>Structure</th><th ' + th + '>Commune</th><th ' + th + '>Participants</th><th ' + th + '>Bonnes réponses début → fin</th></tr>' + lignes + '</table>' : '<p>Aucun atelier sur cette période.</p>') +
+    (r.ages.some(Boolean) ? '<p>Âge des participants (feuilles de présence) : ' + r.tranches.map(function (t, i) { return t + ' : ' + r.ages[i]; }).join(' · ') + '.' +
+      (r.sexes[0] || r.sexes[1] ? ' Femmes : ' + r.sexes[0] + ' · Hommes : ' + r.sexes[1] + '.' : '') + '</p>' : '') +
     '<p>Par thème : ' + compte(Object.keys(r.parTheme).reduce(function (o, k) { o[noms[k] || k] = r.parTheme[k]; return o; }, {})) + '</p>' +
     (r.communes.length ? '<p>Communes : ' + echapper_(r.communes.join(', ')) + '.</p>' : '') +
     '<h2>Les demandes et les partenaires</h2><p>' + r.demandes.total + ' demande' + (r.demandes.total > 1 ? 's' : '') + ' reçue' + (r.demandes.total > 1 ? 's' : '') + ' en ligne. Par statut : ' + compte(r.demandes.parStatut) + '.<br>Par type de structure : ' + compte(r.demandes.parType) + '.</p>' +

@@ -260,6 +260,22 @@
       zone.appendChild(ul);
     }
 
+    // « Redemander un atelier » (lien du bilan ou de la page de suivi) : coordonnées reprises, thème suivant proposé.
+    var h = {};
+    location.hash.replace(/^#/, '').split('&').forEach(function (p) { var kv = p.split('='); if (kv[0]) { try { h[kv[0]] = decodeURIComponent(kv[1] || ''); } catch (e) { /* lien abîmé */ } } });
+    if (h.reprise && h.k && URL_AGENDA) {
+      appeler({ action: 'p-reprise', ref: h.reprise, k: h.k }).then(function (r) {
+        if (!r.ok) return;
+        var champs = { 'd-structure': r.structure, 'd-type': r.type, 'd-commune': r.commune, 'd-contact': r.contact, 'd-email': r.email, 'd-tel': r.telephone, 'd-lieu': r.lieu, 'd-participants': r.participants };
+        Object.keys(champs).forEach(function (id) { var n = form.querySelector('#' + id); if (n && champs[id] && !n.value) n.value = champs[id]; });
+        String(r.equipement || '').split(', ').forEach(function (e) { Array.prototype.forEach.call(form.querySelectorAll('input[name=equipement]'), function (c) { if (c.value === e) c.checked = true; }); });
+        var suivant = ['arnaques', 'chutes', 'ia'].filter(function (t) { return (r.faits || []).indexOf(t) < 0; })[0];
+        if (suivant && form.querySelector('#t-' + suivant)) form.querySelector('#t-' + suivant).checked = true;
+        var info = el('p', { class: 'retour info', role: 'status', text: '👋 Bon retour ! Vos coordonnées sont déjà remplies' + (suivant ? ', et nous vous proposons l’atelier que vous n’avez pas encore fait' : '') + '. Il ne reste qu’à choisir une date.' });
+        form.insertBefore(info, form.firstChild);
+      }).catch(function () { /* le formulaire reste vide : rien de grave */ });
+    }
+
     var caseCycle = form.querySelector('#d-cycle');
     if (caseCycle) caseCycle.addEventListener('change', function () {
       ['arnaques', 'chutes', 'ia'].forEach(function (t) { var c = form.querySelector('#t-' + t); if (c) { if (caseCycle.checked) c.checked = true; c.disabled = caseCycle.checked; } });
@@ -337,6 +353,30 @@
     }).catch(function () { /* rien : l’accueil reste utilisable */ });
   }
 
+  /* =========================================================== « Prévenez-moi des nouvelles dates » */
+  function formAlerte() {
+    var f = document.getElementById('form-alerte');
+    if (!f) return;
+    if (!URL_AGENDA) { f.hidden = true; return; }
+    var debut = Date.now();
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var email = f.querySelector('#al-email'), commune = f.querySelector('#al-commune'), accord = f.querySelector('#al-accord'), retour = f.querySelector('.retour');
+      retour.hidden = false; retour.className = 'retour mauvais';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim())) { retour.textContent = 'Indiquez une adresse e-mail valide.'; focus(email); return; }
+      if (commune.value.trim() && !communeValide(commune.value)) { retour.textContent = 'Nous intervenons seulement dans le Val-d’Oise : choisissez la commune dans la liste, ou laissez vide.'; focus(commune); return; }
+      if (!accord.checked) { retour.textContent = 'Cochez la case pour que nous puissions vous écrire.'; focus(accord); return; }
+      var b = f.querySelector('button[type=submit]'); b.disabled = true;
+      appeler({ action: 'alerte', email: email.value.trim(), commune: commune.value.trim(), accord: true, site: f.querySelector('#al-site').value, t: Date.now() - debut })
+        .then(function (r) {
+          if (!r.ok) throw r;
+          var ok = el('p', { class: 'retour bon', tabindex: '-1', text: '✔ C’est noté : nous vous écrirons une seule fois, dès que de nouvelles dates seront ouvertes.' });
+          f.replaceWith(ok); focus(ok);
+        })
+        .catch(function (r) { b.disabled = false; retour.textContent = r && r.erreur === 'zone' ? 'Nous intervenons seulement dans le Val-d’Oise.' : 'L’inscription n’a pas pu être enregistrée. Réessayez plus tard.'; focus(retour); });
+    });
+  }
+
   /* =========================================================== Chiffres en direct (page « Organiser un atelier ») */
   function chiffresOrganiser() {
     var zone = document.getElementById('chiffres-direct');
@@ -351,6 +391,15 @@
       if (c.note) tuiles.push([String(c.note).replace('.', ',') + '/5', 'note des partenaires (' + c.avis + ' avis)']);
       if (c.aVenir > 0) tuiles.push([n(c.aVenir), c.aVenir > 1 ? 'ateliers déjà prévus' : 'atelier déjà prévu']);
       if (libres > 0) tuiles.push([n(libres), libres > 1 ? 'créneaux encore libres' : 'créneau encore libre']);
+      var tem = document.getElementById('temoignages');
+      if (tem && c.temoignages && c.temoignages.length) {
+        tem.appendChild(el('h2', { id: 'temoignages-titre', text: '💬 Ils nous ont accueillis' }));
+        c.temoignages.forEach(function (t) {
+          tem.appendChild(el('figure', { class: 'temoignage' }, [el('blockquote', null, [el('p', { text: '« ' + t.texte + ' »' })]),
+            el('figcaption', { text: t.structure + (t.commune && t.structure.indexOf(t.commune) < 0 ? ' (' + t.commune + ')' : '') })]));
+        });
+        tem.hidden = false;
+      }
       if (!tuiles.length) return;
       zone.appendChild(el('h2', { id: 'chiffres-titre', text: '📈 En direct' }));
       zone.appendChild(el('ul', { class: 'chiffres' }, tuiles.map(function (t) { return el('li', null, [el('strong', { text: t[0] }), el('span', { text: t[1] })]); })));
@@ -433,6 +482,8 @@
         ul.appendChild(li);
       });
       zone.appendChild(ul);
+      if (d.ateliers.some(function (a) { return a.passe; }))
+        zone.appendChild(el('p', null, [el('a', { class: 'btn btn-principal', href: 'agenda.html#reprise=' + encodeURIComponent(q.ref) + '&k=' + encodeURIComponent(q.k), text: '📅 Redemander un atelier (coordonnées déjà remplies)' })]));
       zone.appendChild(el('h2', { text: 'Une question ?' }));
       zone.appendChild(el('p', { text: 'Répondez à notre e-mail, écrivez à prevuc95@gmail.com, ou appelez-nous :' }));
       zone.appendChild(liensTelephones(d.telephones));
@@ -567,6 +618,7 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     pagePublique();
+    formAlerte();
     prochainsAccueil();
     chiffresOrganiser();
     pageGerer();

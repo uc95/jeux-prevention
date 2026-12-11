@@ -354,6 +354,15 @@
         var iPart = el('input', { type: 'text', inputmode: 'numeric', value: res.participants ? String(res.participants) : '' });
         var iCom = el('textarea', { rows: '3', maxlength: '1200', placeholder: 'Par exemple : groupe très participatif, beaucoup de questions sur les faux conseillers bancaires.' });
         f.appendChild(champ(id + '-p', 'Nombre de participants', iPart));
+        // Feuille de présence (sans nom) : âges et femmes / hommes, facultatif
+        var TR = ['Moins de 60 ans', '60 à 74 ans', '75 à 84 ans', '85 ans et plus'];
+        var iAges = TR.map(function () { return el('input', { type: 'number', min: '0', max: '200', inputmode: 'numeric' }); });
+        var iSexes = [0, 1].map(function () { return el('input', { type: 'number', min: '0', max: '200', inputmode: 'numeric' }); });
+        var fsP = el('fieldset', { class: 'groupe-cases' }, [el('legend', { text: 'Feuille de présence (facultatif, sans nom)' })]);
+        fsP.appendChild(el('div', { class: 'champs-ligne' }, TR.map(function (t, i) { return champ(id + '-a' + i, t, iAges[i]); })));
+        fsP.appendChild(el('div', { class: 'champs-ligne' }, [champ(id + '-sf', 'Femmes', iSexes[0]), champ(id + '-sh', 'Hommes', iSexes[1])]));
+        fsP.appendChild(el('p', { class: 'petit', text: 'Si le nombre de participants est vide, on prend le total des âges.' }));
+        f.appendChild(fsP);
         var iAv = el('input', { type: 'number', min: '0', max: '100', inputmode: 'numeric' }), iAp = el('input', { type: 'number', min: '0', max: '100', inputmode: 'numeric' });
         if (!res.avant[1] || !res.apres[1]) {   // atelier fait avec la version sans écran : votes comptés sur la feuille de comptage
           f.appendChild(el('p', { class: 'petit', text: 'Version sans écran ? Reportez les pourcentages de la feuille de comptage (bonnes réponses sur le total des mains levées) :' }));
@@ -364,7 +373,8 @@
         f.appendChild(b);
         f.addEventListener('submit', function (e) {
           e.preventDefault(); b.disabled = true; b.textContent = 'Envoi…';
-          action({ action: 'v-bilan', id: x.id, envoyer: true, participants: iPart.value, commentaire: iCom.value, avantPct: iAv.value, apresPct: iAp.value })
+          action({ action: 'v-bilan', id: x.id, envoyer: true, participants: iPart.value, commentaire: iCom.value, avantPct: iAv.value, apresPct: iAp.value,
+            ages: iAges.map(function (n) { return n.value; }), sexes: iSexes.map(function (n) { return n.value; }) })
             .then(function (r2) { if (!r2.ok) throw r2; ouvrir('Bilan envoyé (' + r2.envoye + ').'); })
             .catch(function () { b.disabled = false; b.textContent = 'Réessayer l’envoi'; toast('L’envoi du bilan a échoué.'); });
         });
@@ -374,10 +384,12 @@
 
     // Modèle de premier message aux CCAS et mairies (envoyé un par un, par la personne).
     function mailProspection(x) {
-      var sujet = 'Ateliers de prévention gratuits pour vos seniors : arnaques, IA et chutes (Unis-Cité Val-d’Oise)';
+      var etab = /EHPAD|Résidence/.test(x.Type || '');   // établissement : on parle de ses résidents
+      var sujet = 'Ateliers de prévention gratuits pour vos ' + (etab ? 'résidents' : 'seniors') + ' : arnaques, IA et chutes (Unis-Cité Val-d’Oise)';
       var corps = 'Madame, Monsieur,\n\n' +
         'Nous sommes un groupe de volontaires en service civique, engagés au sein de l’association Unis-Cité Val-d’Oise, à Argenteuil. ' +
-        'Nous proposons aux structures du Val-d’Oise des ateliers de prévention et de sensibilisation pour les seniors, gratuits et animés directement dans vos locaux' + (x.Commune ? ', à ' + x.Commune : '') + '.\n\n' +
+        'Nous proposons aux structures du Val-d’Oise des ateliers de prévention et de sensibilisation pour les seniors, gratuits et animés directement dans vos locaux' + (x.Commune ? ', à ' + x.Commune : '') + '.' +
+        (etab ? ' Ils s’adressent aux résidents autonomes ou peu dépendants, en petit groupe, et peuvent s’intégrer à votre programme d’animation.' : '') + '\n\n' +
         'Nos ateliers portent sur trois thèmes essentiels pour leur autonomie et leur sécurité au quotidien :\n' +
         '1. La prévention des arnaques (démarchage abusif, fraudes par téléphone ou sur internet) : repérer les situations à risque et adopter les bons réflexes.\n' +
         '2. L’initiation à l’intelligence artificielle : découvrir ces nouveaux outils de façon ludique, comprendre leur fonctionnement, leur utilité et leurs limites.\n' +
@@ -419,9 +431,39 @@
       return '';
     }
 
+    function formAjoutProspect() {
+      var d = el('details', { class: 'ajout-agenda' }, [el('summary', { text: '➕ Ajouter une structure à la main (centre social, club seniors, association…)' })]);
+      var f = el('form', { class: 'form-agenda', novalidate: true });
+      var iNom = el('input', { type: 'text', maxlength: '160' }), iCom = el('input', { type: 'text', maxlength: '80', list: 'communes-95' });
+      var sTy = el('select', null, ['Centre social', 'Club seniors', 'Association', 'Résidence autonomie', 'EHPAD', 'Médiathèque', 'CCAS', 'Mairie', 'Autre'].map(function (t) { return el('option', { value: t, text: t }); }));
+      var iMail = el('input', { type: 'email', maxlength: '120' }), iTel = el('input', { type: 'tel', maxlength: '40' }), iAdr = el('input', { type: 'text', maxlength: '200' }), iNotes = el('input', { type: 'text', maxlength: '200' });
+      var cOk = el('input', { type: 'checkbox', id: 'pa-ok' });
+      [['pa-nom', 'Nom *', iNom], ['pa-type', 'Type', sTy], ['pa-com', 'Commune *', iCom], ['pa-mail', 'E-mail', iMail], ['pa-tel', 'Téléphone', iTel], ['pa-adr', 'Adresse', iAdr], ['pa-notes', 'Notes (contact, source…)', iNotes]]
+        .forEach(function (c) { f.appendChild(champ(c[0], c[1], c[2])); });
+      f.appendChild(el('p', { class: 'case' }, [cOk, el('label', { for: 'pa-ok', text: 'Je confirme que c’est une structure publique ou à but non lucratif (association, mairie, CCAS…), qui accueille des seniors.' })]));
+      var err = el('p', { class: 'retour mauvais', role: 'alert', hidden: true });
+      f.appendChild(err);
+      f.appendChild(el('button', { class: 'btn btn-principal', type: 'submit', text: 'Ajouter à la liste' }));
+      f.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!iNom.value.trim() || !iCom.value.trim()) { err.hidden = false; err.textContent = 'Indiquez au moins le nom et la commune.'; focus(iNom.value.trim() ? iCom : iNom); return; }
+        if (!cOk.checked) { err.hidden = false; err.textContent = 'En service civique, nous n’intervenons que pour des structures publiques ou à but non lucratif : cochez la case pour le confirmer.'; focus(cOk); return; }
+        action({ action: 'v-prospect-ajout', nom: iNom.value, type: sTy.value, commune: iCom.value, email: iMail.value, telephone: iTel.value, adresse: iAdr.value, notes: iNotes.value, nonLucratif: true })
+          .then(function (r) {
+            if (!r.ok) throw r;
+            toast(iNom.value + ' ajouté à la liste.');
+            var pan = d.parentNode; pan.innerHTML = ''; panneauProspection(pan);   // la liste se recharge avec la nouvelle structure
+          })
+          .catch(function () { err.hidden = false; err.textContent = 'L’ajout a échoué.'; });
+      });
+      d.appendChild(f);
+      return d;
+    }
+
     function panneauProspection(p) {
-      p.appendChild(el('h2', { text: 'CCAS et mairies du Val-d’Oise' }));
-      p.appendChild(el('p', { text: 'Coordonnées publiques (annuaire de Service-public.fr). « Écrire » ouvre un e-mail déjà rédigé dans votre messagerie, avec le lien vers la brochure : relisez-le, adaptez-le, puis envoyez-le vous-même depuis prevuc95. Notez ensuite le statut.' }));
+      p.appendChild(el('h2', { text: 'Structures publiques et associatives du Val-d’Oise' }));
+      p.appendChild(el('p', { text: 'CCAS et mairies (annuaire de Service-public.fr), EHPAD et résidences autonomie publics ou associatifs (annuaire national des établissements pour personnes âgées, données de 2020 : vérifiez les coordonnées). Les établissements privés à but lucratif sont exclus : les volontaires en service civique interviennent pour des structures publiques ou à but non lucratif. « Écrire » ouvre un e-mail déjà rédigé : relisez-le, adaptez-le, puis envoyez-le vous-même depuis prevuc95. Notez ensuite le statut.' }));
+      p.appendChild(formAjoutProspect());
       var zone = el('div', null, [el('p', { class: 'chargement', text: 'Chargement…' })]);
       p.appendChild(zone);
       action({ action: 'v-prospects' }).then(function (r) {
@@ -431,7 +473,8 @@
         var iCherche = el('input', { type: 'search', placeholder: 'Commune ou nom' });
         var nRel = tous.filter(function (x) { return etatRelance(x) === 'relancer'; }).length;
         var sStatut = el('select', null, [['Tous', 'Tous'], ['relancer', '⏰ À relancer (' + nRel + ')']].concat(STATUTS_P.map(function (t) { return [t, t]; })).map(function (t) { return el('option', { value: t[0], text: t[1] }); }));
-        var sType = el('select', null, ['Tous', 'CCAS', 'Mairie'].map(function (t) { return el('option', { value: t, text: t }); }));
+        var types = ['Tous'].concat(tous.map(function (x) { return x.Type; }).filter(function (t, i, a) { return t && a.indexOf(t) === i; }).sort());
+        var sType = el('select', null, types.map(function (t) { return el('option', { value: t, text: t }); }));
         zone.appendChild(el('div', { class: 'champs-ligne' }, [champ('pr-q', 'Chercher', iCherche), champ('pr-s', 'Statut', sStatut), champ('pr-t', 'Type', sType)]));
         var compte = el('p', { class: 'petit', 'aria-live': 'polite' });
         var ul = el('ul', { class: 'liste-ateliers' });
@@ -479,11 +522,39 @@
       p.appendChild(el('h2', { text: 'Outils pour animer' }));
       var ul = el('ul', { class: 'liste-outils' });
       [['atelier.html', '📽️ Mode atelier : projeter les jeux'], ['diaporamas.html', '🖼️ Les diaporamas et le mode présentateur'],
-       ['atelier.html#deroules', '🖨️ Les déroulés à imprimer'], ['atelier.html#sans-ecran', '📄 Les versions sans écran (à imprimer, si pas de vidéoprojecteur)'], ['diplomes.html', '🎓 Les diplômes à imprimer'],
+       ['atelier.html#deroules', '🖨️ Les déroulés à imprimer'], ['atelier.html#sans-ecran', '📄 Les versions sans écran (à imprimer, si pas de vidéoprojecteur)'], ['papier/Feuille-de-presence.pdf', '📝 La feuille de présence (sans nom)'], ['diplomes.html', '🎓 Les diplômes à imprimer'],
        ['diplomes/Affiche-jeux-prevention.pdf', '📄 L’affiche du site (PDF)'], ['organiser.html', '🤝 La page « Organiser un atelier » à envoyer aux partenaires'],
        ['diapo-urgences.html', '🚑 Diaporama « Urgences et maison » (en préparation : pas encore proposé aux partenaires)'], ['deroule-urgences.html', '🖨️ Son déroulé']
       ].forEach(function (x) { ul.appendChild(el('li', null, [el('a', { href: x[0], text: x[1] })])); });
       p.appendChild(ul);
+      // Avis des partenaires : un témoignage n’est publié qu’après relecture par un volontaire
+      p.appendChild(el('h3', { text: '💬 Avis des partenaires' }));
+      var zAvis = el('div', null, [el('p', { class: 'chargement', text: 'Chargement des avis…' })]);
+      p.appendChild(zAvis);
+      function dessinerAvis(r) {
+        zAvis.innerHTML = '';
+        if (!r.avis || !r.avis.length) { zAvis.appendChild(el('p', { text: 'Aucun avis pour le moment.' })); return; }
+        zAvis.appendChild(el('p', { class: 'petit', text: 'Un témoignage n’apparaît sur la page « Organiser un atelier » que si le partenaire a accepté d’être cité ET qu’un volontaire l’a relu et publié. Vérifiez qu’il ne contient ni nom de participant, ni information personnelle.' }));
+        var ul = el('ul', { class: 'liste-ateliers' });
+        r.avis.forEach(function (a) {
+          ul.appendChild(el('li', { class: 'carte-atelier' }, [
+            el('p', { class: 'quand', text: a.date + ' – ' + a.structure + (a.commune ? ' (' + a.commune + ')' : '') }),
+            el('p', { text: 'Note : ' + a.note + '/5' + (a.aime ? ' – les participants ont aimé : ' + a.aime : '') + (a.revenir ? ' – un autre atelier : ' + a.revenir : '') }),
+            a.commentaire ? el('p', { text: '« ' + a.commentaire + ' »' }) : null,
+            !a.citer ? el('p', { class: 'petit', text: 'Le partenaire n’a pas accepté d’être cité : cet avis reste privé.' })
+              : !a.commentaire ? null
+              : el('p', { class: 'choix' }, [a.publie ? el('span', { class: 'petit', text: '✔ Publié  ' }) : null,
+                el('button', { class: a.publie ? 'btn' : 'btn btn-principal', type: 'button', text: a.publie ? 'Retirer de la page' : 'Relu : publier sur la page', onclick: function () {
+                  if (!a.publie && !window.confirm('Publier ce témoignage sur la page « Organiser un atelier » ?')) return;
+                  action({ action: 'v-avis', ligne: a.ligne, publier: !a.publie }).then(function (r2) { if (!r2.ok) throw r2; toast(a.publie ? 'Témoignage retiré.' : 'Témoignage publié.'); dessinerAvis(r2); })
+                    .catch(function () { toast('Le changement a échoué.'); });
+                } })])
+          ]));
+        });
+        zAvis.appendChild(ul);
+      }
+      action({ action: 'v-avis' }).then(dessinerAvis).catch(function () { zAvis.innerHTML = ''; zAvis.appendChild(el('p', { class: 'retour mauvais', text: 'Impossible de charger les avis.' })); });
+
       // Rapport d’activité (fin de mission, bilan pour Unis-Cité ou les financeurs)
       p.appendChild(el('h3', { text: '📈 Rapport d’activité' }));
       p.appendChild(el('p', { text: 'Le bilan de la période : ateliers animés, participants, résultats avant / après, avis des partenaires, prospection et fréquentation du site. Le PDF part sur la boîte prevuc95.' }));

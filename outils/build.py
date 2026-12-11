@@ -439,7 +439,7 @@ def _pages_pdf(f):
     except OSError: return 0
 liens_papier = '<ul class="liens-deroules">' + ''.join(
     f'<li><a href="papier/Atelier-sans-ecran-{d["id"]}.pdf" type="application/pdf">📄 Version sans écran : {esc(d["titre"])} <span class="petit">(PDF, {_pages_pdf(os.path.join(R, "papier", "Atelier-sans-ecran-" + d["id"] + ".pdf"))} pages, {str(ko_papier(d["id"])).replace(".", ",")} Mo)</span></a></li>'
-    for d in DIAPOS.proposes()) + '</ul>'
+    for d in DIAPOS.proposes()) + '<li><a href="papier/Feuille-de-presence.pdf" type="application/pdf">📝 Feuille de présence sans nom (âges, femmes et hommes) <span class="petit">(PDF, 1 page)</span></a></li></ul>'
 liens_diapos = '<div class="modules">' + ''.join(
     f'<a class="carte-jeu carte-module" href="diapo-{d["id"]}.html"><span class="emoji" aria-hidden="true">{d["emoji"]}</span><span class="infos"><strong>▶ {esc(d["titre"])}</strong><span class="duree">{esc(d["sous"])}</span></span></a>'
     for d in DIAPOS.proposes()) + '</div>'
@@ -454,6 +454,13 @@ h1, intro = "📽️ Mode atelier", "Pour les volontaires en service civique : p
 tous['atelier'] = page('atelier.html', 'Mode atelier', h1, intro, corps, [aide_atelier, aide_diapos], lecture_page=[h1, intro, aide_diapos, aide_atelier], jeu_id='atelier')
 
 # ---------------- partenaires : organiser un atelier, agenda public, espace volontaires
+ALERTE = ('<form id="form-alerte" class="form-agenda alerte" novalidate><h2 id="alerte-titre">🔔 Aucune date ne vous convient ?</h2>'
+          '<p>Laissez votre e-mail : nous vous écrirons <strong>une seule fois</strong>, dès que de nouvelles dates seront ouvertes. Ensuite, votre adresse est effacée.</p>'
+          '<p class="champ"><label for="al-email">E-mail *</label><input id="al-email" type="email" autocomplete="email" maxlength="120"></p>'
+          '<p class="champ"><label for="al-commune">Commune (facultatif)</label><input id="al-commune" type="text" list="communes-95" maxlength="80"></p>'
+          '<p class="piege" aria-hidden="true"><label for="al-site">Ne pas remplir</label><input id="al-site" type="text" tabindex="-1" autocomplete="off"></p>'
+          '<p class="case"><input type="checkbox" id="al-accord"><label for="al-accord">J’accepte de recevoir ce message unique. Mon adresse est effacée après l’envoi, et au plus tard après un an.</label></p>'
+          '<p class="retour mauvais" role="alert" hidden></p><p><button class="btn" type="submit">Me prévenir</button></p></form>')
 COMMUNES_95 = [c[0] for c in json.load(open(os.path.join(R, 'outils', 'communes-95.json')))]   # zone d’intervention : le Val-d’Oise
 THEMES_AGENDA = {"arnaques": "Les arnaques : ne vous faites pas avoir !", "chutes": "Prévention des chutes : restons debout !",
                  "ia": "L’intelligence artificielle : mode d’emploi", "urgences": "Urgences et maison : les bons réflexes",
@@ -495,6 +502,7 @@ FAQ = [
 ]
 corps = (f'<p><a class="btn btn-principal" href="agenda.html#form-demande-titre">📅 Voir nos disponibilités et demander un atelier</a></p>'
          '<section id="chiffres-direct" class="encart-chiffres" aria-labelledby="chiffres-titre" hidden></section>'
+         '<section id="temoignages" class="temoignages" aria-labelledby="temoignages-titre" hidden></section>'
          + ''.join(f'<h2>{esc(a)}</h2><p>{esc(b)}</p>' for a, b in ORG)
          + f'<h2>Les ateliers proposés</h2><ul class="liste-ateliers">{cartes_ateliers}</ul>'
          + '<p>Un autre sujet vous intéresse ? Dites-le-nous dans la demande : on en parle ensemble.</p>'
@@ -549,7 +557,7 @@ corps = ('<p>Les jours en vert sont ceux où nos volontaires sont disponibles. T
          f'Un atelier dure de {_h(min(DUREES_AGENDA.values()))} à {_h(max(DUREES_AGENDA.values()))}, jeux compris : les créneaux proposés laissent le temps de tout faire. '
          f'Ils commencent au moins 2 semaines après aujourd’hui, pour vous laisser le temps d’inviter les participants. Une date plus proche ? Appelez-nous : {TELEPHONES_HTML}.</p>'
          '<div id="agenda-calendrier" class="agenda-calendrier"></div>'
-         '<h2>🎤 Ateliers ouverts à tous</h2><div id="agenda-ateliers"></div>' + form)
+         + ALERTE + '<h2>🎤 Ateliers ouverts à tous</h2><div id="agenda-ateliers"></div>' + form)
 h1, intro = "📅 Agenda des ateliers", "Pour les CCAS, mairies, résidences et associations : voyez quand nos volontaires sont disponibles, et demandez un atelier gratuit en 2 minutes."
 lp = [h1, intro, "Les jours en vert sont ceux où nos volontaires sont disponibles. Touchez un jour, puis « Choisir ce créneau ». Vous pouvez choisir plusieurs créneaux, ou proposer vos propres dates.", RGPD_FORM,
       'Merci, votre demande est bien envoyée !', 'Vous allez recevoir un e-mail de confirmation. Un volontaire vous recontacte au plus vite, par e-mail ou par téléphone.', 'Il manque des informations.', 'Il manque une information.',
@@ -561,7 +569,7 @@ tous['agenda'] = page('agenda.html', 'Agenda des ateliers', h1, intro, corps, lp
                       extra_js={"AGENDA_URL": AGENDA_URL, "AGENDA_THEMES": THEMES_AGENDA, "AGENDA_DUREES": DUREES_AGENDA, "COMMUNES_95": COMMUNES_95, "PARTAGE": "Agenda des ateliers de prévention seniors"}, script='<script src="agenda.js"></script>')
 
 h1, intro = "🔐 Espace volontaires", "Pour l’équipe Unis-Cité Val-d’Oise : les demandes des partenaires, nos disponibilités et les ateliers prévus, reliés à l’agenda Google de l’équipe."
-tous['volontaires'] = page('volontaires.html', 'Espace volontaires', h1, intro, '<div id="espace-volontaires"></div>', [], lecture_page=[h1, intro], jeu_id='volontaires',
+tous['volontaires'] = page('volontaires.html', 'Espace volontaires', h1, intro, '<div id="espace-volontaires"></div><datalist id="communes-95">' + ''.join(f'<option value="{esc(c)}">' for c in COMMUNES_95) + '</datalist>', [], lecture_page=[h1, intro], jeu_id='volontaires',
                            extra_js={"AGENDA_URL": AGENDA_URL, "AGENDA_THEMES": THEMES_AGENDA, "AGENDA_DUREES": DUREES_AGENDA}, script='<script src="agenda.js"></script><script src="volontaires.js"></script>', noindex=True)
 
 h1, intro = "📅 Votre atelier", "Suivez votre demande d’atelier, changez la date ou annulez."

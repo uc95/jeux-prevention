@@ -2,7 +2,8 @@
 # © 2026 Unis-Cité Val-d’Oise. Tous droits réservés. Reproduction ou réutilisation interdite sans autorisation écrite (voir LICENSE).
 """Version « sans écran » de chaque atelier : un classeur A4 paysage à imprimer, quand il n’y a ni vidéoprojecteur ni télévision.
 
-    python3 outils/version_papier.py      → papier/Atelier-sans-ecran-<atelier>.pdf
+    python3 outils/version_papier.py            → papier/Atelier-sans-ecran-<atelier>.pdf et papier/Feuille-de-presence.pdf
+    python3 outils/version_papier.py presence   → seulement la feuille de présence
 
 On tourne les pages face au groupe : les diapos en grand, puis chaque question d’exercice sur une page
 et sa réponse sur la page suivante. Une feuille de comptage sert aux votes à main levée (pour le bilan).
@@ -192,12 +193,38 @@ def construire(d):
                       'ordre': lambda: pages_ordre(m), 'chat': lambda: pages_chat(x, m)}[m['type']]()
     return f'<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><style>{CSS}</style></head><body>{"".join(pages)}</body></html>', len(pages)
 
+TRANCHES = ['Moins de 60 ans', '60 à 74 ans', '75 à 84 ans', '85 ans et plus']
+def feuille_presence():
+    """Feuille de présence sans nom (A4 portrait) : on compte les participants par âge, et femmes / hommes."""
+    cases = ''.join(f'<tr><td>{e(t)}</td><td class="baton"></td><td class="tot"></td></tr>' for t in TRANCHES)
+    return f'''<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><style>
+@page {{ size: A4; margin: 14mm; }} body {{ font-family: Arial, sans-serif; color: {BLEU}; font-size: 12pt; }}
+h1 {{ font-size: 22pt; margin: 0 0 2mm; }} .bandeau {{ border-bottom: 3mm solid {ORANGE}; padding-bottom: 2mm; margin-bottom: 5mm; }}
+table {{ width: 100%; border-collapse: collapse; margin: 3mm 0 6mm; }} td, th {{ border: 1px solid {BLEU}; padding: 4mm 3mm; font-size: 13pt; text-align: left; }}
+th {{ background: #FFF4E0; }} .baton {{ width: 55%; }} .tot {{ width: 15%; }} .ligne {{ border-bottom: 1px dotted {BLEU}; display: inline-block; min-width: 70mm; }}
+.petit {{ font-size: 10pt; color: #444; }}
+</style></head><body>
+<div class="bandeau"><h1>Feuille de présence – atelier de prévention</h1><div>Unis-Cité Val-d’Oise · volontaires en service civique</div></div>
+<p>Structure : <span class="ligne">&nbsp;</span> &nbsp; Commune : <span class="ligne" style="min-width:45mm">&nbsp;</span></p>
+<p>Date : <span class="ligne" style="min-width:40mm">&nbsp;</span> &nbsp; Atelier : ☐ Arnaques ☐ Chutes ☐ Intelligence artificielle ☐ Autre : ……………</p>
+<p><b>Aucun nom</b> : on compte seulement. Faites un bâton par personne, puis le total.</p>
+<table><tr><th>Âge</th><th>Bâtons</th><th>Total</th></tr>{cases}<tr><th>Total des participants</th><td></td><td></td></tr></table>
+<table><tr><th>Femmes</th><td class="baton"></td><td class="tot"></td></tr><tr><th>Hommes</th><td class="baton"></td><td class="tot"></td></tr></table>
+<p>Volontaires présents : <span class="ligne">&nbsp;</span></p>
+<p class="petit">Ces chiffres, sans aucun nom, figurent dans le bilan envoyé à la structure après l’atelier : elle peut les reprendre dans ses propres comptes rendus.
+Les volontaires les saisissent dans l’espace volontaires, en préparant le bilan.<br>© 2026 Unis-Cité Val-d’Oise, tous droits réservés.</p>
+</body></html>'''
+
 def main():
     dossier = os.path.join(R, 'papier'); os.makedirs(dossier, exist_ok=True)
+    seulement = sys.argv[1:] == ['presence']
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
         pg = b.new_page()
-        for d in DIAPOS.DECKS:
+        pg.set_content(feuille_presence(), wait_until='load')
+        pg.pdf(path=os.path.join(dossier, 'Feuille-de-presence.pdf'), format='A4', print_background=True, tagged=True)
+        print(os.path.join(dossier, 'Feuille-de-presence.pdf'))
+        for d in ([] if seulement else DIAPOS.DECKS):
             h, n = construire(d)
             pg.set_content(h, wait_until='load')
             sortie = os.path.join(dossier, f'Atelier-sans-ecran-{d["id"]}.pdf')

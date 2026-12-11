@@ -178,3 +178,11 @@ Les éléments de tiers (logos, vidéos officielles, voix Siwis, police OpenDysl
 - `qdj.json` (question du jour) et `hors-ligne-<atelier>.json` (liste « Préparer l’atelier hors connexion ») sont chargés seulement quand on en a besoin.
 - L’espace volontaires a son propre script (`volontaires.js`) : les autres pages ne le chargent plus.
 - Agenda : « Ajouter à mon agenda » (Google, Outlook, fichier .ics pour Proton, Apple, Thunderbird…) sur l’agenda, la page de suivi et dans les e-mails ; lien d’abonnement pour les volontaires (onglet Outils), qui change avec le code des volontaires.
+
+## Partenaires : redemander, présence, témoignages, nouvelles dates, prospection élargie
+
+- **Redemander un atelier** : bouton dans l’e-mail du bilan et sur la page de suivi (`agenda.html#reprise=<référence>&k=<jeton>`) ; le formulaire se remplit avec les coordonnées de la demande précédente et propose le thème pas encore fait.
+- **Feuille de présence sans nom** : `papier/Feuille-de-presence.pdf` (`python3 outils/version_papier.py presence`). Âges et femmes / hommes se saisissent dans le bilan (espace volontaires) ; ils figurent dans le bilan PDF et le rapport d’activité.
+- **Témoignages** : un avis n’apparaît sur organiser.html que si le partenaire accepte d’être cité ET qu’un volontaire l’a relu et publié (onglet Outils, « Avis des partenaires » ; colonne « Publié » de l’onglet Avis).
+- **Nouvelles dates** : formulaire sur agenda.html (onglet « Alertes » du fichier). Quand des créneaux sont ajoutés, chaque inscrit reçoit un seul e-mail le lendemain matin (40 par jour au plus), puis son adresse est effacée ; sinon elle est effacée au bout d’un an.
+- **Prospection** : en plus des CCAS et mairies, les EHPAD et résidences autonomie **publics ou associatifs** du Val-d’Oise (annuaire national des établissements pour personnes âgées, données 2020 : coordonnées à vérifier). Les établissements privés à but lucratif sont exclus (service civique). Ajout à la main possible (centre social, club seniors…), avec confirmation que la structure est publique ou à but non lucratif.
