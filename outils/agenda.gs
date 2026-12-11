@@ -324,14 +324,14 @@ function affichePdf_(seances, structure) {
   var pages = seances.map(function (s, i) {
     var quand = s.quand.charAt(0).toUpperCase() + s.quand.slice(1);
     return '<div style="font-family:Arial,sans-serif;color:#1F2A44;text-align:center;' + (i < seances.length - 1 ? 'page-break-after:always;' : '') + '">' +
-      '<div style="border:8pt solid #F39200;padding:22pt 14pt">' +
+      '<div style="border:7pt solid #F39200;padding:16pt 12pt">' +
         '<div style="font-size:20pt;font-weight:bold;letter-spacing:1pt;color:#B45309">ATELIER GRATUIT POUR LES SENIORS</div>' +
-        '<div style="font-size:40pt;font-weight:bold;line-height:1.15;margin-top:12pt">' + echapper_(s.titre) + '</div></div>' +
-      '<div style="font-size:31pt;font-weight:bold;line-height:1.25;margin:36pt 10pt 8pt">' + echapper_(quand) + '</div>' +
-      '<div style="font-size:23pt;margin:0 10pt 30pt">' + echapper_(s.lieu || structure) + '</div>' +
-      '<div style="font-size:20pt;line-height:1.45;margin:0 30pt 34pt">Des jeux en groupe sur grand écran, pour apprendre les bons réflexes et poser toutes vos questions.<br><b>Aucune connaissance en informatique n’est nécessaire.</b></div>' +
-      '<div style="border:4pt solid #1F2A44;padding:16pt;margin:0 50pt 40pt;font-size:21pt;line-height:1.4">Renseignements et inscription :<br><b>' + echapper_(structure) + '</b></div>' +
-      '<div style="border-top:4pt solid #F39200;padding-top:12pt;font-size:15pt;line-height:1.5">Animé par les volontaires en service civique d’Unis-Cité Val-d’Oise<br>Rejouez chez vous, gratuitement : <b>uc95.github.io/jeux-prevention</b></div></div>';
+        '<div style="font-size:34pt;font-weight:bold;line-height:1.15;margin-top:8pt">' + echapper_(s.titre) + '</div></div>' +
+      '<div style="font-size:27pt;font-weight:bold;line-height:1.25;margin:22pt 10pt 6pt">' + echapper_(quand) + '</div>' +
+      '<div style="font-size:20pt;margin:0 10pt 20pt">' + echapper_(s.lieu || structure) + '</div>' +
+      '<div style="font-size:17pt;line-height:1.4;margin:0 30pt 22pt">Des jeux en groupe sur grand écran, pour apprendre les bons réflexes et poser toutes vos questions.<br><b>Aucune connaissance en informatique n’est nécessaire.</b></div>' +
+      '<div style="border:4pt solid #1F2A44;padding:12pt;margin:0 50pt 22pt;font-size:18pt;line-height:1.35">Renseignements et inscription :<br><b>' + echapper_(structure) + '</b></div>' +
+      '<div style="border-top:4pt solid #F39200;padding-top:8pt;font-size:13pt;line-height:1.45">Animé par les volontaires en service civique d’Unis-Cité Val-d’Oise<br>Rejouez chez vous, gratuitement : <b>uc95.github.io/jeux-prevention</b></div></div>';
   }).join('');
   var html = '<html><head><meta charset="utf-8"><style>@page{size:A4;margin:14mm}body{margin:0}</style></head><body>' + pages + '</body></html>';
   return Utilities.newBlob(html, 'text/html', 'affiche.html').getAs('application/pdf').setName('Affiche-atelier-Unis-Cite.pdf');
