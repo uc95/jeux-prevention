@@ -74,7 +74,7 @@ Le site envoie des statistiques anonymes au Google Sheet « Stats – Jeux de pr
 - Envoyé : jeu, juste/faux par question, indices trouvés, score, date du jour, provenance (`?src=atelier-…` des QR codes des diaporamas), réponse à « Avez-vous participé à un atelier ? », options d’accessibilité utilisées.
 - Jamais envoyé : nom, adresse IP, identifiant, cookie, texte libre. Le script refuse toute valeur non prévue.
 - Les visiteurs peuvent refuser sur la page Accessibilité ; « Ne pas me pister » est respecté.
-- QR codes par atelier : `img/qr-site-atelier-arnaques.png`, `img/qr-site-atelier-chutes.png`, `img/qr-site-atelier-ia.png`.
+- QR codes par atelier : `img/qr-site-atelier-arnaques.png`, `img/qr-site-atelier-chutes.png`, `img/qr-site-atelier-ia.png`, `img/qr-site-atelier-urgences.png`.
 - Si vous ajoutez un module, ajoutez son identifiant à la liste `JEUX` de `outils/stats.gs` et republiez le script (Déployer → Gérer les déploiements → modifier → nouvelle version).
 - Pour couper les statistiques : vider `STATS_URL` dans `outils/contenu.py` et relancer `outils/build.py`.
 
