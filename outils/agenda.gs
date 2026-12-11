@@ -182,8 +182,10 @@ function jeton_(ref, usage) {
   return Utilities.base64EncodeWebSafe(sig).replace(/=+$/, '').slice(0, 22);
 }
 function jetonOk_(ref, k, usage) { return !!ref && typeof k === 'string' && k.length === 22 && k === jeton_(ref, usage); }
-function lienGestion_(ref) { return SITE + 'gerer.html?ref=' + encodeURIComponent(ref) + '&k=' + jeton_(ref, 'gerer'); }
-function lienAvis_(ref) { return SITE + 'avis.html?ref=' + encodeURIComponent(ref) + '&k=' + jeton_(ref, 'avis'); }
+// Référence et jeton après le « # » : les bloqueurs de pub (uBlock, Firefox…) retirent souvent « ?ref=… » des adresses,
+// mais ne touchent pas à la partie après le « # » (qui, en plus, n’est jamais envoyée au serveur du site).
+function lienGestion_(ref) { return SITE + 'gerer.html#d=' + encodeURIComponent(ref) + '&k=' + jeton_(ref, 'gerer'); }
+function lienAvis_(ref) { return SITE + 'avis.html#d=' + encodeURIComponent(ref) + '&k=' + jeton_(ref, 'avis'); }
 function joursAvant_(d) { return (d.getTime() - Date.now()) / 86400000; }
 function modifiable_(ev) { return joursAvant_(ev.getStartTime()) >= DELAI_MODIF_JOURS; }
 function assezTot_(d) { return joursAvant_(d) >= DELAI_RESA_JOURS; }

@@ -326,8 +326,15 @@
   }
 
   /* =========================================================== Lien personnel du partenaire */
+  // Le lien personnel est « page.html#d=<référence>&k=<jeton> » (les bloqueurs de pub retirent parfois « ?ref= »).
+  // Les anciens liens « ?ref=…&k=… » marchent encore.
   function parametres() {
-    var q = {}; location.search.replace(/^\?/, '').split('&').forEach(function (p) { var kv = p.split('='); if (kv[0]) q[decodeURIComponent(kv[0])] = decodeURIComponent((kv[1] || '').replace(/\+/g, ' ')); });
+    var q = {};
+    (location.search.replace(/^\?/, '') + '&' + location.hash.replace(/^#/, '')).split('&').forEach(function (p) {
+      var kv = p.split('=');
+      if (kv[0]) { try { q[decodeURIComponent(kv[0])] = decodeURIComponent((kv[1] || '').replace(/\+/g, ' ')); } catch (e) { /* lien abîmé */ } }
+    });
+    q.ref = q.d || q.ref || '';
     return q;
   }
   function liensTelephones(t) {
@@ -339,7 +346,8 @@
   }
   function erreurLien(zone, r) {
     zone.innerHTML = '';
-    var m = r && r.erreur === 'lien' ? 'Ce lien n’est pas valide. Utilisez le lien reçu par e-mail (en entier), ou écrivez-nous à prevuc95@gmail.com.'
+    var m = r && r.erreur === 'incomplet' ? 'Ce lien est incomplet : une partie a été retirée, souvent par un bloqueur de publicité. Rouvrez le lien depuis l’e-mail, ou écrivez-nous à prevuc95@gmail.com.'
+      : r && r.erreur === 'lien' ? 'Ce lien n’est pas valide. Utilisez le lien reçu par e-mail (en entier), ou écrivez-nous à prevuc95@gmail.com.'
       : r && r.erreur === 'introuvable' ? 'Cette demande est introuvable : elle a peut-être été effacée. Écrivez-nous à prevuc95@gmail.com.'
       : r && r.erreur === 'trop' ? 'Trop d’essais : réessayez dans une heure.' : 'Impossible de charger votre demande. Vérifiez la connexion internet, puis rechargez la page.';
     var b = el('p', { class: 'retour mauvais', role: 'alert', text: m }); zone.appendChild(b); focus(b);
@@ -350,7 +358,7 @@
     if (!zone) return;
     var q = parametres();
     if (!URL_AGENDA) { horsService(zone); return; }
-    if (!q.ref || !q.k) { erreurLien(zone, { erreur: 'lien' }); return; }
+    if (!q.ref || !q.k) { erreurLien(zone, { erreur: q.k ? 'incomplet' : 'lien' }); return; }
     function envoyer(d) { d.ref = q.ref; d.k = q.k; return appeler(d).then(function (r) { if (!r.ok) throw r; return r; }); }
     function charge(message) {
       zone.innerHTML = ''; zone.appendChild(el('p', { class: 'chargement', text: 'Chargement de votre demande…' }));
@@ -474,7 +482,7 @@
     if (!zone) return;
     var q = parametres();
     if (!URL_AGENDA) { horsService(zone); return; }
-    if (!q.ref || !q.k) { erreurLien(zone, { erreur: 'lien' }); return; }
+    if (!q.ref || !q.k) { erreurLien(zone, { erreur: q.k ? 'incomplet' : 'lien' }); return; }
     appeler({ action: 'avis', lire: true, ref: q.ref, k: q.k }).then(function (r) {
       if (!r.ok) throw r;
       zone.innerHTML = '';
