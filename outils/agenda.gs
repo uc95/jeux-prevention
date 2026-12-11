@@ -27,6 +27,7 @@ var NOM_FICHIER = 'Agenda – Demandes d’ateliers (jeux de prévention)';
 var FUSEAU = 'Europe/Paris';
 var JOURS_PUBLICS = 180;          // jusqu’où la page publique montre l’agenda
 var DUREE_CONSERVATION_ANS = 3;   // demandes effacées après ce délai
+var OUVERTURE = '10:00', FERMETURE = '17:00';   // les volontaires sont présents de 10 h à 17 h : aucun créneau ni atelier en dehors
 var ENTETES = ['Référence', 'Reçue le', 'Statut', 'Structure', 'Type', 'Commune', 'Contact', 'E-mail', 'Téléphone',
   'Ateliers souhaités', 'Créneau demandé', 'Autres dates', 'Participants', 'Lieu', 'Équipement', 'Message',
   'Atelier prévu le', 'Suivi', 'Événement'];
@@ -121,6 +122,19 @@ function dateParis_(ymd, hm) {
   var d = new Date(ymd + 'T' + hm + ':00' + decalage);
   if (isNaN(d.getTime())) throw new Error('date');
   return d;
+}
+function horairesOk_(deb, fin) {
+  if (fin <= deb) return 'heures';
+  var a = Utilities.formatDate(deb, FUSEAU, 'HH:mm'), b = Utilities.formatDate(fin, FUSEAU, 'HH:mm');
+  if (Utilities.formatDate(deb, FUSEAU, 'yyyy-MM-dd') !== Utilities.formatDate(fin, FUSEAU, 'yyyy-MM-dd')) return 'horaires';
+  return a < OUVERTURE || b > FERMETURE ? 'horaires' : true;
+}
+function creerDispo_(cal, deb, fin, secteur) {
+  var ev = cal.createEvent('Disponible – atelier Unis-Cité' + (secteur ? ' (' + secteur + ')' : ''), deb, fin,
+    { description: 'Créneau où les volontaires peuvent animer un atelier. Visible sur la page publique « Agenda » du site.' });
+  ev.setTag('jp_type', 'dispo'); ev.setTag('jp_statut', 'libre');
+  if (secteur) ev.setTag('jp_secteur', secteur);
+  return ev;
 }
 function iso_(d) { return Utilities.formatDate(d, FUSEAU, "yyyy-MM-dd'T'HH:mm:ssXXX"); }
 function lisible_(d) { return Utilities.formatDate(d, FUSEAU, 'dd/MM/yyyy HH:mm'); }
@@ -244,19 +258,28 @@ function volontaire_(d) {
   switch (d.action) {
     case 'v-etat': return etat_();
     case 'v-dispo': {
-      var n = Math.max(0, Math.min(12, Number(d.repeter) || 0)), crees = 0;
-      for (var k = 0; k <= n; k++) {
-        var deb = dateParis_(d.date, d.debut), fin = dateParis_(d.date, d.fin);
-        deb = new Date(deb.getTime() + k * 7 * 86400000); fin = new Date(fin.getTime() + k * 7 * 86400000);
-        if (fin <= deb) return { ok: false, erreur: 'heures' };
-        var ev = cal.createEvent('Disponible – atelier Unis-Cité' + (d.secteur ? ' (' + texte_(d.secteur, 60) + ')' : ''), deb, fin,
-          { description: 'Créneau où les volontaires peuvent animer un atelier. Visible sur la page publique « Agenda » du site.' });
-        ev.setTag('jp_type', 'dispo'); ev.setTag('jp_statut', 'libre');
-        if (d.secteur) ev.setTag('jp_secteur', texte_(d.secteur, 60));
-        crees++;
+      // Un créneau (répété chaque semaine si demandé), ou une liste de créneaux : d.creneaux = [{date, debut, fin}, …] (30 au plus).
+      var liste = [];
+      if (Array.isArray(d.creneaux)) d.creneaux.slice(0, 30).forEach(function (c) { liste.push([c.date, c.debut, c.fin, 0]); });
+      else { var n = Math.max(0, Math.min(12, Number(d.repeter) || 0)); for (var k = 0; k <= n; k++) liste.push([d.date, d.debut, d.fin, k]); }
+      var secteur = texte_(d.secteur, 60), crees = 0, deja = 0, refus = [];
+      var existants = {};
+      if (liste.length) {
+        var t0 = dateParis_(liste[0][0], '00:00'), t1 = new Date(dateParis_(liste[liste.length - 1][0], '23:59').getTime() + 13 * 7 * 86400000);
+        cal.getEvents(t0, t1).forEach(function (ev) { if (typeEvenement_(ev) === 'dispo') existants[ev.getStartTime().getTime() + '-' + ev.getEndTime().getTime()] = true; });
       }
-      journal_('Créneau ajouté (' + crees + ')', d.date + ' ' + d.debut + '-' + d.fin, par);
-      viderCache_(); return { ok: true, crees: crees };
+      liste.forEach(function (c) {
+        var deb = dateParis_(c[0], c[1]), fin = dateParis_(c[0], c[2]);
+        deb = new Date(deb.getTime() + c[3] * 7 * 86400000); fin = new Date(fin.getTime() + c[3] * 7 * 86400000);
+        var ok = horairesOk_(deb, fin);
+        if (ok !== true) { refus.push(c[0] + ' ' + c[1] + '-' + c[2]); return; }
+        if (existants[deb.getTime() + '-' + fin.getTime()]) { deja++; return; }
+        creerDispo_(cal, deb, fin, secteur); crees++;
+        if (liste.length > 3) Utilities.sleep(250);
+      });
+      if (!crees && refus.length) return { ok: false, erreur: 'horaires' };
+      journal_('Créneaux ajoutés (' + crees + ')', liste.length === 1 ? d.date + ' ' + d.debut + '-' + d.fin : liste.length + ' créneaux demandés', par);
+      viderCache_(); return { ok: true, crees: crees, deja: deja, refus: refus };
     }
     case 'v-supprimer': {
       var e1 = cal.getEventById(texte_(d.id, 200));
@@ -308,7 +331,8 @@ function accepter_(d, par) {
   var dispo = d.creneau ? cal.getEventById(texte_(d.creneau, 200)) : null;
   if (dispo && !d.date) { deb = dispo.getStartTime(); fin = dispo.getEndTime(); }
   else { deb = dateParis_(d.date, d.debut); fin = dateParis_(d.date, d.fin); }
-  if (fin <= deb) return { ok: false, erreur: 'heures' };
+  var hOk = horairesOk_(deb, fin);
+  if (hOk !== true) return { ok: false, erreur: hOk };
   var theme = THEMES[d.theme] ? d.theme : 'autre';
   var titreAtelier = texte_(d.titre, 120) || THEMES[theme];
   var structure = ligne ? ligne.valeurs[COL['Structure'] - 1] : texte_(d.structure, 120);

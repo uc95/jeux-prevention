@@ -422,16 +422,20 @@ tous['atelier'] = page('atelier.html', 'Mode atelier', h1, intro, corps, [aide_a
 THEMES_AGENDA = {"arnaques": "Les arnaques : ne vous faites pas avoir !", "chutes": "Prévention des chutes : restons debout !",
                  "ia": "L’intelligence artificielle : mode d’emploi", "urgences": "Urgences et maison : les bons réflexes",
                  "numerique": "Premiers pas sur le téléphone, la tablette ou l’ordinateur", "autre": "Autre thème, à définir ensemble"}
-def _duree(d):
+import math
+def _minutes(d):
     a, b = DIAPOS.duree_atelier(d, {m['id']: m for m in TOUS_MODULES})
-    m = int(round(a / 15.0) * 15)
-    return f"{m // 60} h {m % 60:02d}".replace(' h 00', ' h') if m >= 60 else f"{m} min"
+    return int(math.ceil((a + b) / 15.0) * 15)   # diapos + jeux en groupe, arrondi au quart d’heure au-dessus
+DUREES_AGENDA = {d['id']: _minutes(d) for d in DIAPOS.DECKS}
+DUREES_AGENDA.update({'numerique': 90, 'autre': 90})
+def _h(m): return (f"{m // 60} h {m % 60:02d}".replace(' h 00', ' h')) if m >= 60 else f"{m} min"
+def _duree(d): return _h(_minutes(d))
 cartes_ateliers = ''.join(
     f'<li class="carte-atelier"><p class="quoi">{d["emoji"]} {esc(d["titre"])}</p><p>{esc(d["sous"])}</p>'
     f'<p class="petit">Environ {_duree(d)}, jeux compris.</p><p><a href="diapo-{d["id"]}.html">Voir le diaporama</a></p></li>' for d in DIAPOS.DECKS)
 ORG = [
  ("Pour qui ?", "Pour les CCAS, les mairies, les résidences autonomie, les EHPAD, les clubs, les centres sociaux, les médiathèques et les associations du Val-d’Oise qui accueillent des personnes âgées."),
- ("Comment se passe un atelier ?", "Deux volontaires animent l’atelier, pour un groupe de 6 à 15 personnes. On part de situations de tous les jours, on joue ensemble sur grand écran, on vote à main levée, et chacun repart avec un diplôme et un marque-page avec les numéros utiles. Pas besoin de savoir se servir d’un ordinateur."),
+ ("Comment se passe un atelier ?", "Deux volontaires animent l’atelier, pour un groupe de 6 à 15 personnes. On part de situations de tous les jours, on joue ensemble sur grand écran, on vote à main levée, et chacun repart avec un diplôme et un marque-page avec les numéros utiles. Pas besoin de savoir se servir d’un ordinateur. Un atelier dure de 1 h 30 à 2 h, jeux compris, en semaine entre 10 h et 17 h."),
  ("Combien ça coûte ?", "Rien : les ateliers sont gratuits. Ils sont animés par des volontaires en service civique d’Unis-Cité."),
  ("De quoi avons-nous besoin ?", "Une salle avec des chaises, une prise électrique, et si possible un vidéoprojecteur ou une grande télévision avec une prise HDMI. Internet est pratique, mais pas obligatoire : les jeux marchent aussi hors connexion. Dites-nous ce que vous avez dans le formulaire."),
  ("Et après l’atelier ?", "Les participants peuvent rejouer chez eux, gratuitement et sans inscription, sur ce site. Une affiche avec un QR code peut rester dans vos locaux."),
@@ -450,7 +454,7 @@ tous['organiser'] = page('organiser.html', 'Organiser un atelier', h1, intro, co
 types_struct = ['CCAS', 'Mairie', 'Résidence autonomie ou EHPAD', 'Association', 'Centre social', 'Médiathèque', 'Autre']
 def _champ(id_, label, inp, aide=''):
     return f'<p class="champ"><label for="{id_}">{label}</label>{f"<span class=\"aide\" id=\"{id_}-aide\">{aide}</span>" if aide else ""}{inp}</p>'
-cases_themes = ''.join(f'<p class="case"><input type="checkbox" name="theme" id="t-{k}" value="{k}"><label for="t-{k}">{esc(v)}</label></p>' for k, v in THEMES_AGENDA.items())
+cases_themes = ''.join(f'<p class="case"><input type="checkbox" name="theme" id="t-{k}" value="{k}"><label for="t-{k}">{esc(v)} <span class="petit">(environ {_h(DUREES_AGENDA[k])})</span></label></p>' for k, v in THEMES_AGENDA.items())
 cases_equip = ''.join(f'<p class="case"><input type="checkbox" name="equipement" id="e-{i}" value="{esc(v)}"><label for="e-{i}">{esc(v)}</label></p>'
                       for i, v in enumerate(['Vidéoprojecteur ou grande télévision', 'Prise HDMI', 'Connexion internet (wifi)', 'Micro']))
 RGPD_FORM = ("Vos coordonnées servent seulement à organiser l’atelier avec vous. Elles sont lues par les volontaires et l’équipe Unis-Cité Val-d’Oise, "
@@ -471,7 +475,7 @@ form = (
  + '</fieldset><fieldset><legend>L’atelier</legend>'
  '<fieldset class="groupe-cases"><legend>Quel(s) atelier(s) ? *</legend>' + cases_themes + '</fieldset>'
  + _champ('d-creneau', 'Créneau choisi dans l’agenda', '<select id="d-creneau"><option value="">Je propose mes dates ci-dessous</option></select>')
- + _champ('d-dates', 'Ou vos dates et horaires possibles', '<textarea id="d-dates" rows="2" maxlength="300" aria-describedby="d-dates-aide"></textarea>', 'Par exemple : les mardis après-midi de février.')
+ + _champ('d-dates', 'Ou vos dates et horaires possibles', '<textarea id="d-dates" rows="2" maxlength="300" aria-describedby="d-dates-aide"></textarea>', 'En semaine, entre 10 h et 17 h. Par exemple : les mercredis après-midi de février.')
  + _champ('d-participants', 'Nombre de participants (environ)', '<input id="d-participants" type="text" inputmode="numeric" maxlength="20">')
  + _champ('d-lieu', 'Adresse de l’atelier', '<input id="d-lieu" type="text" autocomplete="street-address" maxlength="200">')
  + '<fieldset class="groupe-cases"><legend>Sur place, vous avez…</legend>' + cases_equip + '</fieldset>'
@@ -482,7 +486,9 @@ form = (
  '</fieldset><p><button class="btn btn-principal" type="submit">Envoyer ma demande</button></p></form>')
 corps = ('<p>Les créneaux en vert sont ceux où nos volontaires sont disponibles. Touchez un jour pour voir les horaires, puis « Demander ce créneau ». '
          'Vous pouvez aussi proposer vos propres dates. <a href="organiser.html">Comment se passe un atelier ?</a></p>'
-         '<h2>🟢 Nos disponibilités</h2><div id="agenda-calendrier" class="agenda-calendrier"></div>'
+         '<h2>🟢 Nos disponibilités</h2><p class="retour info">⏰ Nous animons les ateliers en semaine, entre 10 h et 17 h. '
+         f'Un atelier dure de {_h(min(DUREES_AGENDA.values()))} à {_h(max(DUREES_AGENDA.values()))}, jeux compris : les créneaux proposés laissent le temps de tout faire.</p>'
+         '<div id="agenda-calendrier" class="agenda-calendrier"></div>'
          '<h2>🎤 Ateliers ouverts à tous</h2><div id="agenda-ateliers"></div>' + form)
 h1, intro = "📅 Agenda des ateliers", "Pour les CCAS, mairies, résidences et associations : voyez quand nos volontaires sont disponibles, et demandez un atelier gratuit en 2 minutes."
 lp = [h1, intro, "Les créneaux en vert sont ceux où nos volontaires sont disponibles. Touchez un jour pour voir les horaires, puis « Demander ce créneau ». Vous pouvez aussi proposer vos propres dates.", RGPD_FORM,
@@ -492,11 +498,11 @@ lp = [h1, intro, "Les créneaux en vert sont ceux où nos volontaires sont dispo
       'Cochez la case pour accepter que nous gardions vos coordonnées pour organiser l’atelier.', 'Beaucoup de demandes ont été envoyées : réessayez un peu plus tard.',
       'Certaines informations manquent. Vérifiez le formulaire.', 'La demande n’a pas pu être envoyée. Vérifiez la connexion internet et réessayez.']
 tous['agenda'] = page('agenda.html', 'Agenda des ateliers', h1, intro, corps, lp, lecture_page=lp[:3], jeu_id='agenda',
-                      extra_js={"AGENDA_URL": AGENDA_URL, "AGENDA_THEMES": THEMES_AGENDA, "PARTAGE": "Agenda des ateliers de prévention seniors"}, script='<script src="agenda.js"></script>')
+                      extra_js={"AGENDA_URL": AGENDA_URL, "AGENDA_THEMES": THEMES_AGENDA, "AGENDA_DUREES": DUREES_AGENDA, "PARTAGE": "Agenda des ateliers de prévention seniors"}, script='<script src="agenda.js"></script>')
 
 h1, intro = "🔐 Espace volontaires", "Pour l’équipe Unis-Cité Val-d’Oise : les demandes des partenaires, nos disponibilités et les ateliers prévus, reliés à l’agenda Google de l’équipe."
 tous['volontaires'] = page('volontaires.html', 'Espace volontaires', h1, intro, '<div id="espace-volontaires"></div>', [], lecture_page=[h1, intro], jeu_id='volontaires',
-                           extra_js={"AGENDA_URL": AGENDA_URL, "AGENDA_THEMES": THEMES_AGENDA}, script='<script src="agenda.js"></script>', noindex=True)
+                           extra_js={"AGENDA_URL": AGENDA_URL, "AGENDA_THEMES": THEMES_AGENDA, "AGENDA_DUREES": DUREES_AGENDA}, script='<script src="agenda.js"></script>', noindex=True)
 
 # ---------------- diplômes à imprimer
 def taille_ko(f): return round(os.path.getsize(os.path.join(R, 'diplomes', f)) / 1024)

@@ -4,6 +4,22 @@
   'use strict';
   var URL_AGENDA = window.AGENDA_URL || '';
   var THEMES = window.AGENDA_THEMES || {};
+  var DUREES = window.AGENDA_DUREES || {};
+  var OUVERTURE = '10:00', FERMETURE = '17:00';
+  function enMinutes(hm) { var p = String(hm || '').split(':'); return Number(p[0]) * 60 + Number(p[1] || 0); }
+  function versHeure(m) { return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2); }
+  function hLisible(m) { var h = Math.floor(m / 60), r = m % 60; return h + ' h' + (r ? ' ' + ('0' + r).slice(-2) : ''); }
+  // Message d’erreur si l’horaire sort de 10 h – 17 h (ou rien si c’est bon).
+  function horairesInvalides(deb, fin, theme) {
+    var a = enMinutes(deb), b = enMinutes(fin);
+    if (!(b > a)) return 'L’heure de fin doit être après l’heure de début.';
+    if (a < enMinutes(OUVERTURE) || b > enMinutes(FERMETURE)) {
+      var d = DUREES[theme];
+      return 'Les volontaires sont disponibles entre 10 h et 17 h.' + (d ? ' L’atelier « ' + THEMES[theme] + ' » dure environ ' + hLisible(d) + ' : il doit commencer au plus tard à ' + hLisible(enMinutes(FERMETURE) - d) + '.' : '');
+    }
+    if (theme && DUREES[theme] && b - a < DUREES[theme]) return 'L’atelier « ' + THEMES[theme] + ' » dure environ ' + hLisible(DUREES[theme]) + ' : prévoyez un créneau assez long.';
+    return '';
+  }
   var jourF = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Paris' });
   var heureF = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
   var moisF = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric', timeZone: 'Europe/Paris' });
@@ -335,7 +351,7 @@
     function champ(id, label, input) { input.id = id; return el('p', { class: 'champ' }, [el('label', { for: id, text: label }), input]); }
     function selectThemes(id, val) {
       var s = el('select', { id: id });
-      Object.keys(THEMES).forEach(function (k) { s.appendChild(el('option', { value: k, text: THEMES[k], selected: k === val })); });
+      Object.keys(THEMES).forEach(function (k) { s.appendChild(el('option', { value: k, text: THEMES[k] + (DUREES[k] ? ' (environ ' + hLisible(DUREES[k]) + ')' : ''), selected: k === val })); });
       return s;
     }
     function themeDepuisTexte(t) { var k = Object.keys(THEMES).filter(function (x) { return t && t.indexOf(THEMES[x]) >= 0; }); return k[0] || 'arnaques'; }
@@ -392,7 +408,7 @@
       var f = el('form', { class: 'form-agenda v-accepter', novalidate: true });
       var dispo = d.dispos.filter(function (o) { return o.demande === x['Référence']; })[0];
       f.appendChild(el('h4', { text: 'Mettre l’atelier à l’agenda' }));
-      var iDate = el('input', { type: 'date', required: true }), iDeb = el('input', { type: 'time', value: '14:00', required: true }), iFin = el('input', { type: 'time', value: '15:30', required: true });
+      var iDate = el('input', { type: 'date', required: true }), iDeb = el('input', { type: 'time', value: '14:00', min: OUVERTURE, max: FERMETURE, required: true }), iFin = el('input', { type: 'time', value: '16:00', min: OUVERTURE, max: FERMETURE, required: true });
       if (dispo) {
         f.appendChild(el('p', { text: 'Créneau demandé : ' + plage(dispo) + '. Laissez la date vide pour le garder, ou choisissez une autre date.' }));
         iDate.required = false;
@@ -401,6 +417,8 @@
       f.appendChild(el('div', { class: 'champs-ligne' }, [champ('a-deb-' + x['Référence'], 'Début', iDeb), champ('a-fin-' + x['Référence'], 'Fin', iFin)]));
       var sTheme = selectThemes('a-theme-' + x['Référence'], themeDepuisTexte(x['Ateliers souhaités']));
       f.appendChild(champ('a-theme-' + x['Référence'], 'Atelier', sTheme));
+      function caler() { var dd = DUREES[sTheme.value] || 90; iFin.value = versHeure(Math.min(enMinutes(iDeb.value) + dd, 24 * 60 - 1)); }
+      sTheme.addEventListener('change', caler); iDeb.addEventListener('change', caler); caler();
       var iLieu = el('input', { type: 'text', value: x.Lieu || '' });
       f.appendChild(champ('a-lieu-' + x['Référence'], 'Lieu (adresse)', iLieu));
       var cPub = el('input', { type: 'checkbox', id: 'a-pub-' + x['Référence'] });
@@ -411,6 +429,10 @@
       f.addEventListener('submit', function (e) {
         e.preventDefault();
         if (!dispo && !iDate.value) { iDate.setAttribute('aria-invalid', 'true'); focus(iDate); return; }
+        if (!dispo || iDate.value) { var pb = horairesInvalides(iDeb.value, iFin.value, sTheme.value); if (pb) { toast(pb); iDeb.setAttribute('aria-invalid', 'true'); focus(iDeb); return; } }
+        else if (dispo && DUREES[sTheme.value] && (new Date(dispo.fin) - new Date(dispo.debut)) / 60000 < DUREES[sTheme.value]) {
+          toast('Ce créneau est plus court que l’atelier « ' + THEMES[sTheme.value] + ' » (environ ' + hLisible(DUREES[sTheme.value]) + ') : choisissez une date et des horaires.'); focus(iDate); return;
+        }
         var b = f.querySelector('button[type=submit]'); b.disabled = true; b.textContent = 'Enregistrement…';
         action({ action: 'v-accepter', ref: x['Référence'], creneau: dispo ? dispo.id : '', date: iDate.value, debut: iDeb.value, fin: iFin.value,
           theme: sTheme.value, lieu: iLieu.value, commune: x.Commune, public: cPub.checked, inviter: cInv.checked })
@@ -425,21 +447,35 @@
       p.appendChild(el('h2', { text: 'Créneaux où l’équipe peut animer' }));
       p.appendChild(el('p', { text: 'Ces créneaux apparaissent sur la page publique « Agenda » : les partenaires peuvent les demander. Vous pouvez aussi créer dans Google Agenda un événement dont le titre commence par « Disponible ».' }));
       var f = el('form', { class: 'form-agenda', novalidate: true });
-      var iDate = el('input', { type: 'date', required: true }), iDeb = el('input', { type: 'time', value: '14:00' }), iFin = el('input', { type: 'time', value: '16:00' });
+      var iDate = el('input', { type: 'date', required: true }), iDeb = el('input', { type: 'time', value: '10:30', min: OUVERTURE, max: FERMETURE }), iFin = el('input', { type: 'time', value: '12:30', min: OUVERTURE, max: FERMETURE });
+      var PRESETS = { matin: [['10:30', '12:30']], aprem: [['14:00', '16:00']], journee: [['10:30', '12:30'], ['14:00', '16:00']], autre: null };
+      var iPreset = el('select', null, [['journee', 'Matin et après-midi (10 h 30 – 12 h 30 et 14 h – 16 h)'], ['matin', 'Matin (10 h 30 – 12 h 30)'], ['aprem', 'Après-midi (14 h – 16 h)'], ['autre', 'Autre horaire']].map(function (o) { return el('option', { value: o[0], text: o[1] }); }));
+      var ligneHeures;
+      iPreset.addEventListener('change', function () { ligneHeures.hidden = iPreset.value !== 'autre'; });
       var iRep = el('select', null, [0, 1, 2, 3, 5, 7, 11].map(function (n) { return el('option', { value: String(n), text: n ? 'Pendant ' + (n + 1) + ' semaines (même jour, même heure)' : 'Une seule fois' }); }));
       var iSect = el('input', { type: 'text', placeholder: 'Par exemple : Argenteuil et alentours' });
       f.appendChild(el('h3', { text: 'Ajouter une disponibilité' }));
       f.appendChild(champ('n-date', 'Date', iDate));
-      f.appendChild(el('div', { class: 'champs-ligne' }, [champ('n-deb', 'De', iDeb), champ('n-fin', 'À', iFin)]));
+      f.appendChild(champ('n-preset', 'Horaires', iPreset));
+      ligneHeures = el('div', { class: 'champs-ligne', hidden: true }, [champ('n-deb', 'De', iDeb), champ('n-fin', 'À', iFin)]);
+      f.appendChild(ligneHeures);
+      f.appendChild(el('p', { class: 'petit', text: 'Les ateliers durent de ' + hLisible(Math.min.apply(null, Object.keys(DUREES).map(function (k) { return DUREES[k]; }).concat([90]))) + ' à ' + hLisible(Math.max.apply(null, Object.keys(DUREES).map(function (k) { return DUREES[k]; }).concat([90]))) + ', jeux compris, et doivent finir avant 17 h. Un créneau de 2 h convient à tous les ateliers.' }));
       f.appendChild(champ('n-rep', 'Répéter', iRep));
       f.appendChild(champ('n-sect', 'Secteur (facultatif, affiché aux partenaires)', iSect));
       f.appendChild(el('button', { class: 'btn btn-principal', type: 'submit', text: 'Ajouter' }));
       f.addEventListener('submit', function (e) {
         e.preventDefault();
         if (!iDate.value) { iDate.setAttribute('aria-invalid', 'true'); focus(iDate); return; }
-        action({ action: 'v-dispo', date: iDate.value, debut: iDeb.value, fin: iFin.value, repeter: iRep.value, secteur: iSect.value })
-          .then(function (r) { if (!r.ok) throw r; ouvrir(r.crees > 1 ? r.crees + ' créneaux ajoutés.' : 'Créneau ajouté.'); })
-          .catch(function () { toast('L’ajout a échoué. Vérifiez la date et les heures.'); });
+        var plages = PRESETS[iPreset.value] || [[iDeb.value, iFin.value]];
+        for (var k = 0; k < plages.length; k++) { var pb = horairesInvalides(plages[k][0], plages[k][1]); if (pb) { toast(pb); focus(iDeb); return; } }
+        var n = Number(iRep.value), creneaux = [];
+        for (var w = 0; w <= n; w++) plages.forEach(function (pl) {
+          var d0 = new Date(iDate.value + 'T12:00:00Z'); d0.setUTCDate(d0.getUTCDate() + 7 * w);
+          creneaux.push({ date: d0.toISOString().slice(0, 10), debut: pl[0], fin: pl[1] });
+        });
+        action({ action: 'v-dispo', creneaux: creneaux, secteur: iSect.value })
+          .then(function (r) { if (!r.ok) throw r; ouvrir((r.crees > 1 ? r.crees + ' créneaux ajoutés.' : r.crees ? 'Créneau ajouté.' : 'Aucun créneau ajouté.') + (r.deja ? ' ' + r.deja + ' existaient déjà.' : '')); })
+          .catch(function (r) { toast(r && r.erreur === 'horaires' ? 'Les créneaux doivent être entre 10 h et 17 h.' : 'L’ajout a échoué. Vérifiez la date et les heures.'); });
       });
       p.appendChild(f);
       var futurs = d.dispos.filter(function (x) { return new Date(x.fin) > new Date(); });
@@ -481,9 +517,11 @@
       // Ajouter un atelier sans demande (par exemple, organisé par téléphone).
       var f = el('form', { class: 'form-agenda', novalidate: true });
       f.appendChild(el('h3', { text: 'Ajouter un atelier (sans demande en ligne)' }));
-      var iDate = el('input', { type: 'date', required: true }), iDeb = el('input', { type: 'time', value: '14:00' }), iFin = el('input', { type: 'time', value: '15:30' });
+      var iDate = el('input', { type: 'date', required: true }), iDeb = el('input', { type: 'time', value: '14:00', min: OUVERTURE, max: FERMETURE }), iFin = el('input', { type: 'time', value: '16:00', min: OUVERTURE, max: FERMETURE });
       var iStruct = el('input', { type: 'text' }), iCom = el('input', { type: 'text' }), iLieu = el('input', { type: 'text' });
       var sT = selectThemes('w-theme', 'arnaques'); var cPub = el('input', { type: 'checkbox', id: 'w-pub' });
+      function caler2() { var dd = DUREES[sT.value] || 90; iFin.value = versHeure(Math.min(enMinutes(iDeb.value) + dd, 24 * 60 - 1)); }
+      sT.addEventListener('change', caler2); iDeb.addEventListener('change', caler2); caler2();
       f.appendChild(champ('w-date', 'Date', iDate));
       f.appendChild(el('div', { class: 'champs-ligne' }, [champ('w-deb', 'Début', iDeb), champ('w-fin', 'Fin', iFin)]));
       f.appendChild(champ('w-theme', 'Atelier', sT));
@@ -495,6 +533,7 @@
       f.addEventListener('submit', function (e) {
         e.preventDefault();
         if (!iDate.value) { iDate.setAttribute('aria-invalid', 'true'); focus(iDate); return; }
+        var pb2 = horairesInvalides(iDeb.value, iFin.value, sT.value); if (pb2) { toast(pb2); focus(iDeb); return; }
         action({ action: 'v-atelier', date: iDate.value, debut: iDeb.value, fin: iFin.value, theme: sT.value, structure: iStruct.value, commune: iCom.value, lieu: iLieu.value, public: cPub.checked })
           .then(function (r) { if (!r.ok) throw r; ouvrir('Atelier ajouté à l’agenda Google.'); })
           .catch(function () { toast('L’ajout a échoué. Vérifiez la date et les heures.'); });
