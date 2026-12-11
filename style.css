@@ -641,3 +641,70 @@ footer .droits, .diapo-droits { font-size: .8em; color: #4A5568; }
 .visionneuse.plein.souris .diapo-commandes, .visionneuse.plein .diapo-commandes:focus-within { pointer-events: auto; }
 main:has(.deroule) { max-width: 1180px; }
 .deroule-diapo strong { display: block; }
+
+/* ---------- Envoyer à un proche ---------- */
+.partage { margin: 2rem 0 1rem; padding: 1rem 1.2rem; border: 2px dashed var(--orange, #F39200); border-radius: 14px; background: #fffaf2; }
+.partage h2 { margin-top: 0; font-size: 1.25em; }
+.partage-liens { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .8rem; }
+.partage-liens[hidden] { display: none; }
+
+/* ---------- La question du jour ---------- */
+.qdj { margin-bottom: 1.5rem; }
+.qdj h2 { margin-top: 0; }
+.qdj h2::before { content: "❓ "; }
+.qdj-texte { font-size: 1.2em; font-weight: 600; }
+.qdj-demain { font-style: italic; }
+@media print { .partage { display: none; } }
+
+/* ---------- Agenda, demande d'atelier, espace volontaires ---------- */
+.form-agenda fieldset { border: 2px solid #f1d3a8; border-radius: 12px; padding: .8rem 1rem 1rem; margin: 0 0 1rem; }
+.form-agenda legend { font-weight: 700; padding: 0 .4rem; }
+.form-agenda .champ { display: flex; flex-direction: column; gap: .3rem; margin: .7rem 0; }
+.form-agenda .champ label { font-weight: 600; }
+.form-agenda input[type=text], .form-agenda input[type=email], .form-agenda input[type=tel], .form-agenda input[type=password],
+.form-agenda input[type=date], .form-agenda input[type=time], .form-agenda select, .form-agenda textarea {
+  font: inherit; padding: .55rem .7rem; border: 2px solid #8a6a45; border-radius: 10px; background: #fff; color: #1F2A44; max-width: 34rem; }
+.form-agenda [aria-invalid=true] { border-color: #B42318; box-shadow: 0 0 0 3px #fde2e0; }
+.form-agenda .aide { font-size: .92em; color: #5b4a3a; }
+.form-agenda .case { display: flex; gap: .6rem; align-items: flex-start; margin: .5rem 0; }
+.form-agenda .case input { width: 1.4rem; height: 1.4rem; margin-top: .15rem; flex: none; }
+.form-agenda .groupe-cases { border-style: dashed; }
+.champs-ligne { display: flex; gap: 1rem; flex-wrap: wrap; }
+.piege { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.petit { font-size: .92em; }
+.agenda-calendrier { margin-bottom: 1rem; }
+.cal-entete { display: flex; align-items: center; justify-content: space-between; gap: .5rem; max-width: 38rem; }
+.cal-titre { margin: 0; }
+.cal-grille { display: grid; gap: 4px; max-width: 38rem; margin: .5rem 0; }
+.cal-ligne { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-jour-nom { text-align: center; font-weight: 700; font-size: .9em; }
+.cal-case { min-height: 3.2rem; border-radius: 8px; background: #fff; border: 1px solid #f1d3a8; display: flex; align-items: center; justify-content: center; }
+.cal-case.vide { background: transparent; border: 0; }
+.cal-case .cal-num { font-weight: 600; }
+.cal-bouton { width: 100%; height: 100%; min-height: 3.2rem; border-radius: 8px; border: 2px solid #1d7a3a; background: #e3f5e8; color: #14532d; font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.cal-bouton.demande { border-color: #8a6a45; background: #f5ece0; color: #5b4a3a; }
+.cal-bouton:focus-visible { outline: 4px solid #1F2A44; outline-offset: 2px; }
+.cal-info { font-size: .8em; }
+.cal-legende { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+.pastille { display: inline-block; width: 1rem; height: 1rem; border-radius: 4px; border: 2px solid #1d7a3a; background: #e3f5e8; }
+.pastille.demande { border-color: #8a6a45; background: #f5ece0; }
+.liste-creneaux { list-style: none; padding: 0; }
+.liste-creneaux li { padding: .5rem 0; border-bottom: 1px solid #f1d3a8; display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.liste-ateliers { list-style: none; padding: 0; display: grid; gap: .8rem; }
+.carte-atelier { background: #fff; border: 2px solid #f1d3a8; border-radius: 14px; padding: .8rem 1rem; }
+.carte-atelier p { margin: .3rem 0; }
+.carte-atelier .quand { font-weight: 700; color: #B45309; }
+.carte-atelier .quoi { font-weight: 700; font-size: 1.08em; }
+.etapes li { margin: .4rem 0; }
+.prochains { margin-top: 1.5rem; }
+.v-barre { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.v-onglets { display: flex; flex-wrap: wrap; gap: .4rem; border-bottom: 3px solid #F39200; margin-bottom: 1rem; }
+.v-onglet { font: inherit; font-weight: 700; padding: .6rem 1rem; border: 2px solid #f1d3a8; border-bottom: 0; border-radius: 10px 10px 0 0; background: #fff; color: #1F2A44; cursor: pointer; }
+.v-onglet[aria-selected=true] { background: #F39200; border-color: #F39200; color: #1F2A44; }
+.v-onglet:focus-visible { outline: 4px solid #1F2A44; outline-offset: 2px; }
+.v-infos { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; }
+.v-infos dt { font-weight: 700; }
+.v-infos dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.v-demande.statut-nouvelle { border-left: 6px solid #F39200; }
+.v-accepter { margin-top: 1rem; }
+@media (max-width: 560px) { .v-infos { grid-template-columns: 1fr; } .cal-case, .cal-bouton { min-height: 2.6rem; } }

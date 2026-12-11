@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from modules import *
 import diaporamas as DIAPOS
 STATS_URL = os.environ.get("STATS_URL_TEST", STATS_URL)
+AGENDA_URL = os.environ.get("AGENDA_URL_TEST", AGENDA_URL)
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VOIX = os.environ.get('PIPER_VOIX', os.path.join(R, 'outils', 'voix'))
@@ -203,11 +204,11 @@ PIED = '''<footer>
   </div>
   <p>Proposé par les volontaires en service civique d’Unis-Cité (Val-d’Oise). Gratuit, sans inscription, sans cookie. Statistiques anonymes pour améliorer nos ateliers : <a href="accessibilite.html#statistiques">en savoir plus</a>.</p>
   <p class="droits">© 2026 Unis-Cité Val-d’Oise. Tous droits réservés. Les jeux, les diaporamas et le code de ce site ne peuvent pas être copiés ni réutilisés sans notre autorisation écrite : <a href="droits.html">droits d’auteur</a>.</p>
-  <nav aria-label="Liens utiles"><a href="index.html">Accueil</a> <a href="numeros.html">Numéros utiles</a> <a href="diaporamas.html">Diaporamas</a> <a href="diplomes.html">Diplômes</a> <a href="atelier.html">Mode atelier</a> <a href="accessibilite.html">Accessibilité et réglages</a> <a href="droits.html">Mentions légales</a></nav>
+  <nav aria-label="Liens utiles"><a href="index.html">Accueil</a> <a href="numeros.html">Numéros utiles</a> <a href="diaporamas.html">Diaporamas</a> <a href="diplomes.html">Diplômes</a> <a href="organiser.html">Organiser un atelier</a> <a href="agenda.html">Agenda</a> <a href="atelier.html">Mode atelier</a> <a href="accessibilite.html">Accessibilité et réglages</a> <a href="droits.html">Mentions légales</a></nav>
 </footer>'''
 
 PAGES = []
-def page(fichier, titre, h1, intro, corps, phrases, script='', jeu=False, lecture_page=None, jeu_id='accueil', extra_js=None):
+def page(fichier, titre, h1, intro, corps, phrases, script='', jeu=False, lecture_page=None, jeu_id='accueil', extra_js=None, noindex=False):
     phrases = list(phrases) + phrases_T() + [h1, intro] + (lecture_page or [])
     manifeste = {}
     for p in phrases:
@@ -229,6 +230,7 @@ def page(fichier, titre, h1, intro, corps, phrases, script='', jeu=False, lectur
 <title>{esc(titre)} – Jeux de prévention Unis-Cité</title>
 <meta name="description" content="Petits jeux pour apprendre à éviter les arnaques, les chutes et les pièges du numérique. Proposés par les volontaires Unis-Cité du Val-d’Oise.">
 <meta name="theme-color" content="#F39200">
+{'<meta name="robots" content="noindex, nofollow">' if noindex else ''}
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/icone-192.png">
 <link rel="apple-touch-icon" href="img/icone-180.png">
@@ -332,7 +334,7 @@ for t in THEMES:
         h1 = f"{m['emoji']} {m['titre']}"
         lp = [h1, m['intro']]
         tous['m-' + m['id']] = page(f"m-{m['id']}.html", m['titre'], h1, m['intro'], '', phrases, jeu=True, lecture_page=lp, jeu_id=m['id'],
-            extra_js={"MODULE": d, "NIVEAUX": NIVEAUX, "THEME_PAGE": f"{t['id']}.html", "DIPLOME": DIPLOME_DU_THEME.get(t['id'], 'prevention'),
+            extra_js={"MODULE": d, "NIVEAUX": NIVEAUX, "THEME_PAGE": f"{t['id']}.html", "PARTAGE": m['titre'], "DIPLOME": DIPLOME_DU_THEME.get(t['id'], 'prevention'),
                       "SUIVANT": ({"href": f"m-{suivant['id']}.html", "titre": suivant['titre']} if suivant else None)})
 
 # ---------------- questions de départ et d'arrivée des diaporamas (une page par diaporama)
@@ -360,7 +362,7 @@ for t in THEMES:
     h1 = f"{t['emoji']} {t['titre']}"
     intro = f"{t['sous']}. Choisissez un module : chacun dure 2 à 4 minutes, et se valide avec 6 bonnes réponses sur 10."
     lp = [h1, intro] + [f"{m['titre']} : {m['intro']}" for m in t['modules']]
-    tous['t-' + t['id']] = page(f"{t['id']}.html", t['titre'], h1, intro, corps, lp, lecture_page=lp, jeu_id=t['id'])
+    tous['t-' + t['id']] = page(f"{t['id']}.html", t['titre'], h1, intro, corps, lp, lecture_page=lp, jeu_id=t['id'], extra_js={"PARTAGE": t['titre']})
 
 # ---------------- accueil
 cartes = ''.join(
@@ -372,10 +374,24 @@ corps = (f'<nav class="jeux" aria-label="Choisir un thème">{cartes}</nav><p cla
          '<a class="carte-jeu carte-ligne" href="accessibilite.html#installer"><span aria-hidden="true">📲</span><strong>Installer sur mon téléphone</strong></a>'
          '<a class="carte-jeu carte-ligne" href="diaporamas.html"><span aria-hidden="true">🖼️</span><strong>Revoir les diaporamas des ateliers</strong></a>'
          '<a class="carte-jeu carte-ligne" href="diplomes.html"><span aria-hidden="true">🎓</span><strong>Diplômes à imprimer</strong></a>'
-         '<a class="carte-jeu carte-ligne" href="atelier.html"><span aria-hidden="true">📽️</span><strong>Mode atelier (volontaires)</strong></a></div>')
+         '<a class="carte-jeu carte-ligne" href="agenda.html"><span aria-hidden="true">📅</span><strong>Agenda des ateliers</strong></a>'
+         '<a class="carte-jeu carte-ligne" href="organiser.html"><span aria-hidden="true">🤝</span><strong>Organiser un atelier (CCAS, mairies, résidences)</strong></a>'
+         '<a class="carte-jeu carte-ligne" href="atelier.html"><span aria-hidden="true">📽️</span><strong>Mode atelier (volontaires)</strong></a></div>'
+         '<section class="prochains" id="prochains-ateliers" hidden></section>')
 h1, intro = "Bienvenue !", "Des petits jeux pour réviser ce qu’on a vu pendant les ateliers. Choisissez un thème : chaque module dure quelques minutes, sans chrono, et vos modules validés sont gardés sur cet appareil."
 lp = [h1, intro, "Choisissez un thème :"] + [f"{t['titre']} : {t['sous']}." for t in THEMES] + [astuce]
-tous['index'] = page('index.html', 'Accueil', h1, intro, corps, lp, lecture_page=lp)
+# La question du jour : une phrase vrai/faux tirée des modules (la même pour tout le monde, chaque jour).
+QDJ = []
+for t in THEMES:
+    for m in t['modules']:
+        if m['type'] != 'quiz': continue
+        for q in m.get('questions', []):
+            if q.get('reponse') in ('vrai', 'faux') and q.get('texte') and not q.get('action'):
+                QDJ.append({"texte": q['texte'], "reponse": q['reponse'], "explication": q['explication'], "facile": q.get('facile'),
+                            "stat": q['stat'], "module": m['id'], "titre": m['titre']})
+corps = '<section class="question qdj" id="question-du-jour" aria-labelledby="qdj-h" hidden></section>' + corps
+qdj_phrases = [x for q in QDJ for x in (q['texte'], q['explication'], q['facile']) if x] + ['Vrai', 'Faux']
+tous['index'] = page('index.html', 'Accueil', h1, intro, corps, lp + qdj_phrases, lecture_page=lp, extra_js={"QDJ": QDJ, "PARTAGE": "Jeux de prévention Unis-Cité", "AGENDA_URL": AGENDA_URL}, script='<script src="agenda.js"></script>')
 
 # ---------------- mode atelier
 liste = ''.join(f'<h2>{t["emoji"]} {esc(t["titre"])}</h2><div class="modules">' + ''.join(
@@ -393,12 +409,93 @@ liens_deroules = '<ul class="liens-deroules">' + ''.join(
 liens_diapos = '<div class="modules">' + ''.join(
     f'<a class="carte-jeu carte-module" href="diapo-{d["id"]}.html"><span class="emoji" aria-hidden="true">{d["emoji"]}</span><span class="infos"><strong>▶ {esc(d["titre"])}</strong><span class="duree">{esc(d["sous"])}</span></span></a>'
     for d in DIAPOS.DECKS) + '</div>'
-corps = (f'<h2>🖼️ Les diaporamas</h2><p>{aide_diapos}</p>{liens_diapos}'
-         f'<h2>🖨️ Les déroulés de l’animateur</h2><p>Pour préparer l’atelier : chaque diapo avec l’heure prévue et ce qu’il faut dire. Pratique pour une première animation.</p>{liens_deroules}'
+corps = ('<p class="retour info">🔐 Agenda, demandes des partenaires et disponibilités : <a href="volontaires.html">l’espace volontaires</a>.</p>'
+         f'<h2>🖼️ Les diaporamas</h2><p>{aide_diapos}</p>{liens_diapos}'
+         f'<h2 id="deroules">🖨️ Les déroulés de l’animateur</h2><p>Pour préparer l’atelier : chaque diapo avec l’heure prévue et ce qu’il faut dire. Pratique pour une première animation.</p>{liens_deroules}'
          '<h2>🎓 Les diplômes</h2><p>À la fin de l’atelier, imprimez les diplômes et remplissez-les à la main. <a href="diplomes.html">Voir les diplômes à imprimer</a>.</p>'
          f'<h2>🎮 Projeter un module seul</h2><p>{aide_atelier}</p>{liste}')
 h1, intro = "📽️ Mode atelier", "Pour les volontaires en service civique : projetez un module sur grand écran et jouez avec tout le groupe."
 tous['atelier'] = page('atelier.html', 'Mode atelier', h1, intro, corps, [aide_atelier, aide_diapos], lecture_page=[h1, intro, aide_diapos, aide_atelier], jeu_id='atelier')
+
+# ---------------- partenaires : organiser un atelier, agenda public, espace volontaires
+THEMES_AGENDA = {"arnaques": "Les arnaques : ne vous faites pas avoir !", "chutes": "Prévention des chutes : restons debout !",
+                 "ia": "L’intelligence artificielle : mode d’emploi", "urgences": "Urgences et maison : les bons réflexes",
+                 "numerique": "Premiers pas sur le téléphone, la tablette ou l’ordinateur", "autre": "Autre thème, à définir ensemble"}
+def _duree(d):
+    a, b = DIAPOS.duree_atelier(d, {m['id']: m for m in TOUS_MODULES})
+    m = int(round(a / 15.0) * 15)
+    return f"{m // 60} h {m % 60:02d}".replace(' h 00', ' h') if m >= 60 else f"{m} min"
+cartes_ateliers = ''.join(
+    f'<li class="carte-atelier"><p class="quoi">{d["emoji"]} {esc(d["titre"])}</p><p>{esc(d["sous"])}</p>'
+    f'<p class="petit">Environ {_duree(d)}, jeux compris.</p><p><a href="diapo-{d["id"]}.html">Voir le diaporama</a></p></li>' for d in DIAPOS.DECKS)
+ORG = [
+ ("Pour qui ?", "Pour les CCAS, les mairies, les résidences autonomie, les EHPAD, les clubs, les centres sociaux, les médiathèques et les associations du Val-d’Oise qui accueillent des personnes âgées."),
+ ("Comment se passe un atelier ?", "Deux volontaires animent l’atelier, pour un groupe de 6 à 15 personnes. On part de situations de tous les jours, on joue ensemble sur grand écran, on vote à main levée, et chacun repart avec un diplôme et un marque-page avec les numéros utiles. Pas besoin de savoir se servir d’un ordinateur."),
+ ("Combien ça coûte ?", "Rien : les ateliers sont gratuits. Ils sont animés par des volontaires en service civique d’Unis-Cité."),
+ ("De quoi avons-nous besoin ?", "Une salle avec des chaises, une prise électrique, et si possible un vidéoprojecteur ou une grande télévision avec une prise HDMI. Internet est pratique, mais pas obligatoire : les jeux marchent aussi hors connexion. Dites-nous ce que vous avez dans le formulaire."),
+ ("Et après l’atelier ?", "Les participants peuvent rejouer chez eux, gratuitement et sans inscription, sur ce site. Une affiche avec un QR code peut rester dans vos locaux."),
+]
+corps = (f'<p><a class="btn btn-principal" href="agenda.html#form-demande-titre">📅 Voir nos disponibilités et demander un atelier</a></p>'
+         + ''.join(f'<h2>{esc(a)}</h2><p>{esc(b)}</p>' for a, b in ORG)
+         + f'<h2>Les ateliers proposés</h2><ul class="liste-ateliers">{cartes_ateliers}</ul>'
+         '<p>Un autre sujet vous intéresse (premiers pas sur le téléphone, les démarches en ligne, les messageries…) ? Dites-le-nous dans la demande : on en parle ensemble.</p>'
+         '<h2>Comment demander un atelier ?</h2><ol class="etapes"><li>Regardez nos créneaux libres dans l’agenda.</li><li>Choisissez un créneau, ou proposez vos dates, et remplissez la demande (2 minutes).</li><li>Un volontaire vous recontacte pour tout caler avec vous. L’atelier arrive dans votre agenda.</li></ol>'
+         '<p><a class="btn btn-principal" href="agenda.html#form-demande-titre">📝 Faire une demande</a> <a class="btn" href="diplomes/Affiche-jeux-prevention.pdf">📄 L’affiche à imprimer (PDF)</a></p>'
+         '<h2>Nous contacter</h2><p>Unis-Cité Val-d’Oise, 22 rue de la Voie des Bans, 95100 Argenteuil. E-mail : <a href="mailto:prevuc95@gmail.com">prevuc95@gmail.com</a>.</p>')
+h1, intro = "🤝 Organiser un atelier", "Les volontaires en service civique d’Unis-Cité viennent animer gratuitement chez vous des ateliers de prévention pour les seniors : arnaques, chutes, intelligence artificielle, urgences à la maison."
+lp = [h1, intro] + [x for ab in ORG for x in ab]
+tous['organiser'] = page('organiser.html', 'Organiser un atelier', h1, intro, corps, lp, lecture_page=lp, jeu_id='organiser', extra_js={"PARTAGE": "Organiser un atelier de prévention seniors"})
+
+types_struct = ['CCAS', 'Mairie', 'Résidence autonomie ou EHPAD', 'Association', 'Centre social', 'Médiathèque', 'Autre']
+def _champ(id_, label, inp, aide=''):
+    return f'<p class="champ"><label for="{id_}">{label}</label>{f"<span class=\"aide\" id=\"{id_}-aide\">{aide}</span>" if aide else ""}{inp}</p>'
+cases_themes = ''.join(f'<p class="case"><input type="checkbox" name="theme" id="t-{k}" value="{k}"><label for="t-{k}">{esc(v)}</label></p>' for k, v in THEMES_AGENDA.items())
+cases_equip = ''.join(f'<p class="case"><input type="checkbox" name="equipement" id="e-{i}" value="{esc(v)}"><label for="e-{i}">{esc(v)}</label></p>'
+                      for i, v in enumerate(['Vidéoprojecteur ou grande télévision', 'Prise HDMI', 'Connexion internet (wifi)', 'Micro']))
+RGPD_FORM = ("Vos coordonnées servent seulement à organiser l’atelier avec vous. Elles sont lues par les volontaires et l’équipe Unis-Cité Val-d’Oise, "
+             "gardées dans un fichier du compte Google d’Unis-Cité Val-d’Oise, et effacées 3 ans après votre demande. "
+             "Vous pouvez demander à les voir, les corriger ou les effacer : prevuc95@gmail.com ou dpo@uniscite.fr. Plus d’informations : mentions légales.")
+form = (
+ '<h2 id="form-demande-titre">📝 Demander un atelier</h2>'
+ '<form id="form-demande" class="question form-agenda" novalidate>'
+ '<div id="form-erreurs" class="retour mauvais" tabindex="-1" hidden></div>'
+ '<p class="petit">Les champs marqués d’une étoile (*) sont obligatoires.</p>'
+ '<fieldset><legend>Votre structure</legend>'
+ + _champ('d-structure', 'Nom de la structure *', '<input id="d-structure" type="text" autocomplete="organization" required maxlength="120">')
+ + _champ('d-type', 'Type de structure *', '<select id="d-type" required><option value="">Choisir…</option>' + ''.join(f'<option>{esc(t)}</option>' for t in types_struct) + '</select>')
+ + _champ('d-commune', 'Commune *', '<input id="d-commune" type="text" autocomplete="address-level2" required maxlength="80">')
+ + _champ('d-contact', 'Personne à contacter (prénom et nom) *', '<input id="d-contact" type="text" autocomplete="name" required maxlength="100">')
+ + _champ('d-email', 'E-mail *', '<input id="d-email" type="email" autocomplete="email" required maxlength="120">')
+ + _champ('d-tel', 'Téléphone', '<input id="d-tel" type="tel" autocomplete="tel" maxlength="30">')
+ + '</fieldset><fieldset><legend>L’atelier</legend>'
+ '<fieldset class="groupe-cases"><legend>Quel(s) atelier(s) ? *</legend>' + cases_themes + '</fieldset>'
+ + _champ('d-creneau', 'Créneau choisi dans l’agenda', '<select id="d-creneau"><option value="">Je propose mes dates ci-dessous</option></select>')
+ + _champ('d-dates', 'Ou vos dates et horaires possibles', '<textarea id="d-dates" rows="2" maxlength="300" aria-describedby="d-dates-aide"></textarea>', 'Par exemple : les mardis après-midi de février.')
+ + _champ('d-participants', 'Nombre de participants (environ)', '<input id="d-participants" type="text" inputmode="numeric" maxlength="20">')
+ + _champ('d-lieu', 'Adresse de l’atelier', '<input id="d-lieu" type="text" autocomplete="street-address" maxlength="200">')
+ + '<fieldset class="groupe-cases"><legend>Sur place, vous avez…</legend>' + cases_equip + '</fieldset>'
+ + _champ('d-message', 'Un message pour nous (facultatif)', '<textarea id="d-message" rows="3" maxlength="1500"></textarea>')
+ + '<p class="piege" aria-hidden="true"><label for="d-site">Ne pas remplir</label><input id="d-site" type="text" tabindex="-1" autocomplete="off"></p>'
+ + f'<p class="petit" id="d-rgpd">{esc(RGPD_FORM)} <a href="droits.html#donnees">Mentions légales</a>.</p>'
+ '<p class="case"><input type="checkbox" id="d-accord" required aria-describedby="d-rgpd"><label for="d-accord">J’accepte qu’Unis-Cité Val-d’Oise garde ces informations pour organiser l’atelier. *</label></p>'
+ '</fieldset><p><button class="btn btn-principal" type="submit">Envoyer ma demande</button></p></form>')
+corps = ('<p>Les créneaux en vert sont ceux où nos volontaires sont disponibles. Touchez un jour pour voir les horaires, puis « Demander ce créneau ». '
+         'Vous pouvez aussi proposer vos propres dates. <a href="organiser.html">Comment se passe un atelier ?</a></p>'
+         '<h2>🟢 Nos disponibilités</h2><div id="agenda-calendrier" class="agenda-calendrier"></div>'
+         '<h2>🎤 Ateliers ouverts à tous</h2><div id="agenda-ateliers"></div>' + form)
+h1, intro = "📅 Agenda des ateliers", "Pour les CCAS, mairies, résidences et associations : voyez quand nos volontaires sont disponibles, et demandez un atelier gratuit en 2 minutes."
+lp = [h1, intro, "Les créneaux en vert sont ceux où nos volontaires sont disponibles. Touchez un jour pour voir les horaires, puis « Demander ce créneau ». Vous pouvez aussi proposer vos propres dates.", RGPD_FORM,
+      'Merci, votre demande est bien envoyée !', 'Un volontaire vous répond par e-mail ou par téléphone dans les prochains jours.', 'Il manque des informations.', 'Il manque une information.',
+      'Indiquez le nom de votre structure.', 'Choisissez le type de structure.', 'Indiquez la commune.', 'Indiquez le nom de la personne à contacter.',
+      'Indiquez une adresse e-mail valide, par exemple nom@mairie.fr.', 'Choisissez au moins un atelier.', 'Choisissez un créneau dans l’agenda, ou proposez des dates.',
+      'Cochez la case pour accepter que nous gardions vos coordonnées pour organiser l’atelier.', 'Beaucoup de demandes ont été envoyées : réessayez un peu plus tard.',
+      'Certaines informations manquent. Vérifiez le formulaire.', 'La demande n’a pas pu être envoyée. Vérifiez la connexion internet et réessayez.']
+tous['agenda'] = page('agenda.html', 'Agenda des ateliers', h1, intro, corps, lp, lecture_page=lp[:3], jeu_id='agenda',
+                      extra_js={"AGENDA_URL": AGENDA_URL, "AGENDA_THEMES": THEMES_AGENDA, "PARTAGE": "Agenda des ateliers de prévention seniors"}, script='<script src="agenda.js"></script>')
+
+h1, intro = "🔐 Espace volontaires", "Pour l’équipe Unis-Cité Val-d’Oise : les demandes des partenaires, nos disponibilités et les ateliers prévus, reliés à l’agenda Google de l’équipe."
+tous['volontaires'] = page('volontaires.html', 'Espace volontaires', h1, intro, '<div id="espace-volontaires"></div>', [], lecture_page=[h1, intro], jeu_id='volontaires',
+                           extra_js={"AGENDA_URL": AGENDA_URL, "AGENDA_THEMES": THEMES_AGENDA}, script='<script src="agenda.js"></script>', noindex=True)
 
 # ---------------- diplômes à imprimer
 def taille_ko(f): return round(os.path.getsize(os.path.join(R, 'diplomes', f)) / 1024)
@@ -513,7 +610,7 @@ perdu_t, perdu = "Vous avez perdu de l’argent ?", "Appelez tout de suite votre
 corps += f'<h2>{perdu_t}</h2><p>{perdu}</p>'
 h1, intro = "Numéros utiles", "À garder près du téléphone."
 lp = [h1, intro] + [f"{n} : {t}" for n, t in NUMS] + [perdu_t, perdu]
-tous['numeros'] = page('numeros.html', 'Numéros utiles', h1, intro, corps, lp, lecture_page=lp, jeu_id='numeros')
+tous['numeros'] = page('numeros.html', 'Numéros utiles', h1, intro, corps, lp, lecture_page=lp, jeu_id='numeros', extra_js={"PARTAGE": "Les numéros utiles"})
 
 # ---------------- accessibilité et réglages
 ACC = [
@@ -551,9 +648,10 @@ DROITS = [
  ("Demander une autorisation", "Vous êtes une association, une mairie, un CCAS ou un établissement, et vous voulez utiliser ces outils ? Écrivez-nous à prevuc95@gmail.com en expliquant votre projet : nous répondons volontiers."),
  ("Ce qui ne nous appartient pas", "Les logos Unis-Cité et Service civique appartiennent à leurs propriétaires. Les vidéos appartiennent à Cybermalveillance.gouv.fr et à l’Institut national de la consommation : elles sont seulement affichées depuis leur chaîne officielle, ou par un lien vers leur site. La voix « Siwis » de Piper reste sous licence Creative Commons Attribution 4.0, et la police OpenDyslexic sous licence SIL Open Font. Les numéros d’urgence et les règles officielles citées sont des informations publiques."),
  ("Hébergement", "Le site est hébergé par GitHub Pages, un service de GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis. Contact : support.github.com."),
- ("Données personnelles", "Le site ne demande aucune donnée personnelle et n’utilise aucun cookie. Les statistiques sont anonymes : voir la page Accessibilité et réglages. Pour toute question sur vos données, le délégué à la protection des données d’Unis-Cité répond à dpo@uniscite.fr."),
+ ("Données personnelles", "Les jeux ne demandent aucune donnée personnelle et le site n’utilise aucun cookie. Les statistiques sont anonymes : voir la page Accessibilité et réglages. Pour toute question sur vos données, le délégué à la protection des données d’Unis-Cité répond à dpo@uniscite.fr."),
+ ("Demandes d’atelier", "Le formulaire de la page Agenda est le seul endroit où des coordonnées sont demandées : le nom de la structure, la commune, le nom, l’e-mail et le téléphone de la personne à contacter, et les informations sur l’atelier. Responsable : Unis-Cité Val-d’Oise. But : organiser l’atelier avec vous et vous recontacter à son sujet. Base légale : votre accord, donné en cochant la case du formulaire. Qui les lit : les volontaires et l’équipe Unis-Cité Val-d’Oise, et personne d’autre. Où : dans un fichier et un agenda du compte Google d’Unis-Cité Val-d’Oise (Google peut traiter ces données hors de l’Union européenne, dans le cadre du « Data Privacy Framework »). Durée : effacement 3 ans après la demande. Vos droits : voir, corriger, effacer vos données, retirer votre accord ou vous opposer à leur usage, en écrivant à prevuc95@gmail.com ou à dpo@uniscite.fr. Vous pouvez aussi saisir la CNIL (cnil.fr). La page publique Agenda ne montre que nos créneaux libres et les ateliers ouverts à tous : jamais vos coordonnées."),
 ]
-corps = ''.join(f'<h2>{esc(a)}</h2><p>{esc(b)}</p>' for a, b in DROITS)
+corps = ''.join(f'<h2{" id=\"donnees\"" if a == "Demandes d’atelier" else ""}>{esc(a)}</h2><p>{esc(b)}</p>' for a, b in DROITS)
 h1, intro = "© Mentions légales et droits d’auteur", "Qui publie ce site, ce que vous pouvez en faire, et ce qui demande notre accord."
 lp = [h1, intro] + [x for ab in DROITS for x in ab]
 tous['droits'] = page('droits.html', 'Mentions légales et droits d’auteur', h1, intro, corps, lp, lecture_page=lp, jeu_id='droits')
@@ -589,7 +687,7 @@ for f in os.listdir(AUD):
 for f in os.listdir(R):
     if f.endswith('.html') and f not in PAGES: os.remove(os.path.join(R, f)); print('page retirée :', f)
 
-coquille = PAGES + ['style.css', 'app.js', 'manifest.webmanifest', 'img/unis-cite.png', 'img/service-civique.png', 'img/icone-192.png', 'img/icone-512.png',
+coquille = PAGES + ['style.css', 'app.js', 'agenda.js', 'manifest.webmanifest', 'img/unis-cite.png', 'img/service-civique.png', 'img/icone-192.png', 'img/icone-512.png',
                     'fonts/opendyslexic-latin-400-normal.woff2', 'fonts/opendyslexic-latin-700-normal.woff2']
 h = hashlib.sha1()
 for f in sorted(coquille): h.update(open(os.path.join(R, f), 'rb').read())

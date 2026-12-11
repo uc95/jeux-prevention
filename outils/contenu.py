@@ -4,7 +4,23 @@
 
 STATS_URL = "https://script.google.com/macros/s/AKfycbxM2wRbySovp392WQsWbw1XVbSUN-f_F96eNWDMAVYTXHd7f4Xieg6RP2pJLwb0bJOQxw/exec"  # URL de l’application Web Apps Script (outils/stats.gs) ; vide = statistiques désactivées
 
+AGENDA_URL = ""  # URL de l’application Web Apps Script de l’agenda (outils/agenda.gs) ; vide = agenda et formulaire pas encore ouverts
+
 T = {
+    "partageTitre": "Utile pour un proche ?",
+    "partageIntro": "Envoyez cette page à un parent, un voisin ou un ami : c’est gratuit et sans inscription.",
+    "partageBouton": "Envoyer à un proche",
+    "partageChoisir": "Choisissez comment l’envoyer :",
+    "partageSms": "Par SMS",
+    "partageWhatsapp": "Par WhatsApp",
+    "partageMail": "Par e-mail",
+    "partageCopier": "Copier le lien",
+    "partageCopie": "Lien copié ! Vous pouvez le coller dans un message.",
+    "partageMessage": "Je te conseille ce site gratuit pour éviter les pièges :",
+    "partageSujet": "jeux de prévention Unis-Cité",
+    "qdjTitre": "La question du jour",
+    "qdjJouer": "Jouer au module",
+    "qdjDemain": "Une nouvelle question vous attend demain !",
     "atelierQuestion": "Une petite question pour nous aider, c’est anonyme : avez-vous participé à un atelier Unis-Cité ?",
     "atelierOui": "Oui",
     "atelierNon": "Non",

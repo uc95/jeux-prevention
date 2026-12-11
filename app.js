@@ -315,6 +315,95 @@
       if (pasDePistage()) b.disabled = true;
     }
   }
+
+  /* ---------- Envoyer à un proche (partage du jeu ou de la page) ---------- */
+  var ADRESSE_SITE = 'https://uc95.github.io/jeux-prevention/';
+  function lienPartage() {
+    var page = location.pathname.split('/').pop() || 'index.html';
+    return ADRESSE_SITE + (page === 'index.html' ? '' : page) + '?src=partage';
+  }
+  function blocPartage(titre) {
+    var url = lienPartage();
+    var message = T.partageMessage + ' « ' + titre + ' » : ' + url;
+    var zone = el('section', { class: 'partage', 'aria-labelledby': 'partage-titre' });
+    var h = el('h2', { id: 'partage-titre', text: T.partageTitre });
+    var p = el('p', { text: T.partageIntro });
+    var liens = el('div', { class: 'partage-liens', hidden: true });
+    function noter(via) { stat('option', '', 'partage', 0, 0, 'partage-' + via); }
+    var principal = el('button', { class: 'btn btn-principal', type: 'button', 'aria-expanded': 'false' }, [deco('span', { text: '📤 ' }), T.partageBouton]);
+    principal.addEventListener('click', function () {
+      if (navigator.share) {
+        navigator.share({ title: titre, text: T.partageMessage + ' « ' + titre + ' »', url: url })
+          .then(function () { noter('appli'); })
+          .catch(function () { /* annulé : on propose les autres moyens */ ouvrir(); });
+      } else ouvrir();
+    });
+    function ouvrir() {
+      liens.hidden = false; principal.setAttribute('aria-expanded', 'true');
+      focusSur(liens.querySelector('a, button'));
+      aLire([T.partageChoisir, T.partageSms, T.partageWhatsapp, T.partageMail, T.partageCopier]);
+    }
+    var corps = encodeURIComponent(message);
+    var sms = el('a', { class: 'btn', href: 'sms:?&body=' + corps }, [deco('span', { text: '💬 ' }), T.partageSms]);
+    var wa = el('a', { class: 'btn', href: 'https://wa.me/?text=' + corps, target: '_blank', rel: 'noopener' }, [deco('span', { text: '🟢 ' }), T.partageWhatsapp]);
+    var mail = el('a', { class: 'btn', href: 'mailto:?subject=' + encodeURIComponent(titre + ' – ' + T.partageSujet) + '&body=' + corps }, [deco('span', { text: '✉️ ' }), T.partageMail]);
+    sms.addEventListener('click', function () { noter('sms'); });
+    wa.addEventListener('click', function () { noter('whatsapp'); });
+    mail.addEventListener('click', function () { noter('mail'); });
+    var copier = el('button', { class: 'btn', type: 'button' }, [deco('span', { text: '🔗 ' }), T.partageCopier]);
+    copier.addEventListener('click', function () {
+      function ok() { toast(T.partageCopie); annoncer(T.partageCopie); aLire([T.partageCopie]); noter('lien'); }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok, function () { window.prompt(T.partageCopier, url); });
+      else window.prompt(T.partageCopier, url);
+    });
+    [sms, wa, mail, copier].forEach(function (b) { liens.appendChild(b); });
+    zone.appendChild(h); zone.appendChild(p); zone.appendChild(principal); zone.appendChild(liens);
+    return zone;
+  }
+  function ajouterPartage() {
+    if (PROJECTION || !window.PARTAGE) return;
+    var main = document.getElementById('contenu');
+    if (main) main.appendChild(blocPartage(window.PARTAGE));
+  }
+
+  /* ---------- La question du jour (page d'accueil) ---------- */
+  function questionDuJour() {
+    var Q = window.QDJ, zone = document.getElementById('question-du-jour');
+    if (!Q || !Q.length || !zone) return;
+    var d = new Date(), jour = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+    var q = Q[(jour * 7) % Q.length];
+    var titre = el('h2', { id: 'qdj-h', text: T.qdjTitre });
+    var texte = el('p', { class: 'qdj-texte', text: q.texte });
+    var choix = el('div', { class: 'choix' });
+    var retour = el('div', { class: 'qdj-retour' });
+    var boutons = [['vrai', 'Vrai', '✔', 'btn-ok'], ['faux', 'Faux', '✖', 'btn-arnaque']].map(function (c) {
+      var b = el('button', { class: 'btn ' + c[3], type: 'button' }, [deco('span', { class: 'gros', text: c[2] }), c[1]]);
+      b.addEventListener('click', function () {
+        var juste = c[0] === q.reponse;
+        boutons.forEach(function (x, k) {
+          x.disabled = true;
+          if (['vrai', 'faux'][k] === q.reponse) { x.classList.add('bon'); x.appendChild(vh(' (bonne réponse)')); }
+          else if (x === b) { x.classList.add('mauvais'); x.appendChild(vh(' (votre réponse)')); }
+        });
+        son(juste ? 'bon' : 'mauvais');
+        stat('reponse', 'Question du jour : ' + q.stat, juste ? 'juste' : 'faux');
+        var verdict = juste ? T.bravo : T.rate, ex = expl(q);
+        retour.className = 'retour qdj-retour ' + (juste ? 'bon' : 'mauvais');
+        retour.appendChild(el('p', { class: 'verdict', text: verdict }));
+        retour.appendChild(paraExpl(ex));
+        retour.appendChild(el('p', null, [el('a', { class: 'btn', href: 'm-' + q.module + '.html' }, [deco('span', { text: '▶ ' }), T.qdjJouer + ' « ' + q.titre + ' »'])]));
+        retour.appendChild(el('p', { class: 'qdj-demain', text: T.qdjDemain }));
+        focusSur(retour);
+        aLire([verdict, ex, T.qdjDemain]);
+      });
+      choix.appendChild(b);
+      return b;
+    });
+    zone.appendChild(titre); zone.appendChild(texte); zone.appendChild(choix); zone.appendChild(retour);
+    zone.hidden = false;
+    if (window.LECTURE_PAGE) window.LECTURE_PAGE = window.LECTURE_PAGE.concat([T.qdjTitre, q.texte, T.reponseNum.replace('{i}', '1'), 'Vrai', T.reponseNum.replace('{i}', '2'), 'Faux']);
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     majBoutons();
     var b;
@@ -361,6 +450,8 @@
     if ((b = document.getElementById('btn-voix'))) b.addEventListener('click', function () {
       if (enCours) arreter(); else { dire(partiesCourantes); stat('option', '', 'ecouter', 0, 0, 'ecouter'); }
     });
+    questionDuJour();
+    ajouterPartage();
     if (!partiesCourantes.length && window.LECTURE_PAGE) aLire(window.LECTURE_PAGE, false);
     stat('visite');
     if (window.MODULE) { lancerModule(window.MODULE); stat('debut'); }
