@@ -236,7 +236,7 @@ def page(fichier, titre, h1, intro, corps, phrases, script='', jeu=False, lectur
 <link rel="apple-touch-icon" href="img/icone-180.png">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body{" class=\"page-module\"" if jeu else ""}>
 {ENTETE}
 <main id="contenu" tabindex="-1">
 <div id="entete-page">
@@ -367,19 +367,26 @@ for t in THEMES:
 # ---------------- accueil
 cartes = ''.join(
     f'<a class="carte-jeu" href="{t["id"]}.html" data-theme-modules="{",".join(m["id"] for m in t["modules"])}"><span class="emoji" aria-hidden="true">{t["emoji"]}</span>'
-    f'<strong>{esc(t["titre"])}</strong><span class="sous">{esc(t["sous"])}</span><span class="etat">Modules validés : 0</span></a>' for t in THEMES)
+    f'<strong>{esc(t["titre"])}</strong><span class="sous">{esc(t["sous"])}</span><span class="etat">Jeux réussis : 0</span></a>' for t in THEMES)
 astuce = "Astuce : le bouton Écouter lit la page à voix haute. Le bouton Réglages permet de ralentir la voix, d’avoir des textes faciles à lire ou une police adaptée à la dyslexie."
-corps = (f'<nav class="jeux" aria-label="Choisir un thème">{cartes}</nav><p class="intro">{astuce}</p>'
-         '<div class="jeux"><a class="carte-jeu carte-ligne" href="numeros.html"><span aria-hidden="true">☎️</span><strong>Numéros utiles</strong></a>'
-         '<a class="carte-jeu carte-ligne" href="accessibilite.html#installer"><span aria-hidden="true">📲</span><strong>Installer sur mon téléphone</strong></a>'
-         '<a class="carte-jeu carte-ligne" href="diaporamas.html"><span aria-hidden="true">🖼️</span><strong>Revoir les diaporamas des ateliers</strong></a>'
-         '<a class="carte-jeu carte-ligne" href="diplomes.html"><span aria-hidden="true">🎓</span><strong>Diplômes à imprimer</strong></a>'
-         '<p class="carte-jeu carte-ligne langues"><span aria-hidden="true">🌍</span><strong>Numéros utiles et arnaques en : ' + ' · '.join(f'<a href="{c}.html" lang="{c}" hreflang="{c}">{X["nom"]}</a>' for c, X in __import__('traductions').LANGUES.items()) + '</strong></p>'
-         '<a class="carte-jeu carte-ligne" href="agenda.html"><span aria-hidden="true">📅</span><strong>Agenda des ateliers</strong></a>'
-         '<a class="carte-jeu carte-ligne" href="organiser.html"><span aria-hidden="true">🤝</span><strong>Organiser un atelier (CCAS, mairies, résidences)</strong></a>'
-         '<a class="carte-jeu carte-ligne" href="atelier.html"><span aria-hidden="true">📽️</span><strong>Mode atelier (volontaires)</strong></a></div>'
-         '<section class="prochains" id="prochains-ateliers" hidden></section>')
-h1, intro = "Bienvenue !", "Des petits jeux pour réviser ce qu’on a vu pendant les ateliers. Choisissez un thème : chaque module dure quelques minutes, sans chrono, et vos modules validés sont gardés sur cet appareil."
+LANGUES_LIENS = ' · '.join(f'<a href="{c}.html" lang="{c}" hreflang="{c}">{X["nom"]}</a>' for c, X in __import__('traductions').LANGUES.items())
+def _lien(href, emoji, texte, extra=''):
+    return f'<a class="lien-rapide" href="{href}"><span aria-hidden="true">{emoji}</span><span>{texte}</span>{extra}</a>'
+GROUPES = [
+    ("🧰", "Pratique", [_lien("numeros.html", "☎️", "Numéros utiles"), _lien("diaporamas.html", "🖼️", "Revoir les diaporamas"),
+                       _lien("accessibilite.html#installer", "📲", "Installer sur mon téléphone"), _lien("accessibilite.html", "⚙️", "Réglages : voix, taille, lecture facile")],
+     f'<p class="langues">🌍 Numéros utiles et arnaques en {LANGUES_LIENS}</p>'),
+    ("🤝", "Vous êtes un CCAS, une mairie, une résidence ?", [_lien("organiser.html", "📋", "Organiser un atelier gratuit"), _lien("agenda.html", "📅", "Voir nos disponibilités et demander une date")], ''),
+    ("🎤", "Vous êtes volontaire ?", [_lien("atelier.html", "📽️", "Mode atelier : projeter les jeux"), _lien("diplomes.html", "🎓", "Diplômes à imprimer"), _lien("volontaires.html", "🔐", "Espace volontaires")], ''),
+]
+blocs = ''.join(f'<section class="groupe-liens" aria-labelledby="g{i}"><h2 id="g{i}"><span aria-hidden="true">{e} </span>{esc(t)}</h2><div class="liens-rapides">{"".join(l)}</div>{x}</section>'
+                for i, (e, t, l, x) in enumerate(GROUPES))
+corps = ('<div id="reprendre"></div>'
+         '<p class="raccourci-numeros"><a class="btn btn-numeros" href="numeros.html"><span aria-hidden="true">☎️ </span>Numéros utiles : 15, 17, 18, 112…</a></p>'
+         f'<h2 class="titre-themes">Choisissez un thème</h2><nav class="jeux jeux-themes" aria-label="Choisir un thème">{cartes}</nav>'
+         '<section class="prochains" id="prochains-ateliers" hidden></section>'
+         f'{blocs}<p class="intro astuce">{astuce}</p>')
+h1, intro = "Bienvenue !", "Des petits jeux pour réviser ce qu’on a vu pendant les ateliers. Chaque jeu dure quelques minutes, sans chrono. Vos jeux réussis sont gardés sur cet appareil."
 lp = [h1, intro, "Choisissez un thème :"] + [f"{t['titre']} : {t['sous']}." for t in THEMES] + [astuce]
 # La question du jour : une phrase vrai/faux tirée des modules (la même pour tout le monde, chaque jour).
 QDJ = []
@@ -390,9 +397,9 @@ for t in THEMES:
             if q.get('reponse') in ('vrai', 'faux') and q.get('texte') and not q.get('action'):
                 QDJ.append({"texte": q['texte'], "reponse": q['reponse'], "explication": q['explication'], "facile": q.get('facile'),
                             "stat": q['stat'], "module": m['id'], "titre": m['titre']})
-corps = '<section class="question qdj" id="question-du-jour" aria-labelledby="qdj-h" hidden></section>' + corps
+corps = corps.replace('<section class="prochains"', '<section class="question qdj" id="question-du-jour" aria-labelledby="qdj-h" hidden></section><section class="prochains"', 1)
 qdj_phrases = [x for q in QDJ for x in (q['texte'], q['explication'], q['facile']) if x] + ['Vrai', 'Faux']
-tous['index'] = page('index.html', 'Accueil', h1, intro, corps, lp + qdj_phrases, lecture_page=lp, extra_js={"QDJ": QDJ, "PARTAGE": "Jeux de prévention Unis-Cité", "AGENDA_URL": AGENDA_URL}, script='<script src="agenda.js"></script>')
+tous['index'] = page('index.html', 'Accueil', h1, intro, corps, lp + qdj_phrases, lecture_page=lp, extra_js={"QDJ": QDJ, "PARTAGE": "Jeux de prévention Unis-Cité", "AGENDA_URL": AGENDA_URL, "MODULES_INFOS": {m["id"]: [m["titre"], m["emoji"], t["id"]] for t in THEMES for m in t["modules"]}}, script='<script src="agenda.js"></script>')
 
 # ---------------- mode atelier
 liste = ''.join(f'<h2>{t["emoji"]} {esc(t["titre"])}</h2><div class="modules">' + ''.join(
@@ -421,7 +428,7 @@ tous['atelier'] = page('atelier.html', 'Mode atelier', h1, intro, corps, [aide_a
 # ---------------- partenaires : organiser un atelier, agenda public, espace volontaires
 THEMES_AGENDA = {"arnaques": "Les arnaques : ne vous faites pas avoir !", "chutes": "Prévention des chutes : restons debout !",
                  "ia": "L’intelligence artificielle : mode d’emploi", "urgences": "Urgences et maison : les bons réflexes",
-                 "numerique": "Premiers pas sur le téléphone, la tablette ou l’ordinateur", "autre": "Autre thème, à définir ensemble"}
+                 "autre": "Autre thème, à définir ensemble"}
 import math
 for _d in DIAPOS.DECKS:
     if not _d.get('propose', True): THEMES_AGENDA.pop(_d['id'], None)
@@ -429,8 +436,8 @@ def _minutes(d):
     a, b = DIAPOS.duree_atelier(d, {m['id']: m for m in TOUS_MODULES})
     return int(math.ceil((a + b) / 15.0) * 15)   # diapos + jeux en groupe, arrondi au quart d’heure au-dessus
 DUREES_AGENDA = {d['id']: _minutes(d) for d in DIAPOS.proposes()}
-DUREES_AGENDA.update({'numerique': 90, 'autre': 90})
-def _h(m): return (f"{m // 60} h {m % 60:02d}".replace(' h 00', ' h')) if m >= 60 else f"{m} min"
+DUREES_AGENDA.update({'autre': 90})
+def _h(m): return ((f"{m // 60} h {m % 60:02d}".replace(" h 00", " h")) if m >= 60 else f"{m} min").replace(" ", "\u00a0")
 def _duree(d): return _h(_minutes(d))
 cartes_ateliers = ''.join(
     f'<li class="carte-atelier"><p class="quoi">{d["emoji"]} {esc(d["titre"])}</p><p>{esc(d["sous"])}</p>'
@@ -445,7 +452,7 @@ ORG = [
 corps = (f'<p><a class="btn btn-principal" href="agenda.html#form-demande-titre">📅 Voir nos disponibilités et demander un atelier</a></p>'
          + ''.join(f'<h2>{esc(a)}</h2><p>{esc(b)}</p>' for a, b in ORG)
          + f'<h2>Les ateliers proposés</h2><ul class="liste-ateliers">{cartes_ateliers}</ul>'
-         '<p>Un autre sujet vous intéresse (premiers pas sur le téléphone, les démarches en ligne, les messageries…) ? Dites-le-nous dans la demande : on en parle ensemble.</p>'
+         '<p>Un autre sujet vous intéresse ? Dites-le-nous dans la demande : on en parle ensemble.</p>'
          '<h2>Comment demander un atelier ?</h2><ol class="etapes"><li>Regardez nos créneaux libres dans l’agenda.</li><li>Choisissez un créneau, ou proposez vos dates, et remplissez la demande (2 minutes).</li><li>Un volontaire vous recontacte pour tout caler avec vous. L’atelier arrive dans votre agenda.</li></ol>'
          '<p><a class="btn btn-principal" href="agenda.html#form-demande-titre">📝 Faire une demande</a> <a class="btn" href="diplomes/Affiche-jeux-prevention.pdf">📄 L’affiche à imprimer (PDF)</a></p>'
          '<h2>Nous contacter</h2><p>Unis-Cité Val-d’Oise, 22 rue de la Voie des Bans, 95100 Argenteuil. E-mail : <a href="mailto:prevuc95@gmail.com">prevuc95@gmail.com</a>.</p>')
@@ -614,7 +621,14 @@ NUMS = [("17", "Police secours : danger immédiat, quelqu’un chez vous."),
         ("17Cyber", "Sur le site 17cyber.gouv.fr : victime d’une arnaque en ligne, aide 24 h/24."),
         ("115", "Une personne à la rue en danger, à cause du froid ou de la chaleur : gratuit, jour et nuit."),
         ("0 800 06 66 66", "Canicule info service : conseils pendant les fortes chaleurs, appel gratuit de 9 h à 19 h.")]
-corps = '<ul class="numeros" style="list-style:none;padding:0">' + ''.join(f'<li class="numero"><b>{n}</b><span>{t}</span></li>' for n, t in NUMS) + '</ul>'
+def lien_numero(n, inner=None):
+    """Le numéro devient un lien : appel, SMS ou site (le téléphone demande toujours de confirmer avant d’appeler)."""
+    inner = inner or n
+    if n == '17Cyber': return f'<a class="num" href="https://www.17cyber.gouv.fr/" aria-label="Ouvrir le site 17Cyber">{inner}</a>'
+    if n in ('114', '33700'): return f'<a class="num" href="sms:{n}" aria-label="Envoyer un SMS au {n}">{inner}</a>'
+    return f'<a class="num" href="tel:{n.replace(" ", "")}" aria-label="Appeler le {n}">{inner}</a>'
+corps = ('<p class="intro petit">Touchez un numéro pour l’appeler depuis votre téléphone.</p>'
+         '<ul class="numeros" style="list-style:none;padding:0">' + ''.join(f'<li class="numero">{lien_numero(n)}<span>{t}</span></li>' for n, t in NUMS) + '</ul>')
 perdu_t, perdu = "Vous avez perdu de l’argent ?", "Appelez tout de suite votre banque pour faire opposition : le numéro est au dos de votre carte. Puis portez plainte au commissariat ou à la gendarmerie."
 corps += f'<h2>{perdu_t}</h2><p>{perdu}</p>'
 corps += '<h2>🌍 Dans d’autres langues</h2><p>' + ' · '.join(f'<a href="{c}.html" lang="{c}" hreflang="{c}">{X["nom"]}</a> ({X["nom_fr"]})' for c, X in __import__('traductions').LANGUES.items()) + '</p>'
@@ -625,7 +639,7 @@ tous['numeros'] = page('numeros.html', 'Numéros utiles', h1, intro, corps, lp, 
 # ---------------- pages traduites (arabe, portugais, turc) : numéros utiles, réflexes anti-arnaques, petit jeu
 import traductions as TR
 for code_l, L in TR.LANGUES.items():
-    nums = ''.join(f'<li class="numero"><b dir="ltr">{esc(n)}</b><span>{esc(t)}</span></li>' for n, t in zip(TR.NUMEROS, L['numeros']))
+    nums = ''.join(f'<li class="numero">{re.sub(r' aria-label="[^"]*"', '', lien_numero(n)).replace("<a ", "<a dir=\"ltr\" ", 1)}<span>{esc(t)}</span></li>' for n, t in zip(TR.NUMEROS, L['numeros']))
     quiz = [{"texte": q, "reponse": r, "explication": e} for q, r, e in zip(L['questions'], TR.REPONSES, L['explications'])]
     autres = ' · '.join(f'<a href="{c}.html" lang="{c}" hreflang="{c}">{esc(X["nom"])}</a>' for c, X in TR.LANGUES.items() if c != code_l)
     js_l = {k: L[k] for k in ('ecouter', 'arreter', 'pas_voix', 'vrai', 'faux', 'bravo', 'rate', 'suivante', 'question_n', 'score', 'rejouer', 'bonne', 'votre', 'voix')}

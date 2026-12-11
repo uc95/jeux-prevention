@@ -18,6 +18,7 @@ T = {
     "partageCopie": "Lien copié ! Vous pouvez le coller dans un message.",
     "partageMessage": "Je te conseille ce site gratuit pour éviter les pièges :",
     "partageSujet": "jeux de prévention Unis-Cité",
+    "continuerJeu": "Continuer :",
     "qdjTitre": "La question du jour",
     "qdjJouer": "Jouer au module",
     "qdjDemain": "Une nouvelle question vous attend demain !",

@@ -366,6 +366,26 @@
     if (main) main.appendChild(blocPartage(window.PARTAGE));
   }
 
+
+  /* ---------- Reprendre là où on s’est arrêté (accueil) ---------- */
+  function reprendre() {
+    var zone = document.getElementById('reprendre'), infos = window.MODULES_INFOS;
+    if (!zone || !infos) return;
+    var p = lireProgres(), ids = Object.keys(p).filter(function (id) { return infos[id]; });
+    if (!ids.length) return;
+    ids.sort(function (a, b) { return (p[b].date || '').localeCompare(p[a].date || ''); });
+    var theme = infos[ids[0]][2];
+    var ordre = Object.keys(infos);
+    var suivant = ordre.filter(function (id) { return infos[id][2] === theme && !(p[id] && p[id].valide); })[0]
+      || ordre.filter(function (id) { return !(p[id] && p[id].valide); })[0];
+    if (!suivant) return;
+    var titre = infos[suivant][0];
+    var a = el('a', { class: 'reprendre', href: 'm-' + suivant + '.html' }, [deco('span', { class: 'emoji', text: infos[suivant][1] }),
+      el('span', null, ['▶ ' + T.continuerJeu, el('small', { text: titre })])]);
+    zone.appendChild(a);
+    if (window.LECTURE_PAGE) window.LECTURE_PAGE.splice(2, 0, T.continuerJeu + ' ' + titre);
+  }
+
   /* ---------- La question du jour (page d'accueil) ---------- */
   function questionDuJour() {
     var Q = window.QDJ, zone = document.getElementById('question-du-jour');
@@ -450,6 +470,7 @@
     if ((b = document.getElementById('btn-voix'))) b.addEventListener('click', function () {
       if (enCours) arreter(); else { dire(partiesCourantes); stat('option', '', 'ecouter', 0, 0, 'ecouter'); }
     });
+    reprendre();
     questionDuJour();
     ajouterPartage();
     if (!partiesCourantes.length && window.LECTURE_PAGE) aLire(window.LECTURE_PAGE, false);
@@ -1633,7 +1654,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('[data-theme-modules]'), function (n) {
       var ids = n.getAttribute('data-theme-modules').split(','), faits = ids.filter(function (id) { return p[id] && p[id].valide; }).length;
       var badge = n.querySelector('.etat');
-      if (badge) { badge.textContent = (faits === ids.length ? '✔ ' : '') + 'Modules validés : ' + faits + ' / ' + ids.length; badge.className = 'etat ' + (faits === ids.length ? 'valide' : ''); }
+      if (badge) { badge.textContent = (faits === ids.length ? '✔ ' : '') + 'Jeux réussis : ' + faits + ' / ' + ids.length; badge.className = 'etat ' + (faits === ids.length ? 'valide' : ''); }
     });
   }
 
