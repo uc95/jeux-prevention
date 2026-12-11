@@ -708,3 +708,10 @@ main:has(.deroule) { max-width: 1180px; }
 .v-demande.statut-nouvelle { border-left: 6px solid #F39200; }
 .v-accepter { margin-top: 1rem; }
 @media (max-width: 560px) { .v-infos { grid-template-columns: 1fr; } .cal-case, .cal-bouton { min-height: 2.6rem; } }
+
+/* ---------- Pages traduites ---------- */
+.page-traduite .reflexes-liste li { margin: .45rem 0; }
+[dir=rtl] .numero b { margin-left: .8rem; margin-right: 0; }
+[dir=rtl] .intro, [dir=rtl] h1, [dir=rtl] h2 { text-align: right; }
+.page-traduite .q-texte { font-size: 1.2em; font-weight: 600; }
+.langues a { margin: 0 .2rem; }

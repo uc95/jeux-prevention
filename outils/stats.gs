@@ -18,20 +18,22 @@
 var NOM_FICHIER = 'Stats – Jeux de prévention (anonymes)';
 // Pages et modules du site (généré par outils/build.py).
 var JEUX = [
-  'accessibilite', 'accueil', 'achats', 'achats-annonces', 'arnaques', 'arnaques-banque', 'arnaques-codes',
-  'arnaques-qr', 'arnaques-sante', 'arnaques-sentiments', 'arnaques-sms', 'arnaques-tel', 'atelier',
-  'chutes', 'chutes-relever', 'chutes-salon', 'chutes-vf', 'demarchage', 'demarchage-droits',
+  'accessibilite', 'accueil', 'achats', 'achats-annonces', 'agenda', 'arnaques', 'arnaques-banque',
+  'arnaques-codes', 'arnaques-qr', 'arnaques-sante', 'arnaques-sentiments', 'arnaques-sms', 'arnaques-tel',
+  'atelier', 'chutes', 'chutes-relever', 'chutes-salon', 'chutes-vf', 'demarchage', 'demarchage-droits',
   'demarchage-faux-agents', 'demarches', 'demarches-gratuit', 'demarches-sites', 'deroule-arnaques',
-  'deroule-chutes', 'deroule-ia', 'diapo-arnaques', 'diapo-chutes', 'diapo-ia', 'diaporamas', 'diplomes',
-  'droits', 'gestes', 'gestes-33700', 'gestes-alerte', 'gestes-bloquer', 'gestes-franceconnect',
-  'gestes-majs', 'gestes-site', 'ia', 'ia-discussion', 'ia-vf', 'ia-voix', 'messageries',
-  'messageries-whatsapp', 'motsdepasse', 'motsdepasse-vf', 'numeros', 'sondage-arnaques', 'sondage-chutes',
-  'sondage-ia', 'urgences', 'urgences-appel', 'urgences-canicule', 'urgences-co', 'urgences-froid'
+  'deroule-chutes', 'deroule-ia', 'deroule-urgences', 'diapo-arnaques', 'diapo-chutes', 'diapo-ia',
+  'diapo-urgences', 'diaporamas', 'diplomes', 'droits', 'gestes', 'gestes-33700', 'gestes-alerte',
+  'gestes-bloquer', 'gestes-franceconnect', 'gestes-majs', 'gestes-site', 'ia', 'ia-discussion', 'ia-vf',
+  'ia-voix', 'messageries', 'messageries-whatsapp', 'motsdepasse', 'motsdepasse-vf', 'numeros', 'organiser',
+  'sondage-arnaques', 'sondage-chutes', 'sondage-ia', 'sondage-urgences', 'traduction-ar', 'traduction-pt',
+  'traduction-tr', 'urgences', 'urgences-appel', 'urgences-canicule', 'urgences-co', 'urgences-froid',
+  'volontaires'
 ];
 // « vote » : en atelier collectif, mains levées pour la bonne réponse (Valeur) sur le nombre de participants (Max).
 var TYPES = ['visite', 'debut', 'reponse', 'indices', 'fin', 'atelier', 'option', 'vote'];
 var RESULTATS = ['', 'juste', 'faux', 'oui', 'non', 'nsp', 'ecouter', 'lecture-auto', 'agrandir', 'sons-coupes',
-  'vitesse-voix', 'facile-a-lire', 'police-dyslexie', 'installation', 'hors-connexion'];
+  'vitesse-voix', 'facile-a-lire', 'police-dyslexie', 'installation', 'hors-connexion', 'partage'];
 var ENTETES = ['Date', 'Semaine', 'Jeu', 'Type', 'Question', 'Résultat', 'Valeur', 'Max', 'Juste (1/0)', 'Provenance'];
 
 /* ------------------------------------------------------------------ Installation */

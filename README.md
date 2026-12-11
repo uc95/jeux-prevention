@@ -128,3 +128,16 @@ Les éléments de tiers (logos, vidéos officielles, voix Siwis, police OpenDysl
   premier envoi après la mise à jour du script, ou avec `construireBilan()` dans Apps Script).
 - **Affiche** : `diplomes/Affiche-jeux-prevention.pdf` (A4, QR code vers le site avec `?src=affiche` pour
   compter les visites venues de l’affiche).
+
+## Partenaires, agenda et espace volontaires (décembre 2026)
+
+- **Diaporama « Urgences et maison »** (4ᵉ atelier) : copie Google Slides « Urgences et maison – Seniors » (Drive de Joachim), 20 diapos, exercices `urgences-appel`, `urgences-co`, `urgences-canicule`, `urgences-froid`, questions de départ et d’arrivée, déroulé `deroule-urgences.html` et `deroules/Deroule-urgences.pdf`. Pour le mettre à jour : exporter le PDF et la lecture de l’API, puis `python3 outils/preparer_diapos.py urgences <export.pdf> <lecture_api.json>`.
+- **Envoyer à un proche** : en bas des modules, des thèmes et des pages Numéros utiles et Organiser : partage du téléphone, sinon SMS, WhatsApp, e-mail ou copie du lien (`?src=partage` dans les statistiques).
+- **Question du jour** sur l’accueil : une phrase vrai/faux tirée des modules, la même pour tout le monde chaque jour.
+- **organiser.html** : la page à envoyer aux CCAS, mairies, résidences et associations.
+- **agenda.html** : calendrier des créneaux libres des volontaires, ateliers ouverts à tous, formulaire de demande d’atelier.
+- **volontaires.html** (non indexée) : espace protégé par un code commun : demandes à traiter (accepter → événement Google Agenda, invitation facultative au contact), disponibilités (créneaux « Disponible », répétables chaque semaine), ateliers prévus (annonce publique ou non, lien « Ajouter à mon agenda Google »).
+- **Script `outils/agenda.gs`** : projet Apps Script **séparé** « Agenda des ateliers – Jeux de prévention » sur le compte prevuc95. Il crée l’agenda Google « Ateliers Unis-Cité Val-d’Oise » et le Google Sheet « Agenda – Demandes d’ateliers (jeux de prévention) ». Mise en service : exécuter `installer` (autorisations à accepter par le titulaire du compte), déployer en application Web (« moi », « tout le monde »), puis mettre l’URL dans `AGENDA_URL` de `outils/contenu.py` et reconstruire. Nouveau code volontaires : exécuter `changerCodeVolontaires` (le code arrive par e-mail sur prevuc95). Les demandes sont effacées 3 ans après (déclencheur mensuel `purgerAnciennesDemandes`).
+- Les volontaires peuvent aussi créer directement dans Google Agenda un événement dont le titre commence par « Disponible » (créneau libre) ou « Atelier » (atelier ; ajouter `#public` dans la description pour l’annoncer).
+- Pour voir l’agenda avec son propre compte Google : sur prevuc95, Google Agenda → Paramètres → « Ateliers Unis-Cité Val-d’Oise » → Partager avec des personnes spécifiques.
+- **Pages traduites** `ar.html` (arabe), `pt.html` (portugais), `tr.html` (turc) : numéros utiles, bien appeler les secours, 6 réflexes anti-arnaques, petit jeu vrai/faux de 8 questions. Textes dans `outils/traductions.py`, **à faire relire par une personne dont c’est la langue**. Pas de voix enregistrée (pas de voix Piper disponible ici) : le bouton « Écouter » utilise la voix de l’appareil quand elle existe.

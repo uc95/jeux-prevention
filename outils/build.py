@@ -374,6 +374,7 @@ corps = (f'<nav class="jeux" aria-label="Choisir un thème">{cartes}</nav><p cla
          '<a class="carte-jeu carte-ligne" href="accessibilite.html#installer"><span aria-hidden="true">📲</span><strong>Installer sur mon téléphone</strong></a>'
          '<a class="carte-jeu carte-ligne" href="diaporamas.html"><span aria-hidden="true">🖼️</span><strong>Revoir les diaporamas des ateliers</strong></a>'
          '<a class="carte-jeu carte-ligne" href="diplomes.html"><span aria-hidden="true">🎓</span><strong>Diplômes à imprimer</strong></a>'
+         '<p class="carte-jeu carte-ligne langues"><span aria-hidden="true">🌍</span><strong>Numéros utiles et arnaques en : ' + ' · '.join(f'<a href="{c}.html" lang="{c}" hreflang="{c}">{X["nom"]}</a>' for c, X in __import__('traductions').LANGUES.items()) + '</strong></p>'
          '<a class="carte-jeu carte-ligne" href="agenda.html"><span aria-hidden="true">📅</span><strong>Agenda des ateliers</strong></a>'
          '<a class="carte-jeu carte-ligne" href="organiser.html"><span aria-hidden="true">🤝</span><strong>Organiser un atelier (CCAS, mairies, résidences)</strong></a>'
          '<a class="carte-jeu carte-ligne" href="atelier.html"><span aria-hidden="true">📽️</span><strong>Mode atelier (volontaires)</strong></a></div>'
@@ -608,9 +609,75 @@ NUMS = [("17", "Police secours : danger immédiat, quelqu’un chez vous."),
 corps = '<ul class="numeros" style="list-style:none;padding:0">' + ''.join(f'<li class="numero"><b>{n}</b><span>{t}</span></li>' for n, t in NUMS) + '</ul>'
 perdu_t, perdu = "Vous avez perdu de l’argent ?", "Appelez tout de suite votre banque pour faire opposition : le numéro est au dos de votre carte. Puis portez plainte au commissariat ou à la gendarmerie."
 corps += f'<h2>{perdu_t}</h2><p>{perdu}</p>'
+corps += '<h2>🌍 Dans d’autres langues</h2><p>' + ' · '.join(f'<a href="{c}.html" lang="{c}" hreflang="{c}">{X["nom"]}</a> ({X["nom_fr"]})' for c, X in __import__('traductions').LANGUES.items()) + '</p>'
 h1, intro = "Numéros utiles", "À garder près du téléphone."
 lp = [h1, intro] + [f"{n} : {t}" for n, t in NUMS] + [perdu_t, perdu]
 tous['numeros'] = page('numeros.html', 'Numéros utiles', h1, intro, corps, lp, lecture_page=lp, jeu_id='numeros', extra_js={"PARTAGE": "Les numéros utiles"})
+
+# ---------------- pages traduites (arabe, portugais, turc) : numéros utiles, réflexes anti-arnaques, petit jeu
+import traductions as TR
+for code_l, L in TR.LANGUES.items():
+    nums = ''.join(f'<li class="numero"><b dir="ltr">{esc(n)}</b><span>{esc(t)}</span></li>' for n, t in zip(TR.NUMEROS, L['numeros']))
+    quiz = [{"texte": q, "reponse": r, "explication": e} for q, r, e in zip(L['questions'], TR.REPONSES, L['explications'])]
+    autres = ' · '.join(f'<a href="{c}.html" lang="{c}" hreflang="{c}">{esc(X["nom"])}</a>' for c, X in TR.LANGUES.items() if c != code_l)
+    js_l = {k: L[k] for k in ('ecouter', 'arreter', 'pas_voix', 'vrai', 'faux', 'bravo', 'rate', 'suivante', 'question_n', 'score', 'rejouer', 'bonne', 'votre', 'voix')}
+    js_l['code'] = code_l
+    html = f"""<!DOCTYPE html>
+<!-- {COPYRIGHT_HTML} -->
+<html lang="{code_l}" dir="{L['dir']}">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="Unis-Cité Val-d’Oise">
+<meta name="copyright" content="© 2026 Unis-Cité Val-d’Oise. Tous droits réservés.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(L['titre'])} – Unis-Cité</title>
+<meta name="theme-color" content="#F39200">
+<link rel="alternate" hreflang="fr" href="numeros.html">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icone-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="page-traduite">
+<a class="evitement" href="#contenu">{esc(L['aller'])}</a>
+<header class="bandeau">
+  <a class="accueil" href="index.html" lang="fr"><span aria-hidden="true">🏠 </span>Jeux de prévention</a>
+  <div class="outils"><button type="button" class="btn-outil" id="trad-ecouter" aria-pressed="false">{esc(L['ecouter'])}</button>
+  <a class="btn-outil" href="numeros.html" lang="fr" hreflang="fr">🇫🇷 {esc(L['version_fr'])}</a></div>
+</header>
+<main id="contenu" tabindex="-1">
+<h1>{esc(L['titre'])}</h1>
+<p class="intro">{esc(L['intro'])}</p>
+<p id="trad-message" class="retour info" role="status" hidden></p>
+<h2>☎️ {esc(L['h_numeros'])}</h2>
+<ul class="numeros" style="list-style:none;padding:0">{nums}</ul>
+<h2>📞 {esc(L['h_appel'])}</h2>
+<ol class="etapes">{''.join(f'<li>{esc(x)}</li>' for x in L['appel'])}</ol>
+<h2>🛡️ {esc(L['h_reflexes'])}</h2>
+<ul class="reflexes-liste">{''.join(f'<li>{esc(x)}</li>' for x in L['reflexes'])}</ul>
+<h2>💶 {esc(L['h_perdu'])}</h2>
+<p>{esc(L['perdu'])}</p>
+<h2>🎮 {esc(L['h_jeu'])}</h2>
+<div id="trad-jeu"></div>
+<p class="trad-pied petit">{autres}</p>
+<p class="trad-pied petit">{esc(L['erreur'])} <a href="mailto:prevuc95@gmail.com">prevuc95@gmail.com</a></p>
+</main>
+<footer lang="fr">
+  <div class="logos"><img src="img/unis-cite.png" alt="Unis-Cité"> <img src="img/service-civique.png" alt="Service civique"></div>
+  <p class="droits">© 2026 Unis-Cité Val-d’Oise. Tous droits réservés. Reproduction interdite sans autorisation : <a href="droits.html">droits d’auteur</a>.</p>
+</footer>
+<div id="annonce" class="vh" aria-live="polite"></div>
+<script>
+window.TRAD = {J(js_l)};
+window.TRAD_QUIZ = {J(quiz)};
+window.STATS_URL = {J(STATS_URL)};
+</script>
+<script src="trad.js"></script>
+</body>
+</html>
+"""
+    open(os.path.join(R, f'{code_l}.html'), 'w').write(html)
+    PAGES.append(f'{code_l}.html')
+liens_langues = ' · '.join(f'<a href="{c}.html" lang="{c}" hreflang="{c}">{esc(X["nom"])}</a> <span class="vh">({X["nom_fr"]})</span>' for c, X in TR.LANGUES.items())
 
 # ---------------- accessibilité et réglages
 ACC = [
@@ -687,7 +754,7 @@ for f in os.listdir(AUD):
 for f in os.listdir(R):
     if f.endswith('.html') and f not in PAGES: os.remove(os.path.join(R, f)); print('page retirée :', f)
 
-coquille = PAGES + ['style.css', 'app.js', 'agenda.js', 'manifest.webmanifest', 'img/unis-cite.png', 'img/service-civique.png', 'img/icone-192.png', 'img/icone-512.png',
+coquille = PAGES + ['style.css', 'app.js', 'agenda.js', 'trad.js', 'manifest.webmanifest', 'img/unis-cite.png', 'img/service-civique.png', 'img/icone-192.png', 'img/icone-512.png',
                     'fonts/opendyslexic-latin-400-normal.woff2', 'fonts/opendyslexic-latin-700-normal.woff2']
 h = hashlib.sha1()
 for f in sorted(coquille): h.update(open(os.path.join(R, f), 'rb').read())
