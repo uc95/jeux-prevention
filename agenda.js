@@ -45,6 +45,8 @@
   function lire(t) { if (window.Jeu && window.Jeu.aLire) window.Jeu.aLire(t); }
   function annonce(t) { var a = document.getElementById('annonce'); if (a) { a.textContent = ''; setTimeout(function () { a.textContent = t; }, 50); } }
   function focus(n) { if (!n) return; if (!n.hasAttribute('tabindex') && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(n.tagName)) n.setAttribute('tabindex', '-1'); n.focus(); }
+  function normaliser(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’'\-]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase().replace(/^(st|ste) /, function (m) { return m === 'st ' ? 'saint ' : 'sainte '; }); }
+  function communeValide(t) { var n = normaliser(t).replace(/ \d{5}$/, '').replace(/^\d{5} /, ''); return (window.COMMUNES_95 || []).some(function (c) { return normaliser(c) === n; }); }
   function lienGoogle(o, titre, lieu) {
     function z(d) { return new Date(d).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); }
     return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(titre) + '&dates=' + z(o.debut) + '/' + z(o.fin) +
@@ -68,15 +70,18 @@
     var form = document.getElementById('form-demande');
     if (!zoneCal || !form) return;
     var debutForm = Date.now();
-    var selCreneau = form.querySelector('#d-creneau');
+    var zoneChoix = form.querySelector('#d-creneaux');
+    var choisis = [], MAX_CHOIX = 6;
     var dispos = [];
+    var parId = {};
     if (!URL_AGENDA) { horsService(zoneCal); form.querySelector('fieldset').disabled = true; return; }
     zoneCal.setAttribute('aria-busy', 'true');
     zoneCal.appendChild(el('p', { class: 'chargement', text: 'Chargement de l’agenda…' }));
     charger().then(function (d) {
       zoneCal.innerHTML = ''; zoneCal.removeAttribute('aria-busy');
       dispos = (d.dispos || []).filter(function (x) { return x.statut === 'libre'; });
-      remplirCreneaux();
+      dispos.forEach(function (x) { parId[x.id] = x; });
+      majChoix();
       calendrier(zoneCal, d.dispos || []);
       ateliersPublics(zoneAteliers, d.ateliers || []);
       var h = location.hash.match(/creneau=([^&]+)/);
@@ -86,17 +91,48 @@
       zoneCal.appendChild(el('p', { class: 'retour mauvais', text: 'L’agenda n’a pas pu être chargé. Vérifiez la connexion internet, puis rechargez la page. Vous pouvez quand même envoyer une demande avec les dates qui vous conviennent.' }));
     });
 
-    function remplirCreneaux() {
-      selCreneau.innerHTML = '';
-      selCreneau.appendChild(el('option', { value: '', text: dispos.length ? 'Aucun : je propose mes dates ci-dessous' : 'Pas de créneau libre pour l’instant : je propose mes dates' }));
-      dispos.forEach(function (x) { selCreneau.appendChild(el('option', { value: x.id, text: plage(x) + (x.secteur ? ' (' + x.secteur + ')' : '') })); });
+    // Les créneaux choisis (plusieurs possibles : un cycle d’ateliers, ou plusieurs dates au choix).
+    function estChoisi(id) { return choisis.indexOf(id) >= 0; }
+    function majChoix() {
+      zoneChoix.innerHTML = '';
+      if (!choisis.length) {
+        zoneChoix.appendChild(el('p', { class: 'petit', text: dispos.length ? 'Aucun créneau choisi pour l’instant : touchez « Choisir » dans l’agenda ci-dessus (jusqu’à ' + MAX_CHOIX + ' créneaux), ou proposez vos dates ci-dessous.' : 'Pas de créneau libre affiché pour l’instant : proposez vos dates ci-dessous.' }));
+      } else {
+        var ul = el('ul', { class: 'liste-creneaux choisis' });
+        choisis.forEach(function (id) {
+          var x = parId[id]; if (!x) return;
+          ul.appendChild(el('li', null, ['✔ ' + plage(x) + ' ', el('button', { class: 'btn', type: 'button', text: 'Retirer', 'aria-label': 'Retirer le créneau du ' + plage(x), onclick: function () { basculer(id); } })]));
+        });
+        zoneChoix.appendChild(ul);
+      }
+      Array.prototype.forEach.call(document.querySelectorAll('[data-creneau]'), function (b) {
+        var on = estChoisi(b.getAttribute('data-creneau'));
+        b.textContent = on ? '✔ Choisi (retirer)' : 'Choisir ce créneau';
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.className = 'btn ' + (on ? 'btn-choisi' : 'btn-principal');
+      });
+      var compte = document.getElementById('compte-choix');
+      if (compte) compte.textContent = choisis.length ? choisis.length + (choisis.length > 1 ? ' créneaux choisis' : ' créneau choisi') + ' – aller au formulaire' : '';
+      if (compte) compte.parentNode.hidden = !choisis.length;
+    }
+    function basculer(id) {
+      var x = parId[id]; if (!x) return;
+      if (estChoisi(id)) { choisis.splice(choisis.indexOf(id), 1); annonce('Créneau retiré : ' + plage(x) + '.'); }
+      else {
+        if (choisis.length >= MAX_CHOIX) { annonce('Vous avez déjà choisi ' + MAX_CHOIX + ' créneaux : retirez-en un pour en choisir un autre.'); return; }
+        choisis.push(id);
+        choisis.sort(function (a, b) { return new Date(parId[a].debut) - new Date(parId[b].debut); });
+        annonce('Créneau choisi : ' + plage(x) + '. ' + choisis.length + (choisis.length > 1 ? ' créneaux choisis.' : ' créneau choisi.'));
+      }
+      majChoix();
     }
     function choisir(id) {
-      selCreneau.value = id;
-      var cible = document.getElementById('form-demande-titre');
-      cible.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      focus(selCreneau);
-      annonce('Créneau choisi : ' + selCreneau.options[selCreneau.selectedIndex].text + '. Complétez le formulaire.');
+      if (!estChoisi(id)) basculer(id);
+      document.getElementById('form-demande-titre').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      focus(zoneChoix);
+    }
+    function boutonChoix(x, court) {
+      return el('button', { class: 'btn btn-principal', type: 'button', 'data-creneau': x.id, 'aria-pressed': 'false', 'aria-label': (court ? 'Choisir le créneau du ' : 'Choisir le créneau de ') + plage(x), text: 'Choisir ce créneau', onclick: function () { basculer(x.id); } });
     }
 
     function calendrier(zone, tous) {
@@ -153,10 +189,11 @@
         l.forEach(function (x) {
           var a = new Date(x.debut), b = new Date(x.fin);
           var txt = 'De ' + heure(a) + ' à ' + heure(b) + (x.secteur ? ' (' + x.secteur + ')' : '');
-          ul.appendChild(el('li', null, x.statut === 'libre' ? [txt + ' ', el('button', { class: 'btn btn-principal', type: 'button', text: 'Demander ce créneau', onclick: function () { choisir(x.id); } })]
+          ul.appendChild(el('li', null, x.statut === 'libre' ? [txt + ' ', boutonChoix(x)]
             : [txt + ' : déjà demandé par une autre structure (en attente).']));
         });
         detail.appendChild(ul);
+        majChoix();
         focus(h);
       }
       dessiner();
@@ -164,9 +201,12 @@
       if (dispos.length) {
         var det = el('details', { class: 'tous-creneaux' }, [el('summary', { text: 'Voir la liste de tous les créneaux libres (' + dispos.length + ')' })]);
         var ul = el('ul', { class: 'liste-creneaux' });
-        dispos.forEach(function (x) { ul.appendChild(el('li', null, [plage(x) + (x.secteur ? ' (' + x.secteur + ') ' : ' '), el('button', { class: 'btn', type: 'button', text: 'Demander', 'aria-label': 'Demander le créneau du ' + plage(x), onclick: function () { choisir(x.id); } })])); });
+        dispos.forEach(function (x) { ul.appendChild(el('li', null, [plage(x) + (x.secteur ? ' (' + x.secteur + ') ' : ' '), boutonChoix(x, true)])); });
         det.appendChild(ul); zone.appendChild(det);
       }
+      // Rappel collant : combien de créneaux sont choisis, avec un lien vers le formulaire.
+      var barre = el('p', { class: 'barre-choix', hidden: true }, [el('a', { href: '#form-demande-titre', id: 'compte-choix' })]);
+      zone.appendChild(barre);
     }
 
     function ateliersPublics(zone, l) {
@@ -185,6 +225,11 @@
       zone.appendChild(ul);
     }
 
+    var caseCycle = form.querySelector('#d-cycle');
+    if (caseCycle) caseCycle.addEventListener('change', function () {
+      ['arnaques', 'chutes', 'ia'].forEach(function (t) { var c = form.querySelector('#t-' + t); if (c) { if (caseCycle.checked) c.checked = true; c.disabled = caseCycle.checked; } });
+      annonce(caseCycle.checked ? 'Cycle de 3 ateliers : choisissez 3 créneaux dans l’agenda, ou proposez vos dates.' : 'Cycle retiré.');
+    });
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
       var erreurs = [], resume = document.getElementById('form-erreurs');
@@ -193,13 +238,16 @@
       function verifier(id, ok, message) { var n = form.querySelector('#' + id); if (!ok) { erreurs.push([n, message]); n.setAttribute('aria-invalid', 'true'); } }
       var v = function (id) { return (form.querySelector('#' + id).value || '').trim(); };
       var themes = Array.prototype.map.call(form.querySelectorAll('input[name=theme]:checked'), function (n) { return n.value; });
+      if (form.querySelector('#d-cycle') && form.querySelector('#d-cycle').checked) themes = ['arnaques', 'chutes', 'ia'];
       verifier('d-structure', v('d-structure'), 'Indiquez le nom de votre structure.');
       verifier('d-type', v('d-type'), 'Choisissez le type de structure.');
-      verifier('d-commune', v('d-commune'), 'Indiquez la commune.');
       verifier('d-contact', v('d-contact'), 'Indiquez le nom de la personne à contacter.');
       verifier('d-email', /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v('d-email')), 'Indiquez une adresse e-mail valide, par exemple nom@mairie.fr.');
       if (!themes.length) { var t0 = form.querySelector('input[name=theme]'); erreurs.push([t0, 'Choisissez au moins un atelier.']); }
-      if (!selCreneau.value && !v('d-dates')) verifier('d-dates', false, 'Choisissez un créneau dans l’agenda, ou proposez des dates.');
+      var cycle = form.querySelector('#d-cycle') && form.querySelector('#d-cycle').checked;
+      if (!communeValide(v('d-commune'))) verifier('d-commune', false, v('d-commune') ? 'Nous intervenons seulement dans le Val-d’Oise (95) : choisissez votre commune dans la liste.' : 'Indiquez la commune.');
+      if (!choisis.length && !v('d-dates')) verifier('d-dates', false, 'Choisissez un ou plusieurs créneaux dans l’agenda, ou proposez des dates.');
+      else if (cycle && choisis.length && choisis.length < 3 && !v('d-dates')) verifier('d-dates', false, 'Pour un cycle de 3 ateliers, choisissez 3 créneaux, ou proposez d’autres dates.');
       verifier('d-accord', form.querySelector('#d-accord').checked, 'Cochez la case pour accepter que nous gardions vos coordonnées pour organiser l’atelier.');
       if (erreurs.length) {
         resume.hidden = false;
@@ -213,23 +261,23 @@
       var bouton = form.querySelector('button[type=submit]');
       bouton.disabled = true; bouton.textContent = 'Envoi en cours…';
       appeler({ action: 'demande', structure: v('d-structure'), type: v('d-type'), commune: v('d-commune'), contact: v('d-contact'), email: v('d-email'),
-        telephone: v('d-tel'), themes: themes, creneau: selCreneau.value, dates: v('d-dates'), participants: v('d-participants'), lieu: v('d-lieu'),
+        telephone: v('d-tel'), themes: themes, cycle: cycle, creneaux: choisis.slice(), dates: v('d-dates'), participants: v('d-participants'), lieu: v('d-lieu'),
         equipement: Array.prototype.map.call(form.querySelectorAll('input[name=equipement]:checked'), function (n) { return n.value; }).join(', '),
         message: v('d-message'), accord: true, site: v('d-site'), t: Date.now() - debutForm })
         .then(function (r) {
           if (!r.ok) throw r;
           var ok = el('div', { class: 'retour bon', tabindex: '-1' }, [
             el('p', { class: 'verdict', text: '✔ Merci, votre demande est bien envoyée !' }),
-            el('p', { text: 'Votre numéro de demande : ' + r.ref + '. Un volontaire vous répond par e-mail ou par téléphone dans les prochains jours.' }),
+            el('p', { text: 'Votre numéro de demande : ' + r.ref + '. Vous allez recevoir un e-mail de confirmation. Un volontaire vous recontacte au plus vite, par e-mail ou par téléphone.' }),
             el('p', { text: 'Pour préparer l’atelier, vous pouvez déjà regarder les diaporamas et les jeux avec vos participants.' }),
             el('p', null, [el('a', { class: 'btn', href: 'diaporamas.html', text: 'Voir les diaporamas' }), ' ', el('a', { class: 'btn', href: 'index.html', text: 'Voir les jeux' })])
           ]);
           form.replaceWith(ok); focus(ok);
-          lire(['Merci, votre demande est bien envoyée !', 'Un volontaire vous répond par e-mail ou par téléphone dans les prochains jours.']);
+          lire(['Merci, votre demande est bien envoyée !', 'Vous allez recevoir un e-mail de confirmation. Un volontaire vous recontacte au plus vite, par e-mail ou par téléphone.']);
         })
         .catch(function (r) {
           bouton.disabled = false; bouton.textContent = 'Envoyer ma demande';
-          var msg = r && r.erreur === 'trop' ? 'Beaucoup de demandes ont été envoyées : réessayez un peu plus tard.'
+          var msg = r && r.erreur === 'zone' ? 'Nous intervenons seulement dans le Val-d’Oise (95) : choisissez votre commune dans la liste.' : r && r.erreur === 'trop' ? 'Beaucoup de demandes ont été envoyées : réessayez un peu plus tard.'
             : r && r.erreur === 'champs' ? 'Certaines informations manquent. Vérifiez le formulaire.'
             : 'La demande n’a pas pu être envoyée. Vérifiez la connexion internet et réessayez.';
           resume.hidden = false; resume.innerHTML = ''; resume.appendChild(el('p', { class: 'verdict', text: msg })); focus(resume);
@@ -321,7 +369,7 @@
       racine.appendChild(barre);
       racine.appendChild(el('p', { id: 'v-message', class: 'retour bon', role: 'status', hidden: true }));
       var nouvelles = d.demandes.filter(function (x) { return x.Statut === 'Nouvelle' || x.Statut === 'En discussion'; });
-      var onglets = [['demandes', '📨 Demandes (' + nouvelles.length + ')'], ['dispos', '🟢 Mes disponibilités'], ['ateliers', '🎤 Ateliers prévus'], ['outils', '🧰 Outils']];
+      var onglets = [['demandes', '📨 Demandes (' + nouvelles.length + ')'], ['dispos', '🟢 Mes disponibilités'], ['ateliers', '🎤 Ateliers'], ['prospection', '📣 Prospection'], ['outils', '🧰 Outils']];
       var liste = el('div', { class: 'v-onglets', role: 'tablist', 'aria-label': 'Espace volontaires' });
       var panneaux = {};
       onglets.forEach(function (o, i) {
@@ -336,7 +384,9 @@
       });
       racine.appendChild(liste);
       Object.keys(panneaux).forEach(function (k) { racine.appendChild(panneaux[k]); });
+      var prospectionChargee = false;
       function choisir(n) {
+        if (n === 'prospection' && !prospectionChargee) { prospectionChargee = true; panneauProspection(panneaux.prospection); }
         onglets.forEach(function (o) {
           var b = document.getElementById('tab-' + o[0]), on = o[0] === n;
           b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; panneaux[o[0]].hidden = !on;
@@ -346,6 +396,7 @@
       panneauDispos(panneaux.dispos, d);
       panneauAteliers(panneaux.ateliers, d);
       panneauOutils(panneaux.outils, d);
+
     }
 
     function champ(id, label, input) { input.id = id; return el('p', { class: 'champ' }, [el('label', { for: id, text: label }), input]); }
@@ -405,39 +456,70 @@
     }
 
     function formAccepter(x, d) {
+      var R = x['Référence'];
       var f = el('form', { class: 'form-agenda v-accepter', novalidate: true });
-      var dispo = d.dispos.filter(function (o) { return o.demande === x['Référence']; })[0];
-      f.appendChild(el('h4', { text: 'Mettre l’atelier à l’agenda' }));
-      var iDate = el('input', { type: 'date', required: true }), iDeb = el('input', { type: 'time', value: '14:00', min: OUVERTURE, max: FERMETURE, required: true }), iFin = el('input', { type: 'time', value: '16:00', min: OUVERTURE, max: FERMETURE, required: true });
-      if (dispo) {
-        f.appendChild(el('p', { text: 'Créneau demandé : ' + plage(dispo) + '. Laissez la date vide pour le garder, ou choisissez une autre date.' }));
-        iDate.required = false;
+      var demandes = d.dispos.filter(function (o) { return o.demande === R; });
+      var cycle = /^Cycle/.test(x['Ateliers souhaités'] || '');
+      var themesDemandes = Object.keys(THEMES).filter(function (k) { return (x['Ateliers souhaités'] || '').indexOf(THEMES[k]) >= 0; });
+      if (!themesDemandes.length) themesDemandes = ['arnaques'];
+      f.appendChild(el('h4', { text: 'Mettre à l’agenda' }));
+      f.appendChild(el('p', { class: 'petit', text: 'Cochez les séances à garder, choisissez l’atelier de chacune. Les créneaux non gardés redeviennent libres.' }));
+      var lignes = [];
+      function ligneSeance(dispo, k) {
+        var id = R + '-' + k;
+        var cGarde = el('input', { type: 'checkbox', id: 's-g-' + id, checked: true });
+        var sTheme = selectThemes('s-t-' + id, themesDemandes[k % themesDemandes.length]);
+        var iDate = el('input', { type: 'date' }), iDeb = el('input', { type: 'time', value: '14:00', min: OUVERTURE, max: FERMETURE }), iFin = el('input', { type: 'time', value: '16:00', min: OUVERTURE, max: FERMETURE });
+        function caler() { var dd = DUREES[sTheme.value] || 90; iFin.value = versHeure(Math.min(enMinutes(iDeb.value) + dd, 24 * 60 - 1)); }
+        sTheme.addEventListener('change', caler); iDeb.addEventListener('change', caler); caler();
+        var bloc = el('fieldset', { class: 'seance' }, [el('legend', { text: dispo ? 'Séance ' + (k + 1) + ' : ' + plage(dispo) : 'Séance ' + (k + 1) + ' (autre date)' })]);
+        if (dispo) bloc.appendChild(el('p', { class: 'case' }, [cGarde, el('label', { for: cGarde.id, text: 'Garder ce créneau' })]));
+        bloc.appendChild(champ('s-t-' + id, 'Atelier', sTheme));
+        if (!dispo) {
+          bloc.appendChild(champ('s-d-' + id, 'Date', iDate));
+          bloc.appendChild(el('div', { class: 'champs-ligne' }, [champ('s-a-' + id, 'Début', iDeb), champ('s-b-' + id, 'Fin', iFin)]));
+          bloc.appendChild(el('button', { class: 'btn', type: 'button', text: 'Retirer cette séance', onclick: function () { bloc.remove(); lignes = lignes.filter(function (l) { return l.bloc !== bloc; }); } }));
+        }
+        lignes.push({ bloc: bloc, dispo: dispo, garde: cGarde, theme: sTheme, date: iDate, deb: iDeb, fin: iFin });
+        return bloc;
       }
-      f.appendChild(champ('a-date-' + x['Référence'], 'Date', iDate));
-      f.appendChild(el('div', { class: 'champs-ligne' }, [champ('a-deb-' + x['Référence'], 'Début', iDeb), champ('a-fin-' + x['Référence'], 'Fin', iFin)]));
-      var sTheme = selectThemes('a-theme-' + x['Référence'], themeDepuisTexte(x['Ateliers souhaités']));
-      f.appendChild(champ('a-theme-' + x['Référence'], 'Atelier', sTheme));
-      function caler() { var dd = DUREES[sTheme.value] || 90; iFin.value = versHeure(Math.min(enMinutes(iDeb.value) + dd, 24 * 60 - 1)); }
-      sTheme.addEventListener('change', caler); iDeb.addEventListener('change', caler); caler();
+      var zoneSeances = el('div');
+      demandes.forEach(function (o, k) { zoneSeances.appendChild(ligneSeance(o, k)); });
+      if (!demandes.length) zoneSeances.appendChild(ligneSeance(null, 0));
+      f.appendChild(zoneSeances);
+      f.appendChild(el('p', null, [el('button', { class: 'btn', type: 'button', text: '➕ Ajouter une séance à une autre date', onclick: function () { var b = ligneSeance(null, lignes.length); zoneSeances.appendChild(b); focus(b.querySelector('select')); } })]));
+      if (cycle) f.insertBefore(el('p', { class: 'retour info', text: 'Demande de cycle (arnaques, chutes, IA) : une séance par atelier.' }), zoneSeances);
       var iLieu = el('input', { type: 'text', value: x.Lieu || '' });
-      f.appendChild(champ('a-lieu-' + x['Référence'], 'Lieu (adresse)', iLieu));
-      var cPub = el('input', { type: 'checkbox', id: 'a-pub-' + x['Référence'] });
-      var cInv = el('input', { type: 'checkbox', id: 'a-inv-' + x['Référence'], checked: true });
+      f.appendChild(champ('a-lieu-' + R, 'Lieu (adresse)', iLieu));
+      var cKit = el('input', { type: 'checkbox', id: 'a-kit-' + R, checked: true });
+      var cPub = el('input', { type: 'checkbox', id: 'a-pub-' + R });
+      var cInv = el('input', { type: 'checkbox', id: 'a-inv-' + R });
+      f.appendChild(el('p', { class: 'case' }, [cKit, el('label', { for: cKit.id, text: 'Envoyer la confirmation à ' + x['E-mail'] + ', avec l’affiche personnalisée, le texte d’invitation et la liste du matériel (conseillé)' })]));
+      f.appendChild(el('p', { class: 'case' }, [cInv, el('label', { for: cInv.id, text: 'Envoyer aussi une invitation Google Agenda' })]));
       f.appendChild(el('p', { class: 'case' }, [cPub, el('label', { for: cPub.id, text: 'Atelier ouvert à tous : l’annoncer sur la page publique « Agenda » (date, commune et lieu)' })]));
-      f.appendChild(el('p', { class: 'case' }, [cInv, el('label', { for: cInv.id, text: 'Envoyer une invitation Google Agenda à ' + x['E-mail'] })]));
       f.appendChild(el('div', { class: 'choix' }, [el('button', { class: 'btn btn-principal', type: 'submit', text: 'Confirmer' }), el('button', { class: 'btn', type: 'button', text: 'Annuler', onclick: function () { ouvrir(); } })]));
       f.addEventListener('submit', function (e) {
         e.preventDefault();
-        if (!dispo && !iDate.value) { iDate.setAttribute('aria-invalid', 'true'); focus(iDate); return; }
-        if (!dispo || iDate.value) { var pb = horairesInvalides(iDeb.value, iFin.value, sTheme.value); if (pb) { toast(pb); iDeb.setAttribute('aria-invalid', 'true'); focus(iDeb); return; } }
-        else if (dispo && DUREES[sTheme.value] && (new Date(dispo.fin) - new Date(dispo.debut)) / 60000 < DUREES[sTheme.value]) {
-          toast('Ce créneau est plus court que l’atelier « ' + THEMES[sTheme.value] + ' » (environ ' + hLisible(DUREES[sTheme.value]) + ') : choisissez une date et des horaires.'); focus(iDate); return;
+        var seances = [];
+        for (var i = 0; i < lignes.length; i++) {
+          var l = lignes[i];
+          if (l.dispo) {
+            if (!l.garde.checked) continue;
+            var dur = (new Date(l.dispo.fin) - new Date(l.dispo.debut)) / 60000;
+            if (DUREES[l.theme.value] && dur < DUREES[l.theme.value]) { toast('Le créneau du ' + plage(l.dispo) + ' est plus court que l’atelier « ' + THEMES[l.theme.value] + ' » (environ ' + hLisible(DUREES[l.theme.value]) + ').'); focus(l.theme); return; }
+            seances.push({ creneau: l.dispo.id, theme: l.theme.value });
+          } else {
+            if (!l.date.value) { l.date.setAttribute('aria-invalid', 'true'); toast('Indiquez la date de la séance.'); focus(l.date); return; }
+            var pb = horairesInvalides(l.deb.value, l.fin.value, l.theme.value);
+            if (pb) { toast(pb); focus(l.deb); return; }
+            seances.push({ date: l.date.value, debut: l.deb.value, fin: l.fin.value, theme: l.theme.value });
+          }
         }
+        if (!seances.length) { toast('Gardez au moins une séance, ou ajoutez une date.'); return; }
         var b = f.querySelector('button[type=submit]'); b.disabled = true; b.textContent = 'Enregistrement…';
-        action({ action: 'v-accepter', ref: x['Référence'], creneau: dispo ? dispo.id : '', date: iDate.value, debut: iDeb.value, fin: iFin.value,
-          theme: sTheme.value, lieu: iLieu.value, commune: x.Commune, public: cPub.checked, inviter: cInv.checked })
-          .then(function (r) { if (!r.ok) throw r; ouvrir('Atelier ajouté à l’agenda Google.' + (cInv.checked ? ' Invitation envoyée au contact.' : '')); })
-          .catch(function () { b.disabled = false; b.textContent = 'Confirmer'; toast('L’enregistrement a échoué. Vérifiez la date et les heures.'); });
+        action({ action: 'v-accepter', ref: R, seances: seances, lieu: iLieu.value, commune: x.Commune, public: cPub.checked, inviter: cInv.checked, kit: cKit.checked })
+          .then(function (r) { if (!r.ok) throw r; ouvrir((seances.length > 1 ? seances.length + ' ateliers ajoutés' : 'Atelier ajouté') + ' à l’agenda Google.' + (r.kit ? ' Confirmation et affiche envoyées au partenaire.' : '')); })
+          .catch(function (r) { b.disabled = false; b.textContent = 'Confirmer'; toast(r && r.erreur === 'horaires' ? 'Une séance sort de 10 h – 17 h.' : 'L’enregistrement a échoué. Vérifiez les dates et les heures.'); });
       });
       setTimeout(function () { focus(f.querySelector('h4')); }, 0);
       return f;
@@ -493,6 +575,19 @@
     }
 
     function panneauAteliers(p, d) {
+      var passes = d.ateliers.filter(function (x) { return new Date(x.fin) <= new Date(); }).reverse();
+      if (passes.length) {
+        p.appendChild(el('h2', { text: 'Ateliers passés : envoyer le bilan' }));
+        p.appendChild(el('p', { class: 'petit', text: 'Le bilan reprend les questions de départ et d’arrivée du diaporama (votes à main levée), le nombre de participants et votre mot. Il part en PDF au partenaire, depuis prevuc95.' }));
+        var ulp = el('ul', { class: 'liste-ateliers' });
+        passes.forEach(function (x) {
+          var li = el('li', { class: 'carte-atelier' }, [el('p', { class: 'quand', text: plage(x) }), el('p', { class: 'quoi', text: x.titre })]);
+          if (x.bilan) li.appendChild(el('p', { text: '✔ Bilan envoyé' }));
+          else li.appendChild(el('button', { class: 'btn btn-principal', type: 'button', text: '📊 Préparer le bilan', onclick: function (e) { preparerBilan(x, li, e.target); } }));
+          ulp.appendChild(li);
+        });
+        p.appendChild(ulp);
+      }
       p.appendChild(el('h2', { text: 'Ateliers prévus' }));
       var futurs = d.ateliers.filter(function (x) { return new Date(x.fin) > new Date(); });
       var ul = el('ul', { class: 'liste-ateliers' });
@@ -539,6 +634,86 @@
           .catch(function () { toast('L’ajout a échoué. Vérifiez la date et les heures.'); });
       });
       p.appendChild(f);
+    }
+
+    function preparerBilan(x, li, bouton) {
+      bouton.disabled = true; bouton.textContent = 'Lecture des résultats…';
+      action({ action: 'v-bilan', id: x.id }).then(function (r) {
+        if (!r.ok) throw r;
+        bouton.remove();
+        var res = r.resultats, pc = function (a) { return a[1] ? Math.round(100 * a[0] / a[1]) + ' %' : '—'; };
+        var f = el('form', { class: 'form-agenda', novalidate: true });
+        f.appendChild(el('p', { text: 'Questions de départ et d’arrivée : ' + pc(res.avant) + ' de bonnes réponses au début, ' + pc(res.apres) + ' à la fin.' + (res.avant[1] || res.apres[1] ? '' : ' (Pas de votes trouvés pour cet atelier : le bilan sera envoyé sans ces chiffres.)') }));
+        var id = 'b-' + x.id.replace(/[^\w]/g, '');
+        var iPart = el('input', { type: 'text', inputmode: 'numeric', value: res.participants ? String(res.participants) : '' });
+        var iCom = el('textarea', { rows: '3', maxlength: '1200', placeholder: 'Par exemple : groupe très participatif, beaucoup de questions sur les faux conseillers bancaires.' });
+        f.appendChild(champ(id + '-p', 'Nombre de participants', iPart));
+        f.appendChild(champ(id + '-c', 'Le mot des volontaires (facultatif)', iCom));
+        var b = el('button', { class: 'btn btn-principal', type: 'submit', text: r.contact ? 'Envoyer le bilan à ' + r.contact : 'Envoyer le bilan (à l’équipe : pas de contact partenaire)' });
+        f.appendChild(b);
+        f.addEventListener('submit', function (e) {
+          e.preventDefault(); b.disabled = true; b.textContent = 'Envoi…';
+          action({ action: 'v-bilan', id: x.id, envoyer: true, participants: iPart.value, commentaire: iCom.value })
+            .then(function (r2) { if (!r2.ok) throw r2; ouvrir('Bilan envoyé (' + r2.envoye + ').'); })
+            .catch(function () { b.disabled = false; b.textContent = 'Réessayer l’envoi'; toast('L’envoi du bilan a échoué.'); });
+        });
+        li.appendChild(f); focus(f.querySelector('p'));
+      }).catch(function () { bouton.disabled = false; bouton.textContent = '📊 Préparer le bilan'; toast('Impossible de lire les résultats.'); });
+    }
+
+    // Modèle de premier message aux CCAS et mairies (envoyé un par un, par la personne).
+    function mailProspection(x) {
+      var sujet = 'Ateliers de prévention gratuits pour les seniors – ' + (x.Commune || 'Val-d’Oise');
+      var corps = 'Bonjour,\n\n' +
+        'Je suis volontaire en service civique chez Unis-Cité Val-d’Oise. Avec mon équipe, nous animons gratuitement des ateliers de prévention pour les personnes âgées, directement dans vos locaux' + (x.Commune ? ' à ' + x.Commune : '') + ' :\n' +
+        '- les arnaques (SMS, téléphone, faux conseillers, démarchage) ;\n- la prévention des chutes ;\n- l’intelligence artificielle, sans tomber dans les pièges.\n\n' +
+        'Chaque atelier dure 1 h 30 à 2 h, pour un groupe de 6 à 15 personnes, avec des jeux en groupe sur grand écran. Aucune connaissance en informatique n’est nécessaire, et nous vous envoyons ensuite un bilan.\n\n' +
+        'Tout est présenté ici, avec nos disponibilités : https://uc95.github.io/jeux-prevention/organiser.html\n' +
+        'La fiche de présentation à transmettre : https://uc95.github.io/jeux-prevention/diplomes/Offre-ateliers-Unis-Cite.pdf\n\n' +
+        'Seriez-vous intéressé(e) pour accueillir un atelier ? Je reste à votre disposition pour en parler.\n\n' +
+        'Bien cordialement,\n' + (par ? par + '\n' : '') + 'Volontaire en service civique – Unis-Cité Val-d’Oise\n22 rue de la Voie des Bans, 95100 Argenteuil\nprevuc95@gmail.com';
+      return 'mailto:' + encodeURIComponent(x['E-mail']) + '?subject=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(corps);
+    }
+
+    function panneauProspection(p) {
+      p.appendChild(el('h2', { text: 'CCAS et mairies du Val-d’Oise' }));
+      p.appendChild(el('p', { text: 'Coordonnées publiques (annuaire de Service-public.fr). « Écrire » ouvre un e-mail déjà rédigé dans votre messagerie : relisez-le, adaptez-le, puis envoyez-le vous-même depuis prevuc95. Notez ensuite le statut.' }));
+      var zone = el('div', null, [el('p', { class: 'chargement', text: 'Chargement…' })]);
+      p.appendChild(zone);
+      action({ action: 'v-prospects' }).then(function (r) {
+        zone.innerHTML = '';
+        var tous = r.prospects || [];
+        if (!tous.length) { zone.appendChild(el('p', { text: 'La liste est vide pour le moment.' })); return; }
+        var iCherche = el('input', { type: 'search', placeholder: 'Commune ou nom' });
+        var sStatut = el('select', null, ['Tous', 'À contacter', 'Contacté', 'Intéressé', 'Atelier demandé', 'Pas intéressé'].map(function (t) { return el('option', { value: t, text: t }); }));
+        var sType = el('select', null, ['Tous', 'CCAS', 'Mairie'].map(function (t) { return el('option', { value: t, text: t }); }));
+        zone.appendChild(el('div', { class: 'champs-ligne' }, [champ('pr-q', 'Chercher', iCherche), champ('pr-s', 'Statut', sStatut), champ('pr-t', 'Type', sType)]));
+        var compte = el('p', { class: 'petit', 'aria-live': 'polite' });
+        var ul = el('ul', { class: 'liste-ateliers' });
+        zone.appendChild(compte); zone.appendChild(ul);
+        function afficher() {
+          var q = normaliser(iCherche.value);
+          var l = tous.filter(function (x) {
+            return (!q || normaliser(x.Commune + ' ' + x.Nom).indexOf(q) >= 0) && (sStatut.value === 'Tous' || x.Statut === sStatut.value) && (sType.value === 'Tous' || x.Type === sType.value);
+          });
+          compte.textContent = l.length + ' structure' + (l.length > 1 ? 's' : '') + (l.length > 60 ? ' (60 premières affichées : affinez la recherche)' : '');
+          ul.innerHTML = '';
+          l.slice(0, 60).forEach(function (x) {
+            var sel = el('select', { 'aria-label': 'Statut de ' + x.Nom }, ['À contacter', 'Contacté', 'Intéressé', 'Atelier demandé', 'Pas intéressé'].map(function (t) { return el('option', { value: t, text: t, selected: t === x.Statut }); }));
+            sel.addEventListener('change', function () { action({ action: 'v-prospect-maj', ligne: x.ligne, statut: sel.value }).then(function () { x.Statut = sel.value; toast('Statut enregistré : ' + sel.value + '.'); }); });
+            ul.appendChild(el('li', { class: 'carte-atelier' }, [
+              el('p', { class: 'quoi', text: x.Nom }), el('p', { class: 'petit', text: x.Type + ' – ' + x.Commune + (x.Adresse ? ' – ' + x.Adresse : '') + (x['Contacté le'] ? ' – contacté le ' + x['Contacté le'].slice(0, 10) : '') }),
+              el('p', { class: 'choix' }, [
+                x['E-mail'] ? el('a', { class: 'btn btn-principal', href: mailProspection(x), text: '✉️ Écrire' }) : null,
+                x['Téléphone'] ? el('a', { class: 'btn', href: 'tel:' + x['Téléphone'].replace(/[^\d+]/g, ''), text: '📞 ' + x['Téléphone'] }) : null,
+                x.Site ? el('a', { class: 'btn', href: x.Site, target: '_blank', rel: 'noopener', text: '🌐 Site' }) : null]),
+              el('p', null, [sel])
+            ]));
+          });
+        }
+        iCherche.addEventListener('input', afficher); sStatut.addEventListener('change', afficher); sType.addEventListener('change', afficher);
+        afficher();
+      }).catch(function () { zone.innerHTML = ''; zone.appendChild(el('p', { class: 'retour mauvais', text: 'Impossible de charger la liste.' })); });
     }
 
     function panneauOutils(p, d) {

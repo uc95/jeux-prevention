@@ -426,6 +426,7 @@ h1, intro = "📽️ Mode atelier", "Pour les volontaires en service civique : p
 tous['atelier'] = page('atelier.html', 'Mode atelier', h1, intro, corps, [aide_atelier, aide_diapos], lecture_page=[h1, intro, aide_diapos, aide_atelier], jeu_id='atelier')
 
 # ---------------- partenaires : organiser un atelier, agenda public, espace volontaires
+COMMUNES_95 = [c[0] for c in json.load(open(os.path.join(R, 'outils', 'communes-95.json')))]   # zone d’intervention : le Val-d’Oise
 THEMES_AGENDA = {"arnaques": "Les arnaques : ne vous faites pas avoir !", "chutes": "Prévention des chutes : restons debout !",
                  "ia": "L’intelligence artificielle : mode d’emploi", "urgences": "Urgences et maison : les bons réflexes",
                  "autre": "Autre thème, à définir ensemble"}
@@ -443,21 +444,34 @@ cartes_ateliers = ''.join(
     f'<li class="carte-atelier"><p class="quoi">{d["emoji"]} {esc(d["titre"])}</p><p>{esc(d["sous"])}</p>'
     f'<p class="petit">Environ {_duree(d)}, jeux compris.</p><p><a href="diapo-{d["id"]}.html">Voir le diaporama</a></p></li>' for d in DIAPOS.proposes())
 ORG = [
- ("Pour qui ?", "Pour les CCAS, les mairies, les résidences autonomie, les EHPAD, les clubs, les centres sociaux, les médiathèques et les associations du Val-d’Oise qui accueillent des personnes âgées."),
+ ("Pour qui ?", "Pour les CCAS, les mairies, les résidences autonomie, les EHPAD, les clubs, les centres sociaux, les médiathèques et les associations du Val-d’Oise qui accueillent des personnes âgées. Nous venons dans tout le Val-d’Oise (95), dans vos locaux."),
  ("Comment se passe un atelier ?", "Deux volontaires animent l’atelier, pour un groupe de 6 à 15 personnes. On part de situations de tous les jours, on joue ensemble sur grand écran, on vote à main levée, et chacun repart avec un diplôme et un marque-page avec les numéros utiles. Pas besoin de savoir se servir d’un ordinateur. Un atelier dure de 1 h 30 à 2 h, jeux compris, en semaine entre 10 h et 17 h."),
  ("Combien ça coûte ?", "Rien : les ateliers sont gratuits. Ils sont animés par des volontaires en service civique d’Unis-Cité."),
  ("De quoi avons-nous besoin ?", "Une salle avec des chaises, une prise électrique, et si possible un vidéoprojecteur ou une grande télévision avec une prise HDMI. Internet est pratique, mais pas obligatoire : les jeux marchent aussi hors connexion. Dites-nous ce que vous avez dans le formulaire."),
- ("Et après l’atelier ?", "Les participants peuvent rejouer chez eux, gratuitement et sans inscription, sur ce site. Une affiche avec un QR code peut rester dans vos locaux."),
+ ("Et après l’atelier ?", "Nous vous envoyons un bilan d’une page : le nombre de participants et ce que le groupe a retenu, entre les questions du début et celles de la fin. Vous pouvez le reprendre dans votre bilan d’activité. Les participants peuvent rejouer chez eux, gratuitement et sans inscription, sur ce site."),
+ ("Un cycle de 3 ateliers", "Pour aller plus loin, nous proposons un cycle de 3 ateliers sur 3 dates : les arnaques, la prévention des chutes, puis l’intelligence artificielle. Il suffit de cocher « cycle » dans la demande et de choisir 3 créneaux."),
+]
+FAQ = [
+ ("Combien de participants ?", "Idéalement de 6 à 15 personnes, pour que chacun puisse participer. Pour un groupe plus grand, parlons-en : nous pouvons prévoir deux séances."),
+ ("Faut-il savoir se servir d’un téléphone ou d’un ordinateur ?", "Non. Tout se fait en groupe, sur grand écran, en votant à main levée. Personne n’a besoin de toucher un appareil."),
+ ("Faut-il une connexion internet ?", "Non. Nous venons avec notre ordinateur et les jeux marchent hors connexion. Il nous faut seulement une prise électrique, et si possible un vidéoprojecteur ou une grande télévision avec une prise HDMI."),
+ ("Qui invite les participants ?", "C’est vous : vous connaissez votre public. Dès que l’atelier est confirmé, nous vous envoyons une affiche à votre nom avec la date et le lieu, et un petit texte d’invitation prêt à l’emploi."),
+ ("Combien de temps à l’avance faut-il demander ?", "Le plus tôt est le mieux, pour vous laisser le temps d’inviter les participants : idéalement 2 à 3 semaines avant. Nous vous recontactons au plus vite après votre demande."),
+ ("Où intervenez-vous ?", "Dans tout le Val-d’Oise (95), directement dans vos locaux : salle de CCAS, résidence, club, médiathèque, centre social…"),
+ ("Et pour les personnes malentendantes ou malvoyantes ?", "Tout ce qui est dit est aussi écrit en grand à l’écran, et les jeux peuvent être lus à voix haute. Dites-nous dans la demande si certains participants ont des besoins particuliers."),
+ ("Combien ça coûte ?", "Rien. Les ateliers sont gratuits : ils sont animés par des volontaires en service civique d’Unis-Cité."),
+ ("Et si nous devons annuler ?", "Pas de souci : répondez simplement à notre e-mail de confirmation, ou écrivez-nous. Nous vous proposerons une autre date."),
 ]
 corps = (f'<p><a class="btn btn-principal" href="agenda.html#form-demande-titre">📅 Voir nos disponibilités et demander un atelier</a></p>'
          + ''.join(f'<h2>{esc(a)}</h2><p>{esc(b)}</p>' for a, b in ORG)
          + f'<h2>Les ateliers proposés</h2><ul class="liste-ateliers">{cartes_ateliers}</ul>'
-         '<p>Un autre sujet vous intéresse ? Dites-le-nous dans la demande : on en parle ensemble.</p>'
-         '<h2>Comment demander un atelier ?</h2><ol class="etapes"><li>Regardez nos créneaux libres dans l’agenda.</li><li>Choisissez un créneau, ou proposez vos dates, et remplissez la demande (2 minutes).</li><li>Un volontaire vous recontacte pour tout caler avec vous. L’atelier arrive dans votre agenda.</li></ol>'
-         '<p><a class="btn btn-principal" href="agenda.html#form-demande-titre">📝 Faire une demande</a> <a class="btn" href="diplomes/Affiche-jeux-prevention.pdf">📄 L’affiche à imprimer (PDF)</a></p>'
-         '<h2>Nous contacter</h2><p>Unis-Cité Val-d’Oise, 22 rue de la Voie des Bans, 95100 Argenteuil. E-mail : <a href="mailto:prevuc95@gmail.com">prevuc95@gmail.com</a>.</p>')
+         + '<p>Un autre sujet vous intéresse ? Dites-le-nous dans la demande : on en parle ensemble.</p>'
+         '<h2>Comment demander un atelier ?</h2><ol class="etapes"><li>Regardez nos créneaux libres dans l’agenda.</li><li>Choisissez un ou plusieurs créneaux, ou proposez vos dates, et remplissez la demande (2 minutes).</li><li>Vous recevez tout de suite un e-mail de confirmation, et un volontaire vous recontacte au plus vite.</li><li>Une fois l’atelier calé, nous vous envoyons une affiche à votre nom, un texte d’invitation et un rappel 2 jours avant.</li></ol>'
+         '<p><a class="btn btn-principal" href="agenda.html#form-demande-titre">📝 Faire une demande</a> <a class="btn" href="diplomes/Offre-ateliers-Unis-Cite.pdf">📄 La fiche de présentation à transmettre (PDF)</a></p>'
+         + '<h2>Questions fréquentes</h2>' + ''.join(f'<details class="faq"><summary>{esc(q)}</summary><p>{esc(r)}</p></details>' for q, r in FAQ)
+         + '<h2>Nous contacter</h2><p>Unis-Cité Val-d’Oise, 22 rue de la Voie des Bans, 95100 Argenteuil. E-mail : <a href="mailto:prevuc95@gmail.com">prevuc95@gmail.com</a>.</p>')
 h1, intro = "🤝 Organiser un atelier", "Les volontaires en service civique d’Unis-Cité viennent animer gratuitement chez vous des ateliers de prévention pour les seniors : arnaques, chutes, intelligence artificielle."
-lp = [h1, intro] + [x for ab in ORG for x in ab]
+lp = [h1, intro] + [x for ab in ORG for x in ab] + [x for qr in FAQ for x in qr]
 tous['organiser'] = page('organiser.html', 'Organiser un atelier', h1, intro, corps, lp, lecture_page=lp, jeu_id='organiser', extra_js={"PARTAGE": "Organiser un atelier de prévention seniors"})
 
 types_struct = ['CCAS', 'Mairie', 'Résidence autonomie ou EHPAD', 'Association', 'Centre social', 'Médiathèque', 'Autre']
@@ -477,13 +491,16 @@ form = (
  '<fieldset><legend>Votre structure</legend>'
  + _champ('d-structure', 'Nom de la structure *', '<input id="d-structure" type="text" autocomplete="organization" required maxlength="120">')
  + _champ('d-type', 'Type de structure *', '<select id="d-type" required><option value="">Choisir…</option>' + ''.join(f'<option>{esc(t)}</option>' for t in types_struct) + '</select>')
- + _champ('d-commune', 'Commune *', '<input id="d-commune" type="text" autocomplete="address-level2" required maxlength="80">')
+ + _champ('d-commune', 'Commune (Val-d’Oise) *', '<input id="d-commune" type="text" list="communes-95" autocomplete="address-level2" required maxlength="80" aria-describedby="d-commune-aide">'
+          + '<datalist id="communes-95">' + ''.join(f'<option value="{esc(c)}">' for c in COMMUNES_95) + '</datalist>', 'Nous intervenons dans tout le Val-d’Oise (95). Commencez à taper, puis choisissez dans la liste.')
  + _champ('d-contact', 'Personne à contacter (prénom et nom) *', '<input id="d-contact" type="text" autocomplete="name" required maxlength="100">')
  + _champ('d-email', 'E-mail *', '<input id="d-email" type="email" autocomplete="email" required maxlength="120">')
  + _champ('d-tel', 'Téléphone', '<input id="d-tel" type="tel" autocomplete="tel" maxlength="30">')
  + '</fieldset><fieldset><legend>L’atelier</legend>'
- '<fieldset class="groupe-cases"><legend>Quel(s) atelier(s) ? *</legend>' + cases_themes + '</fieldset>'
- + _champ('d-creneau', 'Créneau choisi dans l’agenda', '<select id="d-creneau"><option value="">Je propose mes dates ci-dessous</option></select>')
+ '<fieldset class="groupe-cases"><legend>Quel(s) atelier(s) ? *</legend>'
+ '<p class="case case-cycle"><input type="checkbox" id="d-cycle"><label for="d-cycle"><strong>Un cycle de 3 ateliers</strong> : arnaques, chutes, intelligence artificielle, sur 3 dates <span class="petit">(le plus complet)</span></label></p>'
+ + cases_themes + '</fieldset>'
+ + '<div class="champ"><p class="label-like" id="d-creneaux-titre">Créneaux choisis dans l’agenda</p><div id="d-creneaux" class="creneaux-choisis" tabindex="-1" aria-labelledby="d-creneaux-titre" aria-live="polite"></div></div>'
  + _champ('d-dates', 'Ou vos dates et horaires possibles', '<textarea id="d-dates" rows="2" maxlength="300" aria-describedby="d-dates-aide"></textarea>', 'En semaine, entre 10 h et 17 h. Par exemple : les mercredis après-midi de février.')
  + _champ('d-participants', 'Nombre de participants (environ)', '<input id="d-participants" type="text" inputmode="numeric" maxlength="20">')
  + _champ('d-lieu', 'Adresse de l’atelier', '<input id="d-lieu" type="text" autocomplete="street-address" maxlength="200">')
@@ -493,21 +510,21 @@ form = (
  + f'<p class="petit" id="d-rgpd">{esc(RGPD_FORM)} <a href="droits.html#donnees">Mentions légales</a>.</p>'
  '<p class="case"><input type="checkbox" id="d-accord" required aria-describedby="d-rgpd"><label for="d-accord">J’accepte qu’Unis-Cité Val-d’Oise garde ces informations pour organiser l’atelier. *</label></p>'
  '</fieldset><p><button class="btn btn-principal" type="submit">Envoyer ma demande</button></p></form>')
-corps = ('<p>Les créneaux en vert sont ceux où nos volontaires sont disponibles. Touchez un jour pour voir les horaires, puis « Demander ce créneau ». '
-         'Vous pouvez aussi proposer vos propres dates. <a href="organiser.html">Comment se passe un atelier ?</a></p>'
+corps = ('<p>Les jours en vert sont ceux où nos volontaires sont disponibles. Touchez un jour, puis « Choisir ce créneau ». '
+         'Vous pouvez choisir plusieurs créneaux (pour un cycle d’ateliers, ou pour nous laisser le choix), ou proposer vos propres dates. <a href="organiser.html">Comment se passe un atelier ?</a></p>'
          '<h2>🟢 Nos disponibilités</h2><p class="retour info">⏰ Nous animons les ateliers en semaine, entre 10 h et 17 h. '
          f'Un atelier dure de {_h(min(DUREES_AGENDA.values()))} à {_h(max(DUREES_AGENDA.values()))}, jeux compris : les créneaux proposés laissent le temps de tout faire.</p>'
          '<div id="agenda-calendrier" class="agenda-calendrier"></div>'
          '<h2>🎤 Ateliers ouverts à tous</h2><div id="agenda-ateliers"></div>' + form)
 h1, intro = "📅 Agenda des ateliers", "Pour les CCAS, mairies, résidences et associations : voyez quand nos volontaires sont disponibles, et demandez un atelier gratuit en 2 minutes."
-lp = [h1, intro, "Les créneaux en vert sont ceux où nos volontaires sont disponibles. Touchez un jour pour voir les horaires, puis « Demander ce créneau ». Vous pouvez aussi proposer vos propres dates.", RGPD_FORM,
-      'Merci, votre demande est bien envoyée !', 'Un volontaire vous répond par e-mail ou par téléphone dans les prochains jours.', 'Il manque des informations.', 'Il manque une information.',
+lp = [h1, intro, "Les jours en vert sont ceux où nos volontaires sont disponibles. Touchez un jour, puis « Choisir ce créneau ». Vous pouvez choisir plusieurs créneaux, ou proposer vos propres dates.", RGPD_FORM,
+      'Merci, votre demande est bien envoyée !', 'Vous allez recevoir un e-mail de confirmation. Un volontaire vous recontacte au plus vite, par e-mail ou par téléphone.', 'Il manque des informations.', 'Il manque une information.',
       'Indiquez le nom de votre structure.', 'Choisissez le type de structure.', 'Indiquez la commune.', 'Indiquez le nom de la personne à contacter.',
-      'Indiquez une adresse e-mail valide, par exemple nom@mairie.fr.', 'Choisissez au moins un atelier.', 'Choisissez un créneau dans l’agenda, ou proposez des dates.',
+      'Indiquez une adresse e-mail valide, par exemple nom@mairie.fr.', 'Choisissez au moins un atelier.', 'Choisissez un ou plusieurs créneaux dans l’agenda, ou proposez des dates.', 'Pour un cycle de 3 ateliers, choisissez 3 créneaux, ou proposez d’autres dates.', 'Nous intervenons seulement dans le Val-d’Oise (95) : choisissez votre commune dans la liste.',
       'Cochez la case pour accepter que nous gardions vos coordonnées pour organiser l’atelier.', 'Beaucoup de demandes ont été envoyées : réessayez un peu plus tard.',
       'Certaines informations manquent. Vérifiez le formulaire.', 'La demande n’a pas pu être envoyée. Vérifiez la connexion internet et réessayez.']
 tous['agenda'] = page('agenda.html', 'Agenda des ateliers', h1, intro, corps, lp, lecture_page=lp[:3], jeu_id='agenda',
-                      extra_js={"AGENDA_URL": AGENDA_URL, "AGENDA_THEMES": THEMES_AGENDA, "AGENDA_DUREES": DUREES_AGENDA, "PARTAGE": "Agenda des ateliers de prévention seniors"}, script='<script src="agenda.js"></script>')
+                      extra_js={"AGENDA_URL": AGENDA_URL, "AGENDA_THEMES": THEMES_AGENDA, "AGENDA_DUREES": DUREES_AGENDA, "COMMUNES_95": COMMUNES_95, "PARTAGE": "Agenda des ateliers de prévention seniors"}, script='<script src="agenda.js"></script>')
 
 h1, intro = "🔐 Espace volontaires", "Pour l’équipe Unis-Cité Val-d’Oise : les demandes des partenaires, nos disponibilités et les ateliers prévus, reliés à l’agenda Google de l’équipe."
 tous['volontaires'] = page('volontaires.html', 'Espace volontaires', h1, intro, '<div id="espace-volontaires"></div>', [], lecture_page=[h1, intro], jeu_id='volontaires',

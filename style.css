@@ -773,3 +773,19 @@ main:has(.deroule) { max-width: 1180px; }
   .carte-module .etat { grid-area: b; justify-self: start; }
   .liens-rapides { grid-template-columns: 1fr; }
 }
+
+/* ---------- Demandes de plusieurs créneaux, FAQ ---------- */
+.btn-choisi { background: #1d7a3a; border-color: #1d7a3a; color: #fff; }
+.btn-choisi:hover { background: #14532d; color: #fff; }
+.barre-choix { position: sticky; bottom: 10px; z-index: 5; margin: 12px 0; text-align: center; }
+.barre-choix a { display: inline-block; background: #1d7a3a; color: #fff; font-weight: 800; padding: 12px 20px; border-radius: 999px; text-decoration: none; box-shadow: 0 4px 14px rgba(0,0,0,.2); }
+.barre-choix[hidden] { display: none; }
+.creneaux-choisis { border: 2px dashed #8a6a45; border-radius: 12px; padding: .5rem .8rem; background: #fffaf2; }
+.creneaux-choisis:focus { outline: 3px solid #1F2A44; }
+.liste-creneaux.choisis li { border-bottom-color: #e7d3b5; }
+.label-like { font-weight: 600; margin: 0; }
+.case-cycle { background: #FFF4E0; border-radius: 10px; padding: .5rem .6rem; }
+.form-agenda fieldset.seance { border-style: solid; border-color: #c9b08c; }
+.faq { background: var(--blanc); border: 2px solid var(--bord); border-radius: 14px; padding: .2rem 1rem; margin: .5rem 0; }
+.faq summary { cursor: pointer; font-weight: 700; padding: .7rem 0; min-height: 44px; }
+.faq[open] summary { border-bottom: 1px solid var(--bord); margin-bottom: .4rem; }
