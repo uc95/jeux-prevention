@@ -319,18 +319,22 @@ function accuseReception_(email, ref, champs, ateliers, lisibles, equipe) {
 }
 
 // Affiche A4 personnalisée (une page par séance), en PDF.
+// Le convertisseur PDF de Google ignore une partie du CSS (fonds, arrondis) : mise en page en tableaux, couleurs en « bgcolor ».
 function affichePdf_(seances, structure) {
   var pages = seances.map(function (s, i) {
-    return '<div style="page-break-after:' + (i < seances.length - 1 ? 'always' : 'auto') + ';font-family:Arial,sans-serif;color:#1F2A44;text-align:center;padding:30px 40px">' +
-      '<div style="background:#F39200;border-radius:24px;padding:26px 20px;margin-bottom:30px"><div style="font-size:22px;font-weight:bold">ATELIER GRATUIT</div>' +
-      '<div style="font-size:40px;font-weight:bold;margin-top:10px">' + echapper_(s.titre) + '</div></div>' +
-      '<div style="font-size:30px;font-weight:bold;margin:24px 0 6px">' + echapper_(s.quand.charAt(0).toUpperCase() + s.quand.slice(1)) + '</div>' +
-      '<div style="font-size:24px;margin-bottom:26px">' + echapper_(s.lieu || structure) + '</div>' +
-      '<div style="font-size:22px;line-height:1.5;margin:0 30px 30px">Des jeux en groupe sur grand écran, pour apprendre les bons réflexes. Sans ordinateur, sans inscription en ligne, dans la bonne humeur !</div>' +
-      '<div style="font-size:22px;border:3px solid #1F2A44;border-radius:18px;padding:16px;margin:0 60px 30px">Renseignements et inscription :<br><b>' + echapper_(structure) + '</b></div>' +
-      '<div style="font-size:16px;color:#444">Animé par les volontaires en service civique d’Unis-Cité Val-d’Oise.<br>Rejouez chez vous : uc95.github.io/jeux-prevention</div></div>';
+    var quand = s.quand.charAt(0).toUpperCase() + s.quand.slice(1);
+    return '<table width="100%" cellpadding="0" cellspacing="0" style="font-family:Arial,sans-serif;color:#1F2A44;' + (i < seances.length - 1 ? 'page-break-after:always;' : '') + '">' +
+      '<tr><td bgcolor="#F39200" align="center" style="padding:28pt 16pt">' +
+        '<div style="font-size:20pt;font-weight:bold;letter-spacing:1pt">ATELIER GRATUIT POUR LES SENIORS</div>' +
+        '<div style="font-size:38pt;font-weight:bold;line-height:1.15;margin-top:12pt">' + echapper_(s.titre) + '</div></td></tr>' +
+      '<tr><td align="center" style="padding:34pt 20pt 6pt"><div style="font-size:30pt;font-weight:bold;line-height:1.25">' + echapper_(quand) + '</div></td></tr>' +
+      '<tr><td align="center" style="padding:4pt 20pt 26pt"><div style="font-size:22pt">' + echapper_(s.lieu || structure) + '</div></td></tr>' +
+      '<tr><td align="center" style="padding:0 40pt 30pt"><div style="font-size:19pt;line-height:1.45">Des jeux en groupe sur grand écran, pour apprendre les bons réflexes et poser toutes vos questions.<br><b>Aucune connaissance en informatique n’est nécessaire.</b></div></td></tr>' +
+      '<tr><td align="center" style="padding:0 60pt 34pt"><table width="100%" cellpadding="16" cellspacing="0" border="3" bordercolor="#1F2A44" style="border:3pt solid #1F2A44"><tr><td bgcolor="#FFF4E0" align="center" style="font-size:20pt;line-height:1.4">Renseignements et inscription :<br><b>' + echapper_(structure) + '</b></td></tr></table></td></tr>' +
+      '<tr><td bgcolor="#1F2A44" align="center" style="padding:16pt;color:#FFFFFF"><div style="font-size:14pt;color:#FFFFFF">Animé par les volontaires en service civique d’Unis-Cité Val-d’Oise</div>' +
+        '<div style="font-size:13pt;color:#FFFFFF;margin-top:4pt">Rejouez chez vous, gratuitement : uc95.github.io/jeux-prevention</div></td></tr></table>';
   }).join('');
-  var html = '<html><head><meta charset="utf-8"><style>@page{size:A4;margin:12mm}</style></head><body style="margin:0">' + pages + '</body></html>';
+  var html = '<html><head><meta charset="utf-8"><style>@page{size:A4;margin:14mm}body{margin:0}</style></head><body>' + pages + '</body></html>';
   return Utilities.newBlob(html, 'text/html', 'affiche.html').getAs('application/pdf').setName('Affiche-atelier-Unis-Cite.pdf');
 }
 
@@ -415,11 +419,11 @@ function bilanPdf_(ev, structure, participants, commentaire, res) {
       '</td><td style="padding:8px;border:1px solid #ccc;text-align:center"><b>' + (r.apres === null ? '—' : r.apres + ' %') + '</b></td></tr>';
   }).join('');
   var html = '<html><head><meta charset="utf-8"><style>@page{size:A4;margin:16mm}</style></head><body style="font-family:Arial,sans-serif;color:#1F2A44;font-size:14px">' +
-    '<div style="background:#F39200;border-radius:14px;padding:14px 18px;font-size:20px;font-weight:bold">Bilan d’atelier – Unis-Cité Val-d’Oise</div>' +
+    '<table width="100%" cellpadding="12" cellspacing="0"><tr><td bgcolor="#F39200" style="font-size:18pt;font-weight:bold">Bilan d’atelier – Unis-Cité Val-d’Oise</td></tr></table>' +
     '<h1 style="font-size:22px;margin:18px 0 4px">' + echapper_(titre) + '</h1><p style="margin:0 0 14px">' + echapper_(quand) + ' – ' + echapper_(structure) + (ev.getLocation() ? ' – ' + echapper_(ev.getLocation()) : '') + '</p>' +
     '<table style="border-collapse:collapse;width:100%;margin-bottom:16px"><tr><td style="padding:10px;border:1px solid #ccc;width:33%"><div style="font-size:12px">Participants</div><div style="font-size:26px;font-weight:bold">' + (participants || '—') + '</div></td>' +
     '<td style="padding:10px;border:1px solid #ccc;width:33%"><div style="font-size:12px">Bonnes réponses au début</div><div style="font-size:26px;font-weight:bold">' + pct_(res.avant) + '</div></td>' +
-    '<td style="padding:10px;border:1px solid #ccc"><div style="font-size:12px">Bonnes réponses à la fin</div><div style="font-size:26px;font-weight:bold;color:#1d7a3a">' + pct_(res.apres) + '</div></td></tr></table>' +
+    '<td bgcolor="#E3F5E8" style="padding:10px;border:1px solid #ccc"><div style="font-size:12px">Bonnes réponses à la fin</div><div style="font-size:26px;font-weight:bold;color:#1d7a3a">' + pct_(res.apres) + '</div></td></tr></table>' +
     (lignes ? '<h2 style="font-size:16px">Les questions posées au début et à la fin (à main levée)</h2><table style="border-collapse:collapse;width:100%"><tr style="background:#FFF4E0"><th style="padding:8px;border:1px solid #ccc;text-align:left">Question</th><th style="padding:8px;border:1px solid #ccc">Au début</th><th style="padding:8px;border:1px solid #ccc">À la fin</th></tr>' + lignes + '</table>' : '') +
     (commentaire ? '<h2 style="font-size:16px">Le mot des volontaires</h2><p>' + echapper_(commentaire).replace(/\n/g, '<br>') + '</p>' : '') +
     '<h2 style="font-size:16px">Et après ?</h2><p>Les participants peuvent rejouer chez eux, gratuitement et sans inscription : <b>uc95.github.io/jeux-prevention</b>. Nous pouvons revenir pour un autre atelier : arnaques, chutes, intelligence artificielle.</p>' +
