@@ -4,7 +4,7 @@
 
 STATS_URL = "https://script.google.com/macros/s/AKfycbxM2wRbySovp392WQsWbw1XVbSUN-f_F96eNWDMAVYTXHd7f4Xieg6RP2pJLwb0bJOQxw/exec"  # URL de l’application Web Apps Script (outils/stats.gs) ; vide = statistiques désactivées
 
-AGENDA_URL = ""  # URL de l’application Web Apps Script de l’agenda (outils/agenda.gs) ; vide = agenda et formulaire pas encore ouverts
+AGENDA_URL = "https://script.google.com/macros/s/AKfycbzKlK6bEj8mmHUmWgjPflJhUk9tdy5_0HKXYGXby6JKPYan8mR7ndnpgBJJ4DPU0ow8/exec"  # URL de l’application Web Apps Script de l’agenda (outils/agenda.gs) ; vide = agenda et formulaire pas encore ouverts
 
 T = {
     "partageTitre": "Utile pour un proche ?",
