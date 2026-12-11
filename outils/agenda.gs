@@ -583,11 +583,23 @@ function volontaire_(d) {
     case 'v-supprimer': {
       var e1 = cal.getEventById(texte_(d.id, 200));
       if (!e1) return { ok: false, erreur: 'introuvable' };
-      var ref1 = e1.getTag('jp_demande');
-      journal_('Supprimé : ' + e1.getTitle(), lisible_(e1.getStartTime()), par);
+      var ref1 = e1.getTag('jp_demande'), atelier1 = typeEvenement_(e1) === 'atelier';
+      var deb1 = e1.getStartTime(), fin1 = e1.getEndTime();
+      journal_('Supprimé : ' + e1.getTitle(), lisible_(deb1), par);
       e1.deleteEvent();
-      if (ref1 && d.annuler) majDemande_(ref1, { 'Statut': 'Annulée' });
-      viderCache_(); return { ok: true };
+      // Un atelier annulé libère son créneau (sauf s’il est passé ou hors des horaires d’ouverture).
+      var libere = atelier1 && d.liberer !== false && deb1 > new Date() && horairesOk_(deb1, fin1) === true;
+      if (libere) creerDispo_(cal, deb1, fin1, '');
+      if (ref1 && atelier1) {
+        var l1 = ligneDemande_(ref1);
+        if (l1) {
+          var restent1 = ateliersDeDemande_(l1);   // la demande peut avoir d’autres séances : on ne les touche pas
+          majPrevus_(ref1, restent1, 'Atelier du ' + lisible_(deb1) + ' annulé par ' + (par || 'un volontaire'));
+          if (d.annuler && !restent1.length) majDemande_(ref1, { 'Statut': 'Annulée' });
+        }
+      }
+      viderCache_(); CacheService.getScriptCache().remove('chiffres_publics');
+      return { ok: true, libere: libere };
     }
     case 'v-public': {
       var e2 = cal.getEventById(texte_(d.id, 200));
@@ -681,6 +693,11 @@ function liberer_(evIds, ref) {
       if (ev && typeEvenement_(ev) === 'dispo' && ev.getTag('jp_demande') === ref) {
         ev.setTag('jp_statut', 'libre'); ev.deleteTag('jp_demande');
         ev.setTitle('Disponible – atelier Unis-Cité' + (ev.getTag('jp_secteur') ? ' (' + ev.getTag('jp_secteur') + ')' : ''));
+      } else if (ev && typeEvenement_(ev) === 'atelier' && ev.getTag('jp_demande') === ref && ev.getStartTime() > new Date()) {
+        // Demande annulée ou refusée après acceptation : l’atelier à venir disparaît (plus de rappel au partenaire) et le créneau redevient libre.
+        var deb = ev.getStartTime(), fin = ev.getEndTime();
+        ev.deleteEvent();
+        if (horairesOk_(deb, fin) === true) creerDispo_(agenda_(), deb, fin, '');
       }
     } catch (e) { /* rien */ }
   });

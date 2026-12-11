@@ -307,8 +307,8 @@
             ajouterAgenda(x, x.titre, x.lieu),
             x.theme && x.theme !== 'autre' && x.theme !== 'numerique' ? el('a', { class: 'btn', href: 'deroule-' + x.theme + '.html', text: '🖨️ Déroulé' }) : null,
             el('button', { class: 'btn', type: 'button', text: 'Annuler l’atelier', onclick: function () {
-              if (!window.confirm('Annuler l’atelier du ' + plage(x) + ' ? Il sera supprimé de l’agenda. Pensez à prévenir le partenaire.')) return;
-              action({ action: 'v-supprimer', id: x.id, annuler: true }).then(function () { ouvrir('Atelier annulé.'); });
+              if (!window.confirm('Annuler l’atelier du ' + plage(x) + ' ? Il sera supprimé de l’agenda et le créneau redeviendra libre. Pensez à prévenir le partenaire.')) return;
+              action({ action: 'v-supprimer', id: x.id, annuler: true }).then(function (r) { ouvrir(r && r.libere ? 'Atelier annulé : le créneau est de nouveau libre.' : 'Atelier annulé.'); });
             } })
           ])
         ]));
