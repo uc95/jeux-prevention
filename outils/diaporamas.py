@@ -97,7 +97,9 @@ DECKS = [
   "titres": {"p1": "L’intelligence artificielle"}, "alt": {}, "videos": {},
   "durees": {"p1": 3, "p2": 1, "p3": 4, "p8": 4, "p9": 3, "p11": 3, "p12": 3, "p13": 3, "p14": 3, "p16": 3, "p17": 3,
              "p19": 12, "qravis_ai": 4, "p22": 3, "p23": 5}},
- {"id": "urgences", "theme": "urgences", "emoji": "🚑", "titre": "Urgences et maison : les bons réflexes",
+ # "propose": False : atelier en préparation (pas encore validé par l’équipe) : il n’est pas proposé aux partenaires,
+ # ni listé sur le site ; ses pages (diapo-urgences, deroule-urgences) existent pour les volontaires. Les jeux du thème restent en ligne.
+ {"id": "urgences", "theme": "urgences", "emoji": "🚑", "titre": "Urgences et maison : les bons réflexes", "propose": False,
   "sous": "Appeler les secours, le monoxyde, la canicule et le grand froid.",
   # les diapos vrai/faux et réflexes reprennent déjà l’odeur, les maux de tête, le chauffage d’appoint, la chaudière, etc. :
   # les exercices prennent les autres questions
@@ -271,3 +273,7 @@ def en_heures(mn):
     mn = int(5 * round(mn / 5))
     h, r = divmod(mn, 60)
     return f"{h} h {r:02d}" if h and r else (f"{h} h" if h else f"{r} min")
+
+def proposes():
+    """Diaporamas proposés aux partenaires et listés sur le site (sans ceux marqués « propose »: False)."""
+    return [d for d in DECKS if d.get('propose', True)]

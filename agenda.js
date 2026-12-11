@@ -304,7 +304,7 @@
       racine.appendChild(el('p', { class: 'chargement', text: 'Chargement…' }));
       action({ action: 'v-etat' }).then(function (d) {
         if (!d.ok) throw d;
-        THEMES = d.themes || THEMES;
+        // Les ateliers proposés viennent du site (window.AGENDA_THEMES) : un atelier retiré du site n’apparaît plus ici.
         tableau(d);
         if (apres) toast(apres);
       }).catch(function (r) { if (!r || (r.erreur !== 'code' && r.erreur !== 'bloque')) { racine.innerHTML = ''; racine.appendChild(el('p', { class: 'retour mauvais', text: 'Impossible de charger l’agenda. Vérifiez la connexion, puis rechargez la page.' })); } });
@@ -546,7 +546,8 @@
       var ul = el('ul', { class: 'liste-outils' });
       [['atelier.html', '📽️ Mode atelier : projeter les jeux'], ['diaporamas.html', '🖼️ Les diaporamas et le mode présentateur'],
        ['atelier.html#deroules', '🖨️ Les déroulés à imprimer'], ['diplomes.html', '🎓 Les diplômes à imprimer'],
-       ['diplomes/Affiche-jeux-prevention.pdf', '📄 L’affiche du site (PDF)'], ['organiser.html', '🤝 La page « Organiser un atelier » à envoyer aux partenaires']
+       ['diplomes/Affiche-jeux-prevention.pdf', '📄 L’affiche du site (PDF)'], ['organiser.html', '🤝 La page « Organiser un atelier » à envoyer aux partenaires'],
+       ['diapo-urgences.html', '🚑 Diaporama « Urgences et maison » (en préparation : pas encore proposé aux partenaires)'], ['deroule-urgences.html', '🖨️ Son déroulé']
       ].forEach(function (x) { ul.appendChild(el('li', null, [el('a', { href: x[0], text: x[1] })])); });
       p.appendChild(ul);
       p.appendChild(el('h3', { text: 'Voir l’agenda dans son propre Google Agenda' }));

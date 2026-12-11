@@ -356,7 +356,7 @@ for t in THEMES:
         f'<a class="carte-jeu carte-module" href="m-{m["id"]}.html" data-module="{m["id"]}"><span class="emoji" aria-hidden="true">{m["emoji"]}</span>'
         f'<span class="infos"><strong>{esc(m["titre"])}</strong><span class="duree">⏱ {m["duree"]} · {esc(m["intro"])}</span></span><span class="etat">À faire</span></a>'
         for m in t['modules'])
-    deck = next((d for d in DIAPOS.DECKS if d['theme'] == t['id']), None)
+    deck = next((d for d in DIAPOS.proposes() if d['theme'] == t['id']), None)
     lien_diapo = f'<a class="btn" href="diapo-{deck["id"]}.html">📽️ Revoir le diaporama de l’atelier</a>' if deck else ''
     corps = f'<nav class="modules" aria-label="Modules du thème">{cartes}</nav><div class="liens-bas">{lien_diapo}<a class="btn" href="index.html">← Tous les thèmes</a></div>'
     h1 = f"{t['emoji']} {t['titre']}"
@@ -405,11 +405,11 @@ aide_diapos = ("Les diaporamas des ateliers sont aussi sur le site, avec les exe
                "ouvrez-en un, touchez « Plein écran », puis avancez avec les flèches du clavier ou les boutons. "
                "Vos notes d’animateur s’affichent avec le bouton « Notes de l’animateur ».")
 liens_deroules = '<ul class="liens-deroules">' + ''.join(
-    f'<li><a href="deroule-{d["id"]}.html">🖨️ Déroulé à imprimer : {esc(d["titre"])}</a></li>' for d in DIAPOS.DECKS) + \
+    f'<li><a href="deroule-{d["id"]}.html">🖨️ Déroulé à imprimer : {esc(d["titre"])}</a></li>' for d in DIAPOS.proposes()) + \
     '<li><a href="diplomes/Affiche-jeux-prevention.pdf">🖼️ L’affiche du site à imprimer (A4, PDF), avec un QR code : pour les résidences, les CCAS et les clubs</a></li></ul>'
 liens_diapos = '<div class="modules">' + ''.join(
     f'<a class="carte-jeu carte-module" href="diapo-{d["id"]}.html"><span class="emoji" aria-hidden="true">{d["emoji"]}</span><span class="infos"><strong>▶ {esc(d["titre"])}</strong><span class="duree">{esc(d["sous"])}</span></span></a>'
-    for d in DIAPOS.DECKS) + '</div>'
+    for d in DIAPOS.proposes()) + '</div>'
 corps = ('<p class="retour info">🔐 Agenda, demandes des partenaires et disponibilités : <a href="volontaires.html">l’espace volontaires</a>.</p>'
          f'<h2>🖼️ Les diaporamas</h2><p>{aide_diapos}</p>{liens_diapos}'
          f'<h2 id="deroules">🖨️ Les déroulés de l’animateur</h2><p>Pour préparer l’atelier : chaque diapo avec l’heure prévue et ce qu’il faut dire. Pratique pour une première animation.</p>{liens_deroules}'
@@ -423,16 +423,18 @@ THEMES_AGENDA = {"arnaques": "Les arnaques : ne vous faites pas avoir !", "chute
                  "ia": "L’intelligence artificielle : mode d’emploi", "urgences": "Urgences et maison : les bons réflexes",
                  "numerique": "Premiers pas sur le téléphone, la tablette ou l’ordinateur", "autre": "Autre thème, à définir ensemble"}
 import math
+for _d in DIAPOS.DECKS:
+    if not _d.get('propose', True): THEMES_AGENDA.pop(_d['id'], None)
 def _minutes(d):
     a, b = DIAPOS.duree_atelier(d, {m['id']: m for m in TOUS_MODULES})
     return int(math.ceil((a + b) / 15.0) * 15)   # diapos + jeux en groupe, arrondi au quart d’heure au-dessus
-DUREES_AGENDA = {d['id']: _minutes(d) for d in DIAPOS.DECKS}
+DUREES_AGENDA = {d['id']: _minutes(d) for d in DIAPOS.proposes()}
 DUREES_AGENDA.update({'numerique': 90, 'autre': 90})
 def _h(m): return (f"{m // 60} h {m % 60:02d}".replace(' h 00', ' h')) if m >= 60 else f"{m} min"
 def _duree(d): return _h(_minutes(d))
 cartes_ateliers = ''.join(
     f'<li class="carte-atelier"><p class="quoi">{d["emoji"]} {esc(d["titre"])}</p><p>{esc(d["sous"])}</p>'
-    f'<p class="petit">Environ {_duree(d)}, jeux compris.</p><p><a href="diapo-{d["id"]}.html">Voir le diaporama</a></p></li>' for d in DIAPOS.DECKS)
+    f'<p class="petit">Environ {_duree(d)}, jeux compris.</p><p><a href="diapo-{d["id"]}.html">Voir le diaporama</a></p></li>' for d in DIAPOS.proposes())
 ORG = [
  ("Pour qui ?", "Pour les CCAS, les mairies, les résidences autonomie, les EHPAD, les clubs, les centres sociaux, les médiathèques et les associations du Val-d’Oise qui accueillent des personnes âgées."),
  ("Comment se passe un atelier ?", "Deux volontaires animent l’atelier, pour un groupe de 6 à 15 personnes. On part de situations de tous les jours, on joue ensemble sur grand écran, on vote à main levée, et chacun repart avec un diplôme et un marque-page avec les numéros utiles. Pas besoin de savoir se servir d’un ordinateur. Un atelier dure de 1 h 30 à 2 h, jeux compris, en semaine entre 10 h et 17 h."),
@@ -447,7 +449,7 @@ corps = (f'<p><a class="btn btn-principal" href="agenda.html#form-demande-titre"
          '<h2>Comment demander un atelier ?</h2><ol class="etapes"><li>Regardez nos créneaux libres dans l’agenda.</li><li>Choisissez un créneau, ou proposez vos dates, et remplissez la demande (2 minutes).</li><li>Un volontaire vous recontacte pour tout caler avec vous. L’atelier arrive dans votre agenda.</li></ol>'
          '<p><a class="btn btn-principal" href="agenda.html#form-demande-titre">📝 Faire une demande</a> <a class="btn" href="diplomes/Affiche-jeux-prevention.pdf">📄 L’affiche à imprimer (PDF)</a></p>'
          '<h2>Nous contacter</h2><p>Unis-Cité Val-d’Oise, 22 rue de la Voie des Bans, 95100 Argenteuil. E-mail : <a href="mailto:prevuc95@gmail.com">prevuc95@gmail.com</a>.</p>')
-h1, intro = "🤝 Organiser un atelier", "Les volontaires en service civique d’Unis-Cité viennent animer gratuitement chez vous des ateliers de prévention pour les seniors : arnaques, chutes, intelligence artificielle, urgences à la maison."
+h1, intro = "🤝 Organiser un atelier", "Les volontaires en service civique d’Unis-Cité viennent animer gratuitement chez vous des ateliers de prévention pour les seniors : arnaques, chutes, intelligence artificielle."
 lp = [h1, intro] + [x for ab in ORG for x in ab]
 tous['organiser'] = page('organiser.html', 'Organiser un atelier', h1, intro, corps, lp, lecture_page=lp, jeu_id='organiser', extra_js={"PARTAGE": "Organiser un atelier de prévention seniors"})
 
@@ -595,11 +597,11 @@ def duree_txt(d):
     return f"⏱️ En atelier : environ {DIAPOS.en_heures(a + b)}, exercices compris."
 cartes = ''.join(
     f'<a class="carte-jeu carte-diaporama" href="diapo-{d["id"]}.html"><img src="diapos/{d["id"]}/01.webp" alt="" width="1600" height="900" loading="lazy">'
-    f'<strong>{d["emoji"]} {esc(d["titre"])}</strong><span class="sous">{esc(d["sous"])}</span><span class="sous duree-atelier">{esc(duree_txt(d))}</span></a>' for d in DIAPOS.DECKS)
+    f'<strong>{d["emoji"]} {esc(d["titre"])}</strong><span class="sous">{esc(d["sous"])}</span><span class="sous duree-atelier">{esc(duree_txt(d))}</span></a>' for d in DIAPOS.proposes())
 h1, intro = "🖼️ Les diaporamas des ateliers", "Revoyez les diapos de l’atelier, à votre rythme, avec les exercices au bon moment."
 corps = (f'<nav class="jeux" aria-label="Choisir un diaporama">{cartes}</nav><p class="intro">{aide_clavier}</p>'
          f'<h2>Pour les animateurs</h2><p>Le déroulé de chaque atelier, à imprimer, et l’affiche pour faire connaître le site.</p>{liens_deroules}')
-lp = [h1, intro] + [f"{d['titre']} : {d['sous']} {duree_txt(d)}" for d in DIAPOS.DECKS]
+lp = [h1, intro] + [f"{d['titre']} : {d['sous']} {duree_txt(d)}" for d in DIAPOS.proposes()]
 tous['diaporamas'] = page('diaporamas.html', 'Diaporamas des ateliers', h1, intro, corps, lp, lecture_page=lp, jeu_id='diaporamas')
 
 # ---------------- numéros
