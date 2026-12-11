@@ -219,8 +219,10 @@ function doGet(e) {
 function doPost(e) {
   var d;
   try { d = JSON.parse(e.postData.contents); } catch (err) { return json_({ ok: false, erreur: 'format' }); }
+  // Les lectures (suivi d’une demande, rapport) se passent du verrou : une écriture lente ne les bloque pas.
+  var lecture = d.action === 'p-etat' || (d.action === 'avis' && d.lire) || d.action === 'v-rapport';
   var verrou = LockService.getScriptLock();
-  if (!verrou.tryLock(20000)) return json_({ ok: false, erreur: 'occupe' });
+  if (!lecture && !verrou.tryLock(20000)) return json_({ ok: false, erreur: 'occupe' });
   try {
     if (d.action === 'demande') return json_(demande_(d));
     if (d.action === 'p-etat' || d.action === 'p-annuler' || d.action === 'p-reporter') return json_(gestion_(d));
@@ -233,7 +235,7 @@ function doPost(e) {
     return json_({ ok: false, erreur: 'action' });
   } catch (err) {
     return json_({ ok: false, erreur: 'serveur', detail: String(err && err.message || err).slice(0, 120) });
-  } finally { verrou.releaseLock(); }
+  } finally { if (!lecture) verrou.releaseLock(); }
 }
 
 function sansAccents_(t) { return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’'\-]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase(); }
