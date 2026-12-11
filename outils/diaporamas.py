@@ -97,6 +97,15 @@ DECKS = [
   "titres": {"p1": "L’intelligence artificielle"}, "alt": {}, "videos": {},
   "durees": {"p1": 3, "p2": 1, "p3": 4, "p8": 4, "p9": 3, "p11": 3, "p12": 3, "p13": 3, "p14": 3, "p16": 3, "p17": 3,
              "p19": 12, "qravis_ai": 4, "p22": 3, "p23": 5}},
+ {"id": "urgences", "theme": "urgences", "emoji": "🚑", "titre": "Urgences et maison : les bons réflexes",
+  "sous": "Appeler les secours, le monoxyde, la canicule et le grand froid.",
+  # les diapos vrai/faux et réflexes reprennent déjà l’odeur, les maux de tête, le chauffage d’appoint, la chaudière, etc. :
+  # les exercices prennent les autres questions
+  "exercices": {"p18": ["urgences-appel"],
+                "p12": [{"module": "urgences-co", "q": [5, 6, 7]}],
+                "p20": [{"module": "urgences-canicule", "q": [0, 6, 7]}],
+                "p16": [{"module": "urgences-froid", "q": [0, 1, 4]}]},
+  "titres": {"p1": "Urgences et maison", "qrjeu_ch": "Rejouez chez vous !"}, "alt": {}, "videos": {}},
 ]
 
 ECARTER = {"UNIS-CITÉ", "APPEL ENTRANT", "BANQUE X", "MON FILS", "ENTREPRISE", "POLICE", "ARNACŒUR", "ASSISTANT IA", "VIDÉO SPONSORISÉE"}
@@ -158,6 +167,14 @@ SONDAGES = {
    "choix": ["Je raccroche et je le rappelle sur son numéro habituel", "J’envoie l’argent vite", "Je lui demande pourquoi, puis j’envoie l’argent"], "bonne": 0},
   {"stat": "Carte bancaire à une IA", "texte": "Peut-on donner son numéro de carte bancaire ou ses mots de passe à une IA ?",
    "choix": ["Non, jamais", "Oui, si c’est un site connu"], "bonne": 0},
+ ],
+ "urgences": [
+  {"stat": "Numéro SAMU", "texte": "Pour une urgence médicale (un malaise, une douleur dans la poitrine), j’appelle…",
+   "choix": ["Le 17", "Le 15", "Le 3919"], "bonne": 1},
+  {"stat": "Odeur du monoxyde", "texte": "Le monoxyde de carbone, échappé d’un chauffage mal réglé, a une odeur qui prévient du danger.",
+   "choix": ["Vrai", "Faux"], "bonne": 1},
+  {"stat": "Canicule : quand boire", "texte": "Quand il fait très chaud, il faut boire…",
+   "choix": ["Souvent, même sans avoir soif", "Seulement quand on a soif", "Surtout un verre de vin frais"], "bonne": 0},
  ],
 }
 LETTRES = "ABCD"

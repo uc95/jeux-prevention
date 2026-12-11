@@ -1,0 +1,407 @@
+{
+ "id": "urgences",
+ "revision": "_UlLiMfwUBXuVA",
+ "diapos": [
+  {
+   "n": 1,
+   "id": "p1",
+   "masquee": false,
+   "textes": [
+    "UNIS-CITÉ",
+    "ATELIER DE PRÉVENTION SENIORS",
+    "Urgences et maison",
+    "🚑 Appeler les secours, se protéger du monoxyde, de la canicule et du grand froid"
+   ],
+   "notes": "ACCUEIL (3 min)\n• Présentation : volontaires en service civique chez Unis-Cité.\n• Aujourd’hui : savoir appeler les secours, et se protéger chez soi du monoxyde de carbone, de la canicule et du grand froid.\n• Rassurer : pas besoin de connaissances, on part de situations de tous les jours.",
+   "video": null
+  },
+  {
+   "n": 2,
+   "id": "p2",
+   "masquee": false,
+   "textes": [
+    "Urgences et maison",
+    "Aujourd’hui, on fait le tour de 4 situations",
+    "📞",
+    "Appeler les secours",
+    "🔥",
+    "Le monoxyde",
+    "☀️",
+    "La canicule",
+    "❄️",
+    "Le grand froid"
+   ],
+   "notes": "PROGRAMME (1 min)\n• Annoncer les 4 parties. Atelier interactif : questions à main levée, mises en situation, petits jeux.",
+   "video": null
+  },
+  {
+   "n": 3,
+   "id": "p3",
+   "masquee": false,
+   "textes": [
+    "🙋 Parlons-en",
+    "Avez-vous déjà hésité à appeler les secours ?",
+    "On hésite souvent, pour des raisons toutes simples :",
+    "😶 La peur de déranger",
+    "🔢 Quel numéro ?",
+    "😰 Le stress du moment",
+    "📵 Le téléphone loin de soi",
+    "🙋",
+    "Levez la main !"
+   ],
+   "notes": "PARLONS-EN (4 min)\n• Faire lever la main : qui a déjà appelé le 15, le 18 ou le 112 ?\n• Laisser 2 ou 3 personnes raconter, sans juger.\n• Message clé : on n’a jamais tort d’appeler. Les secours préfèrent un appel pour rien qu’un appel trop tard.",
+   "video": null
+  },
+  {
+   "n": 4,
+   "id": "p4",
+   "masquee": false,
+   "textes": [
+    "📊 Quelques chiffres",
+    "3 000",
+    "personnes intoxiquées au monoxyde chaque année",
+    "100",
+    "décès environ chaque année, dus au monoxyde",
+    "5 722",
+    "décès liés à la chaleur pendant l’été 2025",
+    "Près de 3 sur 4 concernaient des personnes de 75 ans et plus.",
+    "La bonne nouvelle : des gestes simples protègent.",
+    "Source : Santé publique France (monoxyde de carbone ; bilan « Chaleur et santé », été 2025)."
+   ],
+   "notes": "CHIFFRES (2 min)\n• Monoxyde : environ 3 000 personnes intoxiquées et une centaine de décès chaque année (Santé publique France).\n• Chaleur : 5 722 décès attribuables à la chaleur pendant l’été 2025, près de trois quarts chez les 75 ans et plus (Santé publique France, bilan de l’été 2025).\n• Terminer sur la bonne nouvelle : des gestes simples protègent.",
+   "video": null
+  },
+  {
+   "n": 5,
+   "id": "p5",
+   "masquee": false,
+   "textes": [
+    "🧓 Pourquoi plus de risques ?",
+    "💪",
+    "Mon corps",
+    "On sent moins la soif\nOn sent moins le froid\nLe corps se rafraîchit moins bien",
+    "💊",
+    "Ma santé",
+    "Certains médicaments\nUne maladie du cœur ou des poumons\nLa fatigue",
+    "🏠",
+    "Mon logement",
+    "Un vieux chauffage\nUn logement mal isolé\nDes aérations bouchées",
+    "Souvent, plusieurs petites causes s’ajoutent. Les bons gestes les évitent !"
+   ],
+   "notes": "POURQUOI PLUS DE RISQUES ? (3 min)\n• Avec l’âge, on sent moins la soif et moins le froid : on ne peut pas se fier à ses sensations.\n• Certains traitements et maladies rendent plus fragile : en parler à son médecin ou à son pharmacien.\n• Le logement compte : chauffage ancien, aérations bouchées.",
+   "video": null
+  },
+  {
+   "n": 6,
+   "id": "p8",
+   "masquee": false,
+   "textes": [
+    "📞 Quel numéro appeler ?",
+    "🚑 Le 15 : SAMU",
+    "Malaise, douleur dans la poitrine\nChute avec blessure\nPersonne qui ne répond plus",
+    "🚒 Le 18 : pompiers",
+    "Incendie, fumée\nFuite de gaz, monoxyde de carbone\nAccident",
+    "🇪🇺 Le 112",
+    "Numéro d’urgence européen\nDepuis n’importe quel téléphone\nMême à l’étranger",
+    "💬 Le 114",
+    "Urgence par SMS ou par appli\nPour les personnes sourdes ou malentendantes\nOu quand on ne peut pas parler"
+   ],
+   "notes": "QUEL NUMÉRO ? (4 min)\n• 15 : urgence médicale. 18 : pompiers (incendie, gaz, monoxyde, accident). 112 : numéro européen, depuis tout téléphone.\n• 114 : par SMS ou appli, pour les personnes sourdes ou malentendantes, ou quand on ne peut pas parler.\n• Rassurer : si on se trompe de numéro, l’appel est transféré au bon service.",
+   "video": null
+  },
+  {
+   "n": 7,
+   "id": "p18",
+   "masquee": false,
+   "textes": [
+    "📞 Bien passer l’appel",
+    "1",
+    "Je dis qui je suis et où je suis : adresse, étage, code",
+    "2",
+    "Je dis ce qui se passe, simplement",
+    "3",
+    "Je réponds aux questions et je ne raccroche pas le premier",
+    "4",
+    "Je fais ce qu’on me dit, et j’ouvre la porte aux secours",
+    "J’affiche mes numéros d’urgence près du téléphone, et je garde mon portable chargé."
+   ],
+   "notes": "BIEN PASSER L’APPEL (3 min)\n• Dire où l’on est en premier : si la ligne coupe, les secours savent où venir.\n• Ne pas raccrocher le premier.\n• Astuce : écrire son adresse et ses numéros sur une feuille près du téléphone.\n• Enchaîner sur l’exercice : la simulation d’appel au 15.",
+   "video": null
+  },
+  {
+   "n": 8,
+   "id": "p14",
+   "masquee": false,
+   "textes": [
+    "🔥 Le monoxyde de carbone",
+    "🔥 🪟 🤕",
+    "MISE EN SITUATION",
+    "M. Bernard a bouché l’aération. Son chauffage tourne depuis midi.",
+    "Mal de tête, nausées…",
+    "Qu’est-ce qui ne va pas ?",
+    "La grille d’aération bouchée",
+    "Le chauffage d’appoint allumé",
+    "Maux de tête, nausées : alerte",
+    "Le monoxyde ne se voit pas et ne se sent pas",
+    "J’aère, je sors et j’appelle les secours !"
+   ],
+   "notes": "MISE EN SITUATION : M. BERNARD (4 min)\n• Lire la situation, puis demander au groupe : qu’est-ce qui ne va pas ?\n• Faire trouver les 4 dangers avant de les montrer : grille bouchée, chauffage d’appoint qui tourne longtemps, mal de tête et nausées, gaz invisible et sans odeur.\n• Le bon réflexe : aérer, arrêter le chauffage, sortir, appeler le 15, le 18 ou le 112.",
+   "video": null
+  },
+  {
+   "n": 9,
+   "id": "p10",
+   "masquee": false,
+   "textes": [
+    "🔥 Monoxyde : vrai ou faux ?",
+    "1",
+    "« Le monoxyde a une odeur : je le sentirais tout de suite. »",
+    "2",
+    "« Maux de tête chez plusieurs personnes : je pense au monoxyde. »",
+    "3",
+    "« Mon chauffage d’appoint au pétrole peut tourner toute la nuit. »",
+    "4",
+    "« Je fais vérifier ma chaudière chaque année. »",
+    "Levez la main pour « vrai » ✋ … et pour « faux » !"
+   ],
+   "notes": "MONOXYDE : VRAI OU FAUX ? (3 min)\n• Lire chaque phrase, faire voter à main levée : vrai ou faux.\n• Ne pas donner les réponses tout de suite : elles sont sur la diapo suivante.",
+   "video": null
+  },
+  {
+   "n": 10,
+   "id": "p11",
+   "masquee": false,
+   "textes": [
+    "🔥 Les réponses",
+    "FAUX",
+    "1. Le monoxyde n’a pas d’odeur : on ne le sent pas !",
+    "Il est invisible et sans odeur. C’est pour ça qu’il est si dangereux.",
+    "VRAI",
+    "2. Plusieurs personnes malades au même endroit : on pense au monoxyde.",
+    "Mal de tête, fatigue, nausées, vertiges. On aère, on sort et on appelle.",
+    "FAUX",
+    "3. Le chauffage d’appoint : jamais en continu.",
+    "Quelques heures au plus, dans une pièce aérée.",
+    "VRAI",
+    "4. Chaudière vérifiée chaque année : c’est obligatoire, et ça protège.",
+    "Par un professionnel. On fait aussi ramoner les conduits de cheminée."
+   ],
+   "notes": "LES RÉPONSES (3 min)\n• 1 FAUX : le monoxyde est invisible et sans odeur.\n• 2 VRAI : plusieurs personnes malades au même endroit, près d’un chauffage : on pense au monoxyde.\n• 3 FAUX : un chauffage d’appoint ne doit jamais fonctionner en continu.\n• 4 VRAI : l’entretien annuel de la chaudière par un professionnel est obligatoire.",
+   "video": null
+  },
+  {
+   "n": 11,
+   "id": "p12",
+   "masquee": false,
+   "textes": [
+    "🔥 Monoxyde : les bons réflexes",
+    "🚨 Si je pense au monoxyde",
+    "1",
+    "J’ouvre les fenêtres",
+    "2",
+    "J’arrête les appareils de chauffage",
+    "3",
+    "Je sors et j’appelle les secours",
+    "Je rentre seulement après les secours.",
+    "Je fais vérifier chaudière, chauffe-eau et conduits chaque année",
+    "Je ne bouche jamais les aérations",
+    "Chauffage d’appoint : jamais en continu",
+    "Jamais de groupe électrogène ni de barbecue à l’intérieur"
+   ],
+   "notes": "MONOXYDE : LES BONS RÉFLEXES (3 min)\n• Les 3 gestes d’urgence : aérer, arrêter les appareils, sortir et appeler.\n• Ne rentrer qu’après le passage d’un professionnel.\n• Prévention : entretien annuel, aérations jamais bouchées, 10 minutes d’aération par jour, jamais de groupe électrogène ni de barbecue à l’intérieur.\n• Enchaîner sur l’exercice Monoxyde.",
+   "video": null
+  },
+  {
+   "n": 12,
+   "id": "p15",
+   "masquee": false,
+   "textes": [
+    "☀️ Canicule : les bons réflexes",
+    "💧",
+    "Je bois souvent, même sans soif",
+    "🪟",
+    "Volets fermés le jour, fenêtres ouvertes la nuit",
+    "🧽",
+    "Je mouille mon visage et mes bras",
+    "🏛️",
+    "Quelques heures par jour dans un lieu frais",
+    "🚫",
+    "Pas d’alcool, pas d’efforts aux heures chaudes",
+    "📞",
+    "Je donne et je prends des nouvelles"
+   ],
+   "notes": "CANICULE : LES BONS RÉFLEXES (3 min)\n• Boire régulièrement sans attendre la soif, fermer les volets le jour, se mouiller la peau, passer quelques heures au frais, éviter l’alcool et les efforts.\n• Demander : où trouve-t-on un lieu frais près de chez vous ? (médiathèque, supermarché, salle climatisée de la mairie)",
+   "video": null
+  },
+  {
+   "n": 13,
+   "id": "p20",
+   "masquee": false,
+   "textes": [
+    "☀️ Canicule : on peut se faire aider",
+    "📋",
+    "Le registre de la mairie",
+    "On s’inscrit : pendant une canicule, la mairie prend des nouvelles et propose de l’aide.",
+    "Gratuit et confidentiel. Un proche peut aussi vous inscrire.",
+    "Se renseigner à la mairie ou au CCAS.",
+    "service-public.gouv.fr",
+    "📞",
+    "Canicule info service",
+    "0 800 06 66 66 : conseils contre la chaleur.",
+    "Gratuit, de 9 h à 19 h.",
+    "Vigilance canicule :",
+    "vigilance.meteofrance.fr",
+    "🚑",
+    "Un malaise ?",
+    "Peau chaude, mal de tête, nausées, propos confus : c’est peut-être un coup de chaleur. J’appelle le 15.",
+    "En attendant : à l’ombre, au frais, on rafraîchit la personne."
+   ],
+   "notes": "CANICULE : SE FAIRE AIDER (3 min)\n• Le registre de la mairie : gratuit et confidentiel. Pendant une canicule, la mairie appelle les personnes inscrites.\n• Canicule info service : 0 800 06 66 66, appel gratuit, en période de fortes chaleurs.\n• Coup de chaleur (peau chaude, mal de tête, nausées, confusion) : appeler le 15.\n• Enchaîner sur l’exercice Canicule.",
+   "video": null
+  },
+  {
+   "n": 14,
+   "id": "p9",
+   "masquee": false,
+   "textes": [
+    "❄️ Grand froid : les bons réflexes",
+    "Je chauffe sans excès et j’aère chaque jour",
+    "Je couvre ma tête, mes mains et mes pieds",
+    "Des chaussures qui ne glissent pas",
+    "Je limite les sorties non indispensables",
+    "Je garde mon téléphone sur moi, même à la maison",
+    "💡",
+    "Bon à savoir",
+    "Une personne à la rue en danger à cause du froid : j’appelle le 115, gratuit, jour et nuit.",
+    "Et je prends des nouvelles de mes voisins âgés ou seuls."
+   ],
+   "notes": "GRAND FROID : LES BONS RÉFLEXES (3 min)\n• Chauffer sans surchauffer et aérer un peu chaque jour (c’est aussi ce qui protège du monoxyde).\n• Se couvrir la tête et les extrémités, de bonnes chaussures contre le verglas.\n• Reporter les sorties qui ne sont pas indispensables.\n• Le 115 pour une personne à la rue, gratuit, jour et nuit.",
+   "video": null
+  },
+  {
+   "n": 15,
+   "id": "p16",
+   "masquee": false,
+   "textes": [
+    "🥶 Quelqu’un a pris très froid",
+    "👀",
+    "Les signes qui alertent",
+    "Il parle lentement, a du mal à marcher, semble perdu, tremble fort… ou ne tremble plus.",
+    "Je réagis",
+    "📞 J’appelle le 15 ou le 18",
+    "🧣 Je le mets à l’abri et je le couvre",
+    "🍵 Boisson chaude s’il est bien réveillé",
+    "Une personne à la rue ?",
+    "📞 Le 115 trouve un abri, jour et nuit",
+    "⏳ Je reste avec elle si je peux",
+    "L’alcool ne réchauffe pas : il cache les signes du froid."
+   ],
+   "notes": "QUELQU’UN A PRIS TRÈS FROID (3 min)\n• Les signes de l’hypothermie : parole lente, difficulté à marcher, confusion, tremblements… qui peuvent s’arrêter quand c’est grave.\n• Appeler le 15 ou le 18, mettre à l’abri, couvrir. Une boisson chaude seulement si la personne est bien consciente.\n• L’alcool ne réchauffe pas.\n• Enchaîner sur l’exercice Grand froid.",
+   "video": null
+  },
+  {
+   "n": 16,
+   "id": "p21",
+   "masquee": false,
+   "textes": [
+    "❓ Quiz",
+    "Mal de tête et nausées près du chauffage. Je…",
+    "1",
+    "Je prends un cachet et je vais me coucher",
+    "2",
+    "J’aère, j’arrête le chauffage, je sors et j’appelle le 15, le 18 ou le 112",
+    "3",
+    "Je monte le chauffage pour aller mieux",
+    "Réponse 2 : c’est peut-être le monoxyde. On sort et on appelle."
+   ],
+   "notes": "QUIZ (2 min)\n• Faire voter à main levée. Bonne réponse : 2.\n• Rappeler : mal de tête chez plusieurs personnes près d’un chauffage, on pense au monoxyde.",
+   "video": null
+  },
+  {
+   "n": 17,
+   "id": "p22",
+   "masquee": false,
+   "textes": [
+    "❓ Quiz",
+    "Il fait 36 °C depuis trois jours. Je…",
+    "1",
+    "Je fais mes courses à midi, quand il y a moins de monde",
+    "2",
+    "Je bois souvent, je ferme mes volets et je passe du temps au frais",
+    "3",
+    "J’attends d’avoir soif pour boire",
+    "Réponse 2 : on boit sans attendre la soif, et on se protège de la chaleur."
+   ],
+   "notes": "QUIZ (2 min)\n• Faire voter à main levée. Bonne réponse : 2.\n• Rappeler : boire sans attendre la soif, volets fermés, quelques heures au frais.",
+   "video": null
+  },
+  {
+   "n": 18,
+   "id": "qrjeu_ch",
+   "masquee": false,
+   "textes": [
+    "📱 Rejouez chez vous !",
+    "Des petits jeux gratuits pour réviser l’atelier",
+    "Sur téléphone, tablette ou ordinateur :",
+    "📷 J’ouvre l’appareil photo et je vise le code",
+    "👆 Je touche le lien qui apparaît",
+    "☀️ Je joue à « Canicule : vrai ou faux ? »",
+    "🔒 Sans inscription, statistiques anonymes",
+    "uc95.github.io/jeux-prevention"
+   ],
+   "notes": "REJOUEZ CHEZ VOUS (2 min)\n• Montrer comment scanner le QR code avec l’appareil photo.\n• Les jeux « Canicule », « Grand froid », « Monoxyde » et « Appeler les secours » sont dans le thème Urgences et maison.",
+   "video": null
+  },
+  {
+   "n": 19,
+   "id": "p23",
+   "masquee": false,
+   "textes": [
+    "✅ Les réflexes à retenir",
+    "📞",
+    "Les secours",
+    "15, 18 OU 112",
+    "DIRE OÙ JE SUIS",
+    "NE PAS RACCROCHER",
+    "🔥",
+    "Le monoxyde",
+    "AÉRER",
+    "FAIRE VÉRIFIER",
+    "NE RIEN BOUCHER",
+    "☀️",
+    "La canicule",
+    "BOIRE",
+    "VOLETS FERMÉS",
+    "SE RAFRAÎCHIR",
+    "❄️",
+    "Le grand froid",
+    "SE COUVRIR",
+    "SE CHAUFFER",
+    "115 SI À LA RUE"
+   ],
+   "notes": "LES RÉFLEXES À RETENIR (3 min)\n• Relire les 4 colonnes avec le groupe, en demandant à chacun d’en citer un.",
+   "video": null
+  },
+  {
+   "n": 20,
+   "id": "p24",
+   "masquee": false,
+   "textes": [
+    "À bientôt !",
+    "Qui contacter ?",
+    "15",
+    "SAMU : urgence médicale",
+    "18",
+    "Pompiers : incendie, gaz, monoxyde",
+    "112",
+    "Numéro d’urgence européen (114 par SMS)",
+    "🏛️",
+    "Mairie / CCAS : registre canicule, aides, ateliers",
+    "Canicule info service : 0 800 06 66 66 (gratuit)",
+    "Merci de votre attention ! 🧡"
+   ],
+   "notes": "FIN ET QUESTIONS (5 min)\n• Rappeler les numéros : 15, 18, 112, 114 par SMS.\n• Proposer de s’inscrire au registre canicule de sa mairie.\n• Remettre le diplôme et le marque-page. Merci à tous !",
+   "video": null
+  }
+ ]
+}
