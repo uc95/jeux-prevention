@@ -141,3 +141,16 @@ Les éléments de tiers (logos, vidéos officielles, voix Siwis, police OpenDysl
 - Les volontaires peuvent aussi créer directement dans Google Agenda un événement dont le titre commence par « Disponible » (créneau libre) ou « Atelier » (atelier ; ajouter `#public` dans la description pour l’annoncer).
 - Pour voir l’agenda avec son propre compte Google : sur prevuc95, Google Agenda → Paramètres → « Ateliers Unis-Cité Val-d’Oise » → Partager avec des personnes spécifiques.
 - **Pages traduites** `ar.html` (arabe), `pt.html` (portugais), `tr.html` (turc) : numéros utiles, bien appeler les secours, 6 réflexes anti-arnaques, petit jeu vrai/faux de 8 questions. Textes dans `outils/traductions.py`, **à faire relire par une personne dont c’est la langue**. Pas de voix enregistrée (pas de voix Piper disponible ici) : le bouton « Écouter » utilise la voix de l’appareil quand elle existe.
+
+## Pour les CCAS et partenaires (décembre 2026, suite)
+
+- **organiser.html** : zone d’intervention (tout le Val-d’Oise), cycle de 3 ateliers, FAQ, lien vers la **fiche de présentation** `diplomes/Offre-ateliers-Unis-Cite.pdf` (une page, QR code vers organiser.html?src=fiche). Pour la refaire : `python3 outils/fiche_offre.py`.
+- **Formulaire de demande** (agenda.html) : la commune doit être dans le Val-d’Oise (`outils/communes-95.json`, 183 communes, liste de l’INSEE via @etalab/decoupage-administratif) ; on peut choisir jusqu’à 6 créneaux, ou cocher « cycle de 3 ateliers ».
+- **E-mails automatiques depuis prevuc95** (script `outils/agenda.gs`) :
+  - accusé de réception au demandeur, et alerte à l’équipe ;
+  - à l’acceptation (case « Envoyer la confirmation ») : confirmation, affiche PDF personnalisée (une page par séance), texte d’invitation, matériel ;
+  - rappel au partenaire et à l’équipe 2 jours avant (déclencheur quotidien `envoyerRappels`, 8 h) ;
+  - bilan PDF après l’atelier, depuis l’onglet « Ateliers » de l’espace volontaires : participants, bonnes réponses aux questions de départ et d’arrivée (lues dans le fichier des statistiques, pendant l’atelier), mot des volontaires.
+  - Le convertisseur PDF de Google ignore les fonds de couleur : les PDF utilisent des cadres.
+- **Prospection** : onglet « Prospection » du fichier des demandes et de l’espace volontaires : 303 CCAS et mairies du Val-d’Oise (coordonnées publiques de l’annuaire Service-public, importées le 11/12/2026). « Écrire » ouvre un e-mail déjà rédigé, à relire et envoyer soi-même, un par un ; le statut se met à jour dans la liste.
+- L’atelier « Premiers pas sur le téléphone » n’est plus proposé.
