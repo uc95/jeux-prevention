@@ -144,7 +144,7 @@ Les éléments de tiers (logos, vidéos officielles, voix Siwis, police OpenDysl
 
 ## Pour les CCAS et partenaires (décembre 2026, suite)
 
-- **organiser.html** : zone d’intervention (tout le Val-d’Oise), cycle de 3 ateliers, FAQ, lien vers la **fiche de présentation** `diplomes/Offre-ateliers-Unis-Cite.pdf` (une page, QR code vers organiser.html?src=fiche). Pour la refaire : `python3 outils/fiche_offre.py`.
+- **organiser.html** : zone d’intervention (tout le Val-d’Oise), cycle de 3 ateliers, FAQ, lien vers la **brochure de l’équipe** `diplomes/Brochure-ateliers-Unis-Cite-95.pdf` (aussi dans le mail de prospection). L’ancienne fiche d’une page (`outils/fiche_offre.py`) n’est plus liée.
 - **Formulaire de demande** (agenda.html) : la commune doit être dans le Val-d’Oise (`outils/communes-95.json`, 183 communes, liste de l’INSEE via @etalab/decoupage-administratif) ; on peut choisir jusqu’à 6 créneaux, ou cocher « cycle de 3 ateliers ».
 - **E-mails automatiques depuis prevuc95** (script `outils/agenda.gs`) :
   - accusé de réception au demandeur, et alerte à l’équipe ;

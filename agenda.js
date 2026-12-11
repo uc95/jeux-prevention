@@ -663,21 +663,33 @@
 
     // Modèle de premier message aux CCAS et mairies (envoyé un par un, par la personne).
     function mailProspection(x) {
-      var sujet = 'Ateliers de prévention gratuits pour les seniors – ' + (x.Commune || 'Val-d’Oise');
-      var corps = 'Bonjour,\n\n' +
-        'Je suis volontaire en service civique chez Unis-Cité Val-d’Oise. Avec mon équipe, nous animons gratuitement des ateliers de prévention pour les personnes âgées, directement dans vos locaux' + (x.Commune ? ' à ' + x.Commune : '') + ' :\n' +
-        '- les arnaques (SMS, téléphone, faux conseillers, démarchage) ;\n- la prévention des chutes ;\n- l’intelligence artificielle, sans tomber dans les pièges.\n\n' +
-        'Chaque atelier dure 1 h 30 à 2 h, pour un groupe de 6 à 15 personnes, avec des jeux en groupe sur grand écran. Aucune connaissance en informatique n’est nécessaire, et nous vous envoyons ensuite un bilan.\n\n' +
-        'Tout est présenté ici, avec nos disponibilités : https://uc95.github.io/jeux-prevention/organiser.html\n' +
-        'La fiche de présentation à transmettre : https://uc95.github.io/jeux-prevention/diplomes/Offre-ateliers-Unis-Cite.pdf\n\n' +
-        'Seriez-vous intéressé(e) pour accueillir un atelier ? Je reste à votre disposition pour en parler.\n\n' +
+      var sujet = 'Ateliers de prévention gratuits pour vos seniors : arnaques, IA et chutes (Unis-Cité Val-d’Oise)';
+      var corps = 'Madame, Monsieur,\n\n' +
+        'Nous sommes un groupe de volontaires en service civique, engagés au sein de l’association Unis-Cité Val-d’Oise, à Argenteuil. ' +
+        'Nous proposons aux structures du Val-d’Oise des ateliers de prévention et de sensibilisation pour les seniors, gratuits et animés directement dans vos locaux' + (x.Commune ? ', à ' + x.Commune : '') + '.\n\n' +
+        'Nos ateliers portent sur trois thèmes essentiels pour leur autonomie et leur sécurité au quotidien :\n' +
+        '1. La prévention des arnaques (démarchage abusif, fraudes par téléphone ou sur internet) : repérer les situations à risque et adopter les bons réflexes.\n' +
+        '2. L’initiation à l’intelligence artificielle : découvrir ces nouveaux outils de façon ludique, comprendre leur fonctionnement, leur utilité et leurs limites.\n' +
+        '3. La prévention des chutes : conseils pratiques, gestes du quotidien et aménagements simples pour préserver l’équilibre et sécuriser son logement.\n\n' +
+        'En pratique :\n' +
+        '- c’est 100 % gratuit ;\n' +
+        '- chaque atelier dure de 1 h 30 à 2 h, pour un groupe de 6 à 15 personnes ;\n' +
+        '- des jeux en groupe sur grand écran et des échanges : aucune connaissance en informatique n’est nécessaire ;\n' +
+        '- les trois thèmes peuvent aussi former un cycle de 3 ateliers ;\n' +
+        '- après l’atelier, nous vous envoyons un bilan (participants, ce que le groupe a retenu).\n\n' +
+        'Notre brochure de présentation : https://uc95.github.io/jeux-prevention/diplomes/Brochure-ateliers-Unis-Cite-95.pdf\n' +
+        'Nos disponibilités, et la demande d’atelier en 2 minutes : https://uc95.github.io/jeux-prevention/organiser.html\n\n' +
+        'Nous serions ravis d’échanger avec vous pour vous présenter le format des séances et envisager leur mise en place dans votre établissement. ' +
+        'Vous pouvez nous joindre au 06 12 28 93 14 (Nina), au 06 63 98 62 25 (Virasay), ou en répondant à ce message.\n\n' +
         'Bien cordialement,\n' + (par ? par + '\n' : '') + 'Volontaire en service civique – Unis-Cité Val-d’Oise\n22 rue de la Voie des Bans, 95100 Argenteuil\nprevuc95@gmail.com';
-      return 'mailto:' + encodeURIComponent(x['E-mail']) + '?subject=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(corps);
+      return { sujet: sujet, corps: corps,
+        gmail: 'https://mail.google.com/mail/?authuser=prevuc95@gmail.com&view=cm&fs=1&to=' + encodeURIComponent(x['E-mail']) + '&su=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(corps),
+        mailto: 'mailto:' + encodeURIComponent(x['E-mail']) + '?subject=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(corps) };
     }
 
     function panneauProspection(p) {
       p.appendChild(el('h2', { text: 'CCAS et mairies du Val-d’Oise' }));
-      p.appendChild(el('p', { text: 'Coordonnées publiques (annuaire de Service-public.fr). « Écrire » ouvre un e-mail déjà rédigé dans votre messagerie : relisez-le, adaptez-le, puis envoyez-le vous-même depuis prevuc95. Notez ensuite le statut.' }));
+      p.appendChild(el('p', { text: 'Coordonnées publiques (annuaire de Service-public.fr). « Écrire » ouvre un e-mail déjà rédigé dans votre messagerie, avec le lien vers la brochure : relisez-le, adaptez-le, puis envoyez-le vous-même depuis prevuc95. Notez ensuite le statut.' }));
       var zone = el('div', null, [el('p', { class: 'chargement', text: 'Chargement…' })]);
       p.appendChild(zone);
       action({ action: 'v-prospects' }).then(function (r) {
@@ -704,7 +716,12 @@
             ul.appendChild(el('li', { class: 'carte-atelier' }, [
               el('p', { class: 'quoi', text: x.Nom }), el('p', { class: 'petit', text: x.Type + ' – ' + x.Commune + (x.Adresse ? ' – ' + x.Adresse : '') + (x['Contacté le'] ? ' – contacté le ' + x['Contacté le'].slice(0, 10) : '') }),
               el('p', { class: 'choix' }, [
-                x['E-mail'] ? el('a', { class: 'btn btn-principal', href: mailProspection(x), text: '✉️ Écrire' }) : null,
+                x['E-mail'] ? el('a', { class: 'btn btn-principal', href: mailProspection(x).gmail, target: '_blank', rel: 'noopener', text: '✉️ Écrire avec Gmail (prevuc95)' }) : null,
+                x['E-mail'] ? el('a', { class: 'btn', href: mailProspection(x).mailto, text: 'Autre messagerie' }) : null,
+                el('button', { class: 'btn', type: 'button', text: '📋 Copier le message', onclick: function () {
+                  var m = mailProspection(x), t = 'Objet : ' + m.sujet + '\n\n' + m.corps;
+                  if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { toast('Message copié : collez-le dans votre messagerie.'); }); else window.prompt('Copiez le message :', t);
+                } }),
                 x['Téléphone'] ? el('a', { class: 'btn', href: 'tel:' + x['Téléphone'].replace(/[^\d+]/g, ''), text: '📞 ' + x['Téléphone'] }) : null,
                 x.Site ? el('a', { class: 'btn', href: x.Site, target: '_blank', rel: 'noopener', text: '🌐 Site' }) : null]),
               el('p', null, [sel])

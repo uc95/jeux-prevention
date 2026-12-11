@@ -467,7 +467,7 @@ corps = (f'<p><a class="btn btn-principal" href="agenda.html#form-demande-titre"
          + f'<h2>Les ateliers proposés</h2><ul class="liste-ateliers">{cartes_ateliers}</ul>'
          + '<p>Un autre sujet vous intéresse ? Dites-le-nous dans la demande : on en parle ensemble.</p>'
          '<h2>Comment demander un atelier ?</h2><ol class="etapes"><li>Regardez nos créneaux libres dans l’agenda.</li><li>Choisissez un ou plusieurs créneaux, ou proposez vos dates, et remplissez la demande (2 minutes).</li><li>Vous recevez tout de suite un e-mail de confirmation, et un volontaire vous recontacte au plus vite.</li><li>Une fois l’atelier calé, nous vous envoyons une affiche à votre nom, un texte d’invitation et un rappel 2 jours avant.</li></ol>'
-         '<p><a class="btn btn-principal" href="agenda.html#form-demande-titre">📝 Faire une demande</a> <a class="btn" href="diplomes/Offre-ateliers-Unis-Cite.pdf">📄 La fiche de présentation à transmettre (PDF)</a></p>'
+         '<p><a class="btn btn-principal" href="agenda.html#form-demande-titre">📝 Faire une demande</a> <a class="btn" href="diplomes/Brochure-ateliers-Unis-Cite-95.pdf">📄 Notre brochure de présentation (PDF)</a></p>'
          + '<h2>Questions fréquentes</h2>' + ''.join(f'<details class="faq"><summary>{esc(q)}</summary><p>{esc(r)}</p></details>' for q, r in FAQ)
          + '<h2>Nous contacter</h2><p>Unis-Cité Val-d’Oise, 22 rue de la Voie des Bans, 95100 Argenteuil. E-mail : <a href="mailto:prevuc95@gmail.com">prevuc95@gmail.com</a>.</p>')
 h1, intro = "🤝 Organiser un atelier", "Les volontaires en service civique d’Unis-Cité viennent animer gratuitement chez vous des ateliers de prévention pour les seniors : arnaques, chutes, intelligence artificielle."
