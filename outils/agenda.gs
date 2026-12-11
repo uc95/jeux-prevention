@@ -164,7 +164,8 @@ function typeEvenement_(ev) {
 function journal_(action, ref, par) {
   try { feuille_().getSheetByName('Journal').appendRow([new Date(), action, cellule_(ref), cellule_(texte_(par, 60))]); } catch (e) { /* rien */ }
 }
-function viderCache_() { CacheService.getScriptCache().remove('agenda_public'); }
+function viderCache_() {
+  CacheService.getScriptCache().remove('flux_ics'); CacheService.getScriptCache().remove('agenda_public'); }
 function compter_(cle, max, secondes) {
   var c = CacheService.getScriptCache(), n = Number(c.get(cle) || 0) + 1;
   c.put(cle, String(n), secondes);
@@ -193,6 +194,7 @@ function dateLimite_(ev) { return plageLisible_(new Date(ev.getStartTime().getTi
 
 /* ------------------------------------------------------------------ Lecture publique */
 function doGet(e) {
+  if (e && e.parameter && e.parameter.flux) return fluxIcs_(e.parameter.flux);
   var c = CacheService.getScriptCache(), deja = c.get('agenda_public');
   if (deja) return ContentService.createTextOutput(deja).setMimeType(ContentService.MimeType.JSON);
   var debut = new Date(), fin = new Date(debut.getTime() + JOURS_PUBLICS * 86400000);
@@ -400,7 +402,9 @@ function envoyerKit_(ligne, seances) {
         'Atelier gratuit « ' + seances[0].titre + ' » le ' + seances[0].quand + '. Des jeux en groupe sur grand écran pour apprendre les bons réflexes, animés par les volontaires d’Unis-Cité. Aucune connaissance en informatique n’est nécessaire. Inscription auprès de ' + structure + '.') + '</blockquote>',
       'Le jour J, nous arrivons environ 15 minutes avant pour nous installer. Merci de prévoir :',
       liste_(MATERIEL),
-      'Le fichier joint « ateliers-unis-cite.ics » ajoute ' + (seances.length > 1 ? 'les dates' : 'la date') + ' à votre agenda (Outlook, Google Agenda, téléphone) : ouvrez-le simplement.',
+      'Pour ajouter ' + (seances.length > 1 ? 'les dates' : 'la date') + ' à votre agenda :',
+      liensAgenda_(seances),
+      'Proton Calendar, Apple Calendrier, Thunderbird, téléphone… : ouvrez le fichier joint « ateliers-unis-cite.ics » (dans Proton Calendar : Paramètres, Importer).',
       'Nous vous enverrons un petit rappel 2 jours avant.',
       'Un empêchement ? Jusqu’à ' + DELAI_MODIF_JOURS + ' jours avant ' + (seances.length > 1 ? 'chaque atelier' : 'l’atelier') + ', vous pouvez le reporter (une fois) ou l’annuler en ligne :',
       bouton_('Reporter ou annuler', lienGestion_(v[COL['Référence'] - 1])),
@@ -411,16 +415,32 @@ function envoyerKit_(ligne, seances) {
 }
 
 // Fichier .ics : ajoute les ateliers à l’agenda du partenaire (Outlook, Google, Apple…).
-function ics_(seances) {
+// Liens « ajouter à mon agenda » pour les e-mails (Google et Outlook) ; le fichier .ics joint sert à tous les autres (Proton, Apple…).
+function liensAgenda_(seances) {
+  function z(d) { return Utilities.formatDate(d, 'UTC', "yyyyMMdd'T'HHmmss'Z'"); }
+  var desc = 'Atelier de prévention seniors – Unis-Cité Val-d’Oise. ' + SITE;
+  return '<ul style="margin:0 0 12px;padding-left:22px">' + seances.map(function (s) {
+    var t = 'Atelier « ' + s.titre + ' » – Unis-Cité Val-d’Oise';
+    var g = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(t) + '&dates=' + z(s.deb) + '/' + z(s.fin) + '&ctz=Europe/Paris&location=' + encodeURIComponent(s.lieu || '') + '&details=' + encodeURIComponent(desc);
+    var o = 'https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&subject=' + encodeURIComponent(t) + '&startdt=' + encodeURIComponent(s.deb.toISOString()) + '&enddt=' + encodeURIComponent(s.fin.toISOString()) + '&location=' + encodeURIComponent(s.lieu || '') + '&body=' + encodeURIComponent(desc);
+    return '<li>' + echapper_(s.quand) + ' : <a href="' + echapper_(g) + '">Google Agenda</a> · <a href="' + echapper_(o) + '">Outlook</a></li>';
+  }).join('') + '</ul>';
+}
+function ics_(seances, nomAgenda) {
   function u(d) { return Utilities.formatDate(d, 'UTC', "yyyyMMdd'T'HHmmss'Z'"); }
   function e(t) { return String(t || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
-  function plier(l) { var out = []; while (l.length > 70) { out.push(l.slice(0, 70)); l = ' ' + l.slice(70); } out.push(l); return out.join('\r\n'); }
+  function plier(l) {   // lignes de 75 octets au plus (norme iCalendar), sans couper un caractère
+    var out = [], cur = '', n = 0;
+    Array.from(l).forEach(function (c) { var p = c.codePointAt(0), b = p < 0x80 ? 1 : p < 0x800 ? 2 : p < 0x10000 ? 3 : 4; if (n + b > 74) { out.push(cur); cur = ' '; n = 1; } cur += c; n += b; });
+    out.push(cur); return out.join('\r\n');
+  }
   var l = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Unis-Cite Val-d-Oise//Ateliers de prevention//FR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+  if (nomAgenda) l.push('X-WR-CALNAME:' + e(nomAgenda), 'X-WR-TIMEZONE:Europe/Paris', 'REFRESH-INTERVAL;VALUE=DURATION:PT4H', 'X-PUBLISHED-TTL:PT4H');
   seances.forEach(function (s) {
     l.push('BEGIN:VEVENT', 'UID:' + e(s.id), 'DTSTAMP:' + u(new Date()), 'DTSTART:' + u(s.deb), 'DTEND:' + u(s.fin),
       'SUMMARY:' + e('Atelier « ' + s.titre + ' » – Unis-Cité Val-d’Oise'),
       'LOCATION:' + e(s.lieu || ''),
-      'DESCRIPTION:' + e('Atelier de prévention gratuit pour les seniors, animé par les volontaires en service civique d’Unis-Cité Val-d’Oise. Nous arrivons 15 minutes avant pour nous installer. Contact : ' + TELEPHONES + '.'),
+      'DESCRIPTION:' + e(s.description || ('Atelier de prévention gratuit pour les seniors, animé par les volontaires en service civique d’Unis-Cité Val-d’Oise. Nous arrivons 15 minutes avant pour nous installer. Contact : ' + TELEPHONES + '.')),
       'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + e('Atelier Unis-Cité demain'), 'TRIGGER:-P1D', 'END:VALARM', 'END:VEVENT');
   });
   l.push('END:VCALENDAR');
@@ -616,11 +636,11 @@ function volontaire_(d) {
       return { ok: true, prospects: lignesP };
     }
     case 'v-prospects-import': {
-      var fi = prospection_(), ni = fi.getLastRow(), deja = {};
-      if (ni >= 2) fi.getRange(2, 1, ni - 1, 3).getValues().forEach(function (r) { deja[r[0] + '|' + r[1] + '|' + r[2]] = true; });
+      var fi = prospection_(), ni = fi.getLastRow(), dejaVu = {};
+      if (ni >= 2) fi.getRange(2, 1, ni - 1, 3).getValues().forEach(function (r) { dejaVu[r[0] + '|' + r[1] + '|' + r[2]] = true; });
       var nouv = (Array.isArray(d.lignes) ? d.lignes : []).slice(0, 600).map(function (r) {
         return [texte_(r.commune, 80), texte_(r.type, 20), texte_(r.nom, 160), texte_(r.email, 120), texte_(r.telephone, 40), texte_(r.site, 200), texte_(r.adresse, 200), 'À contacter', '', '', ''];
-      }).filter(function (r) { var k = r[0] + '|' + r[1] + '|' + r[2]; if (!r[0] || deja[k]) return false; deja[k] = true; return true; })
+      }).filter(function (r) { var k = r[0] + '|' + r[1] + '|' + r[2]; if (!r[0] || dejaVu[k]) return false; dejaVu[k] = true; return true; })
         .map(function (r) { return r.map(cellule_); });
       if (nouv.length) fi.getRange(fi.getLastRow() + 1, 1, nouv.length, ENTETES_PROSPECTS.length).setValues(nouv);
       fi.sort(1);
@@ -752,7 +772,25 @@ function etat_() {
   }
   demandes.reverse();
   return { ok: true, dispos: dispos, ateliers: ateliers, demandes: demandes, themes: THEMES,
-    liens: { feuille: ss.getUrl(), agenda: 'https://calendar.google.com/calendar/r?cid=' + encodeURIComponent(cal.getId()) } };
+    liens: { feuille: ss.getUrl(), agenda: 'https://calendar.google.com/calendar/r?cid=' + encodeURIComponent(cal.getId()) }, flux: lienFlux_() };
+}
+// Abonnement des volontaires (Proton Calendar, Apple, Outlook…) : ?flux=<jeton>. Le jeton dépend du code des volontaires :
+// changer le code (changerCodeVolontaires) change aussi ce lien.
+var URL_WEBAPP = 'https://script.google.com/macros/s/AKfycbzKlK6bEj8mmHUmWgjPflJhUk9tdy5_0HKXYGXby6JKPYan8mR7ndnpgBJJ4DPU0ow8/exec';   // adresse de l’application web (Déployer)
+function lienFlux_() { return URL_WEBAPP + '?flux=' + jeton_(String(PropertiesService.getScriptProperties().getProperty('CODE_HASH')), 'flux'); }
+function fluxIcs_(k) {
+  if (!jetonOk_(String(PropertiesService.getScriptProperties().getProperty('CODE_HASH')), k, 'flux')) return ContentService.createTextOutput('Lien non valide').setMimeType(ContentService.MimeType.TEXT);
+  var c = CacheService.getScriptCache(), deja = c.get('flux_ics');
+  if (!deja) {
+    var s = [];
+    agenda_().getEvents(new Date(Date.now() - 60 * 86400000), new Date(Date.now() + 365 * 86400000)).forEach(function (ev) {
+      if (typeEvenement_(ev) !== 'atelier') return;
+      s.push({ id: ev.getId(), titre: ev.getTag('jp_titre') || ev.getTitle(), deb: ev.getStartTime(), fin: ev.getEndTime(), lieu: ev.getLocation(), description: ev.getDescription() });
+    });
+    deja = ics_(s, 'Ateliers Unis-Cité Val-d’Oise').getDataAsString();
+    if (deja.length < 90000) c.put('flux_ics', deja, 1800);
+  }
+  return ContentService.createTextOutput(deja).setMimeType(ContentService.MimeType.ICAL);
 }
 
 /* ------------------------------------------------------------------ Conservation des données */
@@ -945,7 +983,9 @@ function gestion_(d) {
     var titre = at.getTag('jp_titre') || at.getTitle(), s = [{ id: at.getId(), titre: titre, quand: apres, lieu: at.getLocation(), deb: nDeb, fin: nFin }];
     try { envoyerEquipe_('Atelier reporté par le partenaire : ' + structure, 'Atelier reporté en ligne', ['Le partenaire ' + structure + ' (' + ref + ') a reporté l’atelier « ' + titre + ' » :', liste_(['Avant : ' + avant, 'Maintenant : ' + apres]), 'Motif : ' + (motif || 'non précisé'), 'L’agenda Google est à jour, et l’ancien créneau est de nouveau libre.']); } catch (e) { /* quota */ }
     try { envoyer_(email, 'Nouvelle date confirmée : atelier « ' + titre + ' »', 'Votre atelier est reporté', ['Bonjour ' + qui + ',', 'C’est noté ! L’atelier « ' + titre + ' » est reporté :', liste_(['Nouvelle date : ' + apres, 'Ancienne date (annulée) : ' + avant]),
-      'Vous trouverez en pièce jointe la nouvelle affiche, et le fichier .ics pour mettre la date à jour dans votre agenda.',
+      'Vous trouverez en pièce jointe la nouvelle affiche. Pour mettre la date à jour dans votre agenda (pensez à effacer l’ancienne) :',
+      liensAgenda_(s),
+      'Proton, Apple, Thunderbird… : ouvrez le fichier joint « ateliers-unis-cite.ics ».',
       'Ce report était le seul possible en ligne pour cet atelier. Pour tout autre changement, appelez-nous au ' + TELEPHONES + '.',
       'À très bientôt,\nL’équipe des volontaires Unis-Cité Val-d’Oise'], [affichePdf_(s, structure), ics_(s)]); } catch (e) { /* quota */ }
     return { ok: true, nouvelle: iso_(nDeb) };

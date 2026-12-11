@@ -164,7 +164,25 @@ def fichier_audio(texte):
 
 
 # ====================================================================== PAGES
-def J(o): return json.dumps(o, ensure_ascii=False)
+def J(o): return json.dumps(o, ensure_ascii=False, separators=(',', ':'))
+def empreinte(texte):
+    """FNV-1a 32 bits sur les unités UTF-16, en base 36 : la même chose que empreinte() dans app.js."""
+    x, b = 0x811c9dc5, texte.encode('utf-16-le')
+    for i in range(0, len(b), 2):
+        x ^= b[i] | (b[i + 1] << 8); x = (x * 0x01000193) & 0xffffffff
+    t, c = '', '0123456789abcdefghijklmnopqrstuvwxyz'
+    while True:
+        x, r = divmod(x, 36); t = c[r] + t
+        if not x: return t
+EMPREINTES = {}
+def audio_compact(manifeste):
+    """{texte: fichier} → {empreinte: fichier}, en vérifiant qu’aucune empreinte n’est partagée par deux textes."""
+    out = {}
+    for k, f in manifeste.items():
+        e = empreinte(k)
+        if EMPREINTES.setdefault(e, k) != k: raise SystemExit(f'Empreinte audio en double : {k!r} / {EMPREINTES[e]!r}')
+        out[e] = f
+    return out
 def esc(t): return t.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace('"', '&quot;')
 
 ENTETE = '''<a class="evitement" href="#contenu">Aller au contenu</a>
@@ -199,8 +217,8 @@ COPYRIGHT_HTML = ("© 2026 Unis-Cité Val-d’Oise (association Unis-Cité). Tou
                   "sans autorisation écrite d’Unis-Cité Val-d’Oise est interdite. Voir droits.html. Contact : prevuc95@gmail.com")
 PIED = '''<footer>
   <div class="logos">
-    <img src="img/unis-cite.png" alt="Unis-Cité">
-    <img src="img/service-civique.png" alt="Service civique">
+    <img src="img/unis-cite.png" alt="Unis-Cité" width="165" height="54" loading="lazy" decoding="async">
+    <img src="img/service-civique.png" alt="Service civique" width="90" height="54" loading="lazy" decoding="async">
   </div>
   <p>Proposé par les volontaires en service civique d’Unis-Cité (Val-d’Oise). Gratuit, sans inscription, sans cookie. Statistiques anonymes pour améliorer nos ateliers : <a href="accessibilite.html#statistiques">en savoir plus</a>.</p>
   <p class="droits">© 2026 Unis-Cité Val-d’Oise. Tous droits réservés. Les jeux, les diaporamas et le code de ce site ne peuvent pas être copiés ni réutilisés sans notre autorisation écrite : <a href="droits.html">droits d’auteur</a>.</p>
@@ -209,7 +227,7 @@ PIED = '''<footer>
 
 PAGES = []
 def page(fichier, titre, h1, intro, corps, phrases, script='', jeu=False, lecture_page=None, jeu_id='accueil', extra_js=None, noindex=False):
-    phrases = list(phrases) + phrases_T() + [h1, intro] + (lecture_page or [])
+    phrases = list(phrases) + [h1, intro] + (lecture_page or [])
     manifeste = {}
     for p in phrases:
         k = cle(p)
@@ -218,7 +236,7 @@ def page(fichier, titre, h1, intro, corps, phrases, script='', jeu=False, lectur
     entete_jeu = '''<div class="entete-jeu"><p class="progression" id="progression"></p><p class="etoiles" id="etoiles">⭐ 0 étoile</p></div>
 <div class="barre" id="barre-jeu" aria-hidden="true"><div></div></div>
 <div id="jeu"></div>''' if jeu else ''
-    js = ''.join(f'window.{k} = {J(v)};\n' for k, v in (extra_js or {}).items())
+    js = ''.join(f'window.{k}={J(v)};\n' for k, v in (extra_js or {}).items())
     html = f'''<!DOCTYPE html>
 <!-- {COPYRIGHT_HTML} -->
 <html lang="fr">
@@ -234,7 +252,7 @@ def page(fichier, titre, h1, intro, corps, phrases, script='', jeu=False, lectur
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/icone-192.png">
 <link rel="apple-touch-icon" href="img/icone-180.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.min.css">
 </head>
 <body{" class=\"page-module\"" if jeu else ""}>
 {ENTETE}
@@ -249,14 +267,14 @@ def page(fichier, titre, h1, intro, corps, phrases, script='', jeu=False, lectur
 {PIED}
 <div id="annonce" class="vh" aria-live="polite"></div>
 <script>
-window.T = {J(T)};
-window.AUDIO = {J(manifeste)};
-window.LECTURE_PAGE = {J(lecture_page)};
-window.JEU_ID = {J(jeu_id)};
-window.STATS_URL = {J(STATS_URL)};
+window.AUDIO={J(audio_compact(manifeste))};
+window.LECTURE_PAGE={J(lecture_page)};
+window.JEU_ID={J(jeu_id)};
+window.STATS_URL={J(STATS_URL)};
 {js}</script>
-<script src="app.js"></script>
-{script}
+<script src="textes.js"></script>
+<script src="app.min.js"></script>
+{script.replace('.js"', '.min.js"')}
 </body>
 </html>
 '''
@@ -398,8 +416,9 @@ for t in THEMES:
                 QDJ.append({"texte": q['texte'], "reponse": q['reponse'], "explication": q['explication'], "facile": q.get('facile'),
                             "stat": q['stat'], "module": m['id'], "titre": m['titre']})
 corps = corps.replace('<section class="prochains"', '<section class="question qdj" id="question-du-jour" aria-labelledby="qdj-h" hidden></section><section class="prochains"', 1)
+open(os.path.join(R, 'qdj.json'), 'w').write(J(QDJ))   # chargé par l’accueil seulement quand il en a besoin
 qdj_phrases = [x for q in QDJ for x in (q['texte'], q['explication'], q['facile']) if x] + ['Vrai', 'Faux']
-tous['index'] = page('index.html', 'Accueil', h1, intro, corps, lp + qdj_phrases, lecture_page=lp, extra_js={"QDJ": QDJ, "PARTAGE": "Jeux de prévention Unis-Cité", "AGENDA_URL": AGENDA_URL, "MODULES_INFOS": {m["id"]: [m["titre"], m["emoji"], t["id"]] for t in THEMES for m in t["modules"]}}, script='<script src="agenda.js"></script>')
+tous['index'] = page('index.html', 'Accueil', h1, intro, corps, lp + qdj_phrases, lecture_page=lp, extra_js={"PARTAGE": "Jeux de prévention Unis-Cité", "AGENDA_URL": AGENDA_URL, "MODULES_INFOS": {m["id"]: [m["titre"], m["emoji"], t["id"]] for t in THEMES for m in t["modules"]}}, script='<script src="agenda.js"></script>')
 
 # ---------------- mode atelier
 liste = ''.join(f'<h2>{t["emoji"]} {esc(t["titre"])}</h2><div class="modules">' + ''.join(
@@ -543,7 +562,7 @@ tous['agenda'] = page('agenda.html', 'Agenda des ateliers', h1, intro, corps, lp
 
 h1, intro = "🔐 Espace volontaires", "Pour l’équipe Unis-Cité Val-d’Oise : les demandes des partenaires, nos disponibilités et les ateliers prévus, reliés à l’agenda Google de l’équipe."
 tous['volontaires'] = page('volontaires.html', 'Espace volontaires', h1, intro, '<div id="espace-volontaires"></div>', [], lecture_page=[h1, intro], jeu_id='volontaires',
-                           extra_js={"AGENDA_URL": AGENDA_URL, "AGENDA_THEMES": THEMES_AGENDA, "AGENDA_DUREES": DUREES_AGENDA}, script='<script src="agenda.js"></script>', noindex=True)
+                           extra_js={"AGENDA_URL": AGENDA_URL, "AGENDA_THEMES": THEMES_AGENDA, "AGENDA_DUREES": DUREES_AGENDA}, script='<script src="agenda.js"></script><script src="volontaires.js"></script>', noindex=True)
 
 h1, intro = "📅 Votre atelier", "Suivez votre demande d’atelier, changez la date ou annulez."
 corps = (f'<p class="retour info">⏰ Vous pouvez reporter un atelier (une fois) ou l’annuler en ligne jusqu’à {DELAI_MODIF_JOURS} jours avant. '
@@ -605,7 +624,8 @@ for d in DIAPOS.DECKS:
     audio_ex = sorted({'audio/' + f for x in pages_ex for f in tous[x[:-5]].values()})
     hors_ligne = [f"diapo-{d['id']}.html", f"deroule-{d['id']}.html"] + pages_ex + [x['src'] for x in L if x['type'] == 'image'] + audio_ex
     tous['diapo-' + d['id']] = page(f"diapo-{d['id']}.html", 'Diaporama : ' + d['titre'], h1, intro, VISIONNEUSE, phrases,
-        lecture_page=[h1, intro], jeu_id='diapo-' + d['id'], extra_js={"DIAPO": {"id": d['id'], "diapos": L, "deroule": f"deroule-{d['id']}.html"}, "HORS_LIGNE": hors_ligne})
+        lecture_page=[h1, intro], jeu_id='diapo-' + d['id'], extra_js={"DIAPO": {"id": d['id'], "diapos": L, "deroule": f"deroule-{d['id']}.html", "horsLigne": f"hors-ligne-{d['id']}.json"}})
+    open(os.path.join(R, f"hors-ligne-{d['id']}.json"), 'w').write(J(hors_ligne))
 
 # ---------------- déroulés de l'animateur, à imprimer (un par diaporama)
 from PIL import Image
@@ -698,7 +718,7 @@ for code_l, L in TR.LANGUES.items():
 <link rel="alternate" hreflang="fr" href="numeros.html">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/icone-192.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.min.css">
 </head>
 <body class="page-traduite">
 <a class="evitement" href="#contenu">{esc(L['aller'])}</a>
@@ -725,7 +745,7 @@ for code_l, L in TR.LANGUES.items():
 <p class="trad-pied petit">{esc(L['erreur'])} <a href="mailto:prevuc95@gmail.com">prevuc95@gmail.com</a></p>
 </main>
 <footer lang="fr">
-  <div class="logos"><img src="img/unis-cite.png" alt="Unis-Cité"> <img src="img/service-civique.png" alt="Service civique"></div>
+  <div class="logos"><img src="img/unis-cite.png" alt="Unis-Cité" width="165" height="54" loading="lazy" decoding="async"> <img src="img/service-civique.png" alt="Service civique" width="90" height="54" loading="lazy" decoding="async"></div>
   <p class="droits">© 2026 Unis-Cité Val-d’Oise. Tous droits réservés. Reproduction interdite sans autorisation : <a href="droits.html">droits d’auteur</a>.</p>
 </footer>
 <div id="annonce" class="vh" aria-live="polite"></div>
@@ -734,7 +754,7 @@ window.TRAD = {J(js_l)};
 window.TRAD_QUIZ = {J(quiz)};
 window.STATS_URL = {J(STATS_URL)};
 </script>
-<script src="trad.js"></script>
+<script src="trad.min.js"></script>
 </body>
 </html>
 """
@@ -809,6 +829,15 @@ manif = {"name": "Jeux de prévention – Unis-Cité", "short_name": "Préventio
                    {"src": "img/icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}
 open(os.path.join(R, 'manifest.webmanifest'), 'w').write(J(manif))
 
+# Textes communs à toutes les pages (et leurs voix) : un seul fichier, gardé en cache par le navigateur
+manifeste_T = {}
+for p in phrases_T():
+    k = cle(p)
+    if k and k not in manifeste_T: manifeste_T[k] = fichier_audio(k)
+open(os.path.join(R, 'textes.js'), 'w').write('/* © 2026 Unis-Cité Val-d’Oise. Tous droits réservés. Fichier créé par outils/build.py : ne pas modifier à la main. */\n'
+    f'window.T={J(T)};\nwindow.AUDIO_T={J(audio_compact(manifeste_T))};\n')
+tous['_textes'] = manifeste_T
+
 # Nettoyage des fichiers audio qui ne servent plus
 utilises = set(v for m in tous.values() for v in m.values())
 for f in os.listdir(AUD):
@@ -817,7 +846,22 @@ for f in os.listdir(AUD):
 for f in os.listdir(R):
     if f.endswith('.html') and f not in PAGES: os.remove(os.path.join(R, f)); print('page retirée :', f)
 
-coquille = PAGES + ['style.css', 'app.js', 'agenda.js', 'trad.js', 'manifest.webmanifest', 'img/unis-cite.png', 'img/service-civique.png', 'img/icone-192.png', 'img/icone-512.png',
+
+# Fichiers allégés pour le navigateur (*.min.js, style.min.css). On modifie toujours les fichiers d’origine (app.js, style.css…).
+ENTETE_MIN = '/* © 2026 Unis-Cité Val-d’Oise. Tous droits réservés. Reproduction ou réutilisation interdite sans autorisation écrite (voir droits.html). */\n'
+try:
+    import rjsmin, rcssmin
+    def _min_js(t): return rjsmin.jsmin(t)
+    def _min_css(t): return rcssmin.cssmin(t)
+except ImportError:   # sans les modules (pip install rjsmin rcssmin), on recopie simplement les fichiers
+    print('rjsmin / rcssmin absents : fichiers recopiés sans allègement')
+    def _min_js(t): return t
+    def _min_css(t): return t
+for src, dst in [('app.js', 'app.min.js'), ('agenda.js', 'agenda.min.js'), ('volontaires.js', 'volontaires.min.js'), ('trad.js', 'trad.min.js')]:
+    open(os.path.join(R, dst), 'w').write(ENTETE_MIN + _min_js(open(os.path.join(R, src)).read()))
+open(os.path.join(R, 'style.min.css'), 'w').write(ENTETE_MIN + _min_css(open(os.path.join(R, 'style.css')).read()))
+
+coquille = PAGES + ['style.min.css', 'textes.js', 'app.min.js', 'agenda.min.js', 'trad.min.js', 'qdj.json', 'manifest.webmanifest', 'img/unis-cite.png', 'img/service-civique.png', 'img/icone-192.png', 'img/icone-512.png',
                     'fonts/opendyslexic-latin-400-normal.woff2', 'fonts/opendyslexic-latin-700-normal.woff2']
 h = hashlib.sha1()
 for f in sorted(coquille): h.update(open(os.path.join(R, f), 'rb').read())

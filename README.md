@@ -169,3 +169,12 @@ Les éléments de tiers (logos, vidéos officielles, voix Siwis, police OpenDysl
 - **Déclencheur quotidien `envoyerRappels`** (8 h) : rappel J-2 aux partenaires, check-list J-1 à l’équipe (matériel, contact, liens), et le lundi un suivi : demandes sans réponse depuis 2 jours, prospects à relancer (14 jours après le premier message, une seule relance, puis « Sans réponse » après 3 semaines), ateliers sans bilan.
 - **Prospection** : filtre « À relancer », modèle de relance (toujours envoyé à la main, un par un), colonne « Relancé le ».
 - **Rapport d’activité** (espace volontaires, onglet Outils) : résumé à l’écran et PDF envoyé sur prevuc95 (ateliers, participants, avant / après, avis, demandes, prospection, fréquentation du site).
+
+## Site plus léger (décembre 2026)
+
+- On modifie toujours les fichiers d’origine (`app.js`, `agenda.js`, `volontaires.js`, `trad.js`, `style.css`) ; `outils/build.py` crée les versions allégées que chargent les pages (`*.min.js`, `style.min.css`). Il faut `pip install rjsmin rcssmin` ; sans eux, les fichiers sont recopiés tels quels.
+- `textes.js` (créé par le build) : les textes communs et leurs voix, chargés une fois puis gardés en cache, au lieu d’être répétés dans chaque page.
+- Les voix de chaque page sont repérées par une empreinte courte du texte (`empreinte()` dans `app.js` et `outils/build.py`, même calcul).
+- `qdj.json` (question du jour) et `hors-ligne-<atelier>.json` (liste « Préparer l’atelier hors connexion ») sont chargés seulement quand on en a besoin.
+- L’espace volontaires a son propre script (`volontaires.js`) : les autres pages ne le chargent plus.
+- Agenda : « Ajouter à mon agenda » (Google, Outlook, fichier .ics pour Proton, Apple, Thunderbird…) sur l’agenda, la page de suivi et dans les e-mails ; lien d’abonnement pour les volontaires (onglet Outils), qui change avec le code des volontaires.

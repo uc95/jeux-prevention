@@ -12,13 +12,16 @@
   'use strict';
 
   var T = window.T || {};
-  var AUDIO = window.AUDIO || {};
+  // Voix enregistrées : { empreinte du texte : fichier }. Les phrases communes à toutes les pages sont dans textes.js (AUDIO_T).
+  var AUDIO = Object.assign({}, window.AUDIO_T || {}, window.AUDIO || {});
   window.__manquants = [];
 
   /* ---------- Outils ---------- */
   function f(modele, v) { return String(modele).replace(/\{(\w+)\}/g, function (_, k) { return v[k]; }); }
   var RE_EMOJI = /[\u{1F000}-\u{1FAFF}\u{2190}-\u{21FF}\u{2300}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{20E3}]/gu;
   function cle(s) { return String(s).replace(RE_EMOJI, '').replace(/\s+/g, ' ').trim(); }
+  // Empreinte courte d’un texte (FNV-1a 32 bits, base 36) : la même que hachage() dans outils/build.py.
+  function empreinte(s) { var x = 0x811c9dc5; for (var i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0; } return x.toString(36); }
 
   function el(tag, attrs, enfants) {
     var n = document.createElement(tag);
@@ -242,7 +245,7 @@
     if (!file.length) { enCours = false; majBoutonVoix(); return; }
     partEnCours = file.shift();
     var mon = ++jeton;
-    var fichier = AUDIO[cle(partEnCours)];
+    var fichier = AUDIO[empreinte(cle(partEnCours))];
     if (fichier) {
       lecteur.src = 'audio/' + fichier;
       lecteur.playbackRate = prefs.vitesse;
@@ -388,8 +391,11 @@
 
   /* ---------- La question du jour (page d'accueil) ---------- */
   function questionDuJour() {
-    var Q = window.QDJ, zone = document.getElementById('question-du-jour');
-    if (!Q || !Q.length || !zone) return;
+    var zone = document.getElementById('question-du-jour');
+    if (!zone) return;
+    fetch('qdj.json').then(function (r) { return r.json(); }).then(function (Q) { if (Q && Q.length) dessinerQdj(Q, zone); }).catch(function () { /* hors ligne : pas de question */ });
+  }
+  function dessinerQdj(Q, zone) {
     var d = new Date(), jour = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
     var q = Q[(jour * 7) % Q.length];
     var titre = el('h2', { id: 'qdj-h', text: T.qdjTitre });
@@ -1574,7 +1580,7 @@
       var outils = document.querySelector('.diapo-outils');
       outils.insertBefore(bPres, document.getElementById('diapo-plein'));
       if (D.deroule) outils.appendChild(el('a', { class: 'btn-outil', href: D.deroule, text: '🖨️ ' + T.derouleImprimer }));
-      if (window.HORS_LIGNE && 'caches' in window) {
+      if (D.horsLigne && 'caches' in window) {
         var statutHL = el('p', { class: 'petit hors-ligne-statut', role: 'status' });
         var bHL = el('button', { type: 'button', class: 'btn-outil', text: '📥 ' + T.horsLigneBouton, onclick: function () { preparerHorsLigne(bHL, statutHL); } });
         outils.appendChild(bHL);
@@ -1589,7 +1595,12 @@
 
   /* ---------- Préparer un atelier sans internet : tout le diaporama, ses exercices et ses voix vont dans le cache ---------- */
   function preparerHorsLigne(btn, statut) {
-    var liste = (window.HORS_LIGNE || []).slice();
+    btn.disabled = true;
+    fetch(window.DIAPO.horsLigne).then(function (r) { return r.json(); }).then(function (l) { preparerListe(l, btn, statut); })
+      .catch(function () { btn.disabled = false; statut.textContent = T.horsLigneRate.replace('{n}', '…'); });
+  }
+  function preparerListe(l, btn, statut) {
+    var liste = (l || []).slice();
     Object.keys(AUDIO).forEach(function (k) { liste.push('audio/' + AUDIO[k]); });
     liste = liste.filter(function (u, j) { return liste.indexOf(u) === j; });
     var n = liste.length, fait = 0, rate = 0;
@@ -1938,7 +1949,7 @@
 
   window.Jeu = {
     quiz: quiz, chat: chat, salon: salon, ordre: ordre, partie: partie, fin: fin, simulation: simulation,
-    dire: dire, aLire: aLire, arreter: arreter, score: score, cle: cle,
+    dire: dire, aLire: aLire, arreter: arreter, score: score, cle: cle, voix: function (t) { return AUDIO[empreinte(cle(t))] || null; },
     etat: function () { return { parties: partiesCourantes.slice(), enCours: enCours, src: lecteur.currentSrc }; }
   };
 })();

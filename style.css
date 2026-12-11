@@ -796,3 +796,5 @@ ul.chiffres li { border: 3px solid #F39200; border-radius: 12px; padding: 10px 1
 ul.chiffres strong { display: block; font-size: 1.9em; line-height: 1.1; }
 ul.chiffres span { display: block; font-size: 0.95em; }
 .groupe-avis .case { margin: 0.25em 0; }
+.ajout-agenda { margin: 0.6em 0; }
+.ajout-agenda summary { cursor: pointer; font-weight: bold; padding: 8px 0; min-height: 44px; display: list-item; }
