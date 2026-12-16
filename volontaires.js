@@ -10,6 +10,17 @@
     enMinutes = A.enMinutes, versHeure = A.versHeure, hLisible = A.hLisible, horairesInvalides = A.horairesInvalides, ajouterAgenda = A.ajouterAgenda,
     URL_AGENDA = A.URL_AGENDA, THEMES = A.THEMES, DUREES = A.DUREES, OUVERTURE = A.OUVERTURE, FERMETURE = A.FERMETURE, STATUTS_P = A.STATUTS_P;
 
+  /* Distance à vol d’oiseau (km) entre le centre de chaque commune du Val-d’Oise et le local d’Argenteuil
+     (22 rue de la Voie des Bans). Sert à trier la prospection, les plus proches d’abord. */
+  var DIST_95 = {"ableiges":26,"aincourt":38,"ambleville":47,"amenucourt":48,"andilly":8,"argenteuil":2,"arnouville":12,"arronville":28,"arthies":38,"asnieressuroise":23,"attainville":14,"auverssuroise":17,"avernes":33,"bailletenfrance":13,"banthelu":38,"beauchamp":9,"beaumontsuroise":22,"bellefontaine":22,"belloyenfrance":18,"bernessuroise":25,"berville":31,"bessancourt":11,"bethemontlaforet":12,"bezons":4,"boisemont":20,"boissylaillerie":23,"bonneuilenfrance":13,"bouffemont":11,"bouqueval":15,"brayetlu":49,"breancon":29,"brignancourt":32,"bruyeressuroise":24,"buhy":49,"butrysuroise":16,"cergy":19,"champagnesuroise":22,"charmont":40,"chars":34,"chatenayenfrance":20,"chaumontel":24,"chaussy":45,"chauvry":12,"chennevieresleslouvres":23,"cherence":45,"cleryenvexin":36,"commeny":34,"condecourt":26,"cormeillesenparisis":5,"cormeillesenvexin":26,"courcellessurviosne":24,"courdimanche":22,"deuillabarre":6,"domont":10,"eaubonne":5,"ecouen":13,"enghienlesbains":4,"ennery":18,"epiaisleslouvres":23,"epiaisrhus":24,"epinaychamplatreux":19,"eragnysuroise":14,"ermont":5,"ezanville":13,"fontenayenparisis":18,"fosses":24,"franconville":5,"fremainville":32,"fremecourt":28,"frepillon":12,"frouville":25,"gargeslesgonesse":11,"genainville":42,"genicourt":22,"gonesse":15,"goussainville":17,"grisylesplatres":26,"groslay":8,"guiryenvexin":35,"haravilliers":30,"hauteisle":46,"hedouville":24,"herblaysurseine":10,"herouvilleenvexin":20,"hodent":42,"jagnysousbois":20,"jouylemoutier":18,"labbeville":23,"lachapelleenvexin":47,"lafrettesurseine":7,"larocheguyon":48,"lassy":21,"lebellayenvexin":36,"leheaulme":31,"lemesnilaubry":15,"leperchay":31,"leplessisbouchard":7,"leplessisgassot":15,"leplessisluzarches":22,"lethillay":17,"lisleadam":18,"livilliers":21,"longuesse":28,"louvres":21,"luzarches":23,"maffliers":16,"magnyenvexin":41,"mareilenfrance":18,"margency":7,"marines":30,"marlylaville":24,"maudetourenvexin":40,"menouville":26,"menucourt":23,"meriel":15,"merysuroise":14,"moisselles":12,"montgeroult":25,"montignylescormeilles":7,"montlignon":8,"montmagny":7,"montmorency":7,"montreuilsurepte":49,"montsoult":14,"mours":21,"moussy":33,"nervillelaforet":16,"nesleslavallee":21,"neuillyenvexin":33,"neuvillesuroise":17,"nointel":21,"noisysuroise":22,"nucourt":38,"omerville":45,"osny":20,"parmain":20,"persan":23,"pierrelaye":11,"piscop":10,"pontoise":17,"presles":19,"puiseuxenfrance":21,"puiseuxpontoise":22,"roissyenfrance":20,"ronquerolles":25,"sagy":24,"saintbricesousforet":9,"saintclairsurepte":50,"saintcyrenarthies":40,"saintgervais":44,"saintgratien":3,"saintleulaforet":8,"saintmartindutertre":18,"saintouenlaumone":15,"saintprix":8,"saintwitz":26,"sannois":3,"santeuil":30,"sarcelles":10,"seraincourt":30,"seugy":22,"soisysousmontmorency":6,"survilliers":27,"taverny":9,"themericourt":31,"theuville":27,"us":28,"vallangoujard":24,"valmondois":18,"vaudherland":18,"vaureal":20,"vemars":26,"vetheuil":42,"viarmes":22,"vienneenarthies":42,"vigny":28,"villainessousbois":16,"villeron":24,"villersenarthies":42,"villiersadam":14,"villierslebel":13,"villierslesec":17,"wyditjolivillage":36};
+  function cleCommune(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/^(st|ste)\b/, function (m) { return m === 'st' ? 'saint' : 'sainte'; }).replace(/[^a-z]/g, ''); }
+  function distanceKm(x) {
+    var m = String(x.Notes || '').match(/(\d+(?:[.,]\d+)?)\s*km du local/);   // distance exacte notée pour les établissements 📍
+    if (m) return parseFloat(m[1].replace(',', '.'));
+    var d = DIST_95[cleCommune(x.Commune)];
+    return d === undefined ? null : d;
+  }
+
   /* =========================================================== Espace volontaires */
   function espaceVolontaires() {
     var racine = document.getElementById('espace-volontaires');
@@ -477,7 +488,9 @@
         var sStatut = el('select', null, [['Tous', 'Tous'], ['proche', '📍 Près d’Argenteuil, à contacter (' + nProche + ')'], ['relancer', '⏰ À relancer (' + nRel + ')']].concat(STATUTS_P.map(function (t) { return [t, t]; })).map(function (t) { return el('option', { value: t[0], text: t[1] }); }));
         var types = ['Tous'].concat(tous.map(function (x) { return x.Type; }).filter(function (t, i, a) { return t && a.indexOf(t) === i; }).sort());
         var sType = el('select', null, types.map(function (t) { return el('option', { value: t, text: t }); }));
-        zone.appendChild(el('div', { class: 'champs-ligne' }, [champ('pr-q', 'Chercher', iCherche), champ('pr-s', 'Statut', sStatut), champ('pr-t', 'Type', sType)]));
+        var sTri = el('select', null, [['distance', 'Les plus proches du local d’abord'], ['commune', 'Commune, de A à Z']].map(function (t) { return el('option', { value: t[0], text: t[1] }); }));
+        tous.forEach(function (x) { x.km = distanceKm(x); });
+        zone.appendChild(el('div', { class: 'champs-ligne' }, [champ('pr-q', 'Chercher', iCherche), champ('pr-s', 'Statut', sStatut), champ('pr-t', 'Type', sType), champ('pr-tri', 'Trier', sTri)]));
         var compte = el('p', { class: 'petit', 'aria-live': 'polite' });
         var ul = el('ul', { class: 'liste-ateliers' });
         zone.appendChild(compte); zone.appendChild(ul);
@@ -486,6 +499,9 @@
           var l = tous.filter(function (x) {
             return (!q || normaliser(x.Commune + ' ' + x.Nom).indexOf(q) >= 0) && (sStatut.value === 'Tous' || x.Statut === sStatut.value || (sStatut.value === 'relancer' && etatRelance(x) === 'relancer') || (sStatut.value === 'proche' && /📍/.test(x.Notes || '') && x.Statut === 'À contacter')) && (sType.value === 'Tous' || x.Type === sType.value);
           });
+          l.sort(sTri.value === 'distance'
+            ? function (a, b) { return (a.km === null ? 999 : a.km) - (b.km === null ? 999 : b.km) || String(a.Commune).localeCompare(b.Commune, 'fr') || String(a.Nom).localeCompare(b.Nom, 'fr'); }
+            : function (a, b) { return String(a.Commune).localeCompare(b.Commune, 'fr') || String(a.Nom).localeCompare(b.Nom, 'fr'); });
           compte.textContent = l.length + ' structure' + (l.length > 1 ? 's' : '') + (l.length > 60 ? ' (60 premières affichées : affinez la recherche)' : '');
           ul.innerHTML = '';
           l.slice(0, 60).forEach(function (x) {
@@ -494,7 +510,8 @@
             sel.addEventListener('change', function () { action({ action: 'v-prospect-maj', ligne: x.ligne, statut: sel.value }).then(function () { x.Statut = sel.value; toast('Statut enregistré : ' + sel.value + '.'); }); });
             ul.appendChild(el('li', { class: 'carte-atelier' }, [
               el('p', { class: 'quoi', text: x.Nom }), el('p', { class: 'petit', text: x.Type + ' – ' + x.Commune + (x.Adresse ? ' – ' + x.Adresse : '') + (x['Contacté le'] ? ' – contacté le ' + x['Contacté le'].slice(0, 10) : '') + (x['Relancé le'] ? ' – relancé le ' + x['Relancé le'].slice(0, 10) : '') }),
-              /📍/.test(x.Notes || '') ? el('p', { class: 'petit', text: (x.Notes.match(/📍[^|]*/) || [''])[0].trim() }) : null,
+              /📍/.test(x.Notes || '') ? el('p', { class: 'petit', text: (x.Notes.match(/📍[^|]*/) || [''])[0].trim() })
+                : x.km !== null ? el('p', { class: 'petit', text: 'Environ ' + String(x.km).replace('.', ',') + ' km du local (centre de la commune)' }) : null,
               er === 'relancer' ? el('p', { class: 'retour info', text: '⏰ Contacté il y a plus de 14 jours, sans réponse : une relance, une seule.' }) : null,
               er === 'sans-reponse' ? el('p', { class: 'retour info', text: 'Relancé il y a plus de 3 semaines : passez-le en « Sans réponse » (pas de troisième message).' }) : null,
               er === 'relancer' ? el('p', { class: 'choix' }, [
@@ -516,7 +533,7 @@
             ]));
           });
         }
-        iCherche.addEventListener('input', afficher); sStatut.addEventListener('change', afficher); sType.addEventListener('change', afficher);
+        iCherche.addEventListener('input', afficher); sStatut.addEventListener('change', afficher); sType.addEventListener('change', afficher); sTri.addEventListener('change', afficher);
         afficher();
       }).catch(function () { zone.innerHTML = ''; zone.appendChild(el('p', { class: 'retour mauvais', text: 'Impossible de charger la liste.' })); });
     }
