@@ -389,7 +389,8 @@
       var corps = 'Madame, Monsieur,\n\n' +
         'Nous sommes un groupe de volontaires en service civique, engagés au sein de l’association Unis-Cité Val-d’Oise, à Argenteuil. ' +
         'Nous proposons aux structures du Val-d’Oise des ateliers de prévention et de sensibilisation pour les seniors, gratuits et animés directement dans vos locaux' + (x.Commune ? ', à ' + x.Commune : '') + '.' +
-        (etab ? ' Ils s’adressent aux résidents autonomes ou peu dépendants, en petit groupe, et peuvent s’intégrer à votre programme d’animation.' : '') + '\n\n' +
+        (etab ? ' Ils s’adressent aux résidents autonomes ou peu dépendants, en petit groupe, et peuvent s’intégrer à votre programme d’animation.' : '') +
+        (/📍/.test(x.Notes || '') ? ' Notre antenne est toute proche, à Argenteuil : nous venons jusqu’à vous en transports en commun.' : '') + '\n\n' +
         'Nos ateliers portent sur trois thèmes essentiels pour leur autonomie et leur sécurité au quotidien :\n' +
         '1. La prévention des arnaques (démarchage abusif, fraudes par téléphone ou sur internet) : repérer les situations à risque et adopter les bons réflexes.\n' +
         '2. L’initiation à l’intelligence artificielle : découvrir ces nouveaux outils de façon ludique, comprendre leur fonctionnement, leur utilité et leurs limites.\n' +
@@ -472,7 +473,8 @@
         if (!tous.length) { zone.appendChild(el('p', { text: 'La liste est vide pour le moment.' })); return; }
         var iCherche = el('input', { type: 'search', placeholder: 'Commune ou nom' });
         var nRel = tous.filter(function (x) { return etatRelance(x) === 'relancer'; }).length;
-        var sStatut = el('select', null, [['Tous', 'Tous'], ['relancer', '⏰ À relancer (' + nRel + ')']].concat(STATUTS_P.map(function (t) { return [t, t]; })).map(function (t) { return el('option', { value: t[0], text: t[1] }); }));
+        var nProche = tous.filter(function (x) { return /📍/.test(x.Notes || '') && x.Statut === 'À contacter'; }).length;
+        var sStatut = el('select', null, [['Tous', 'Tous'], ['proche', '📍 Près d’Argenteuil, à contacter (' + nProche + ')'], ['relancer', '⏰ À relancer (' + nRel + ')']].concat(STATUTS_P.map(function (t) { return [t, t]; })).map(function (t) { return el('option', { value: t[0], text: t[1] }); }));
         var types = ['Tous'].concat(tous.map(function (x) { return x.Type; }).filter(function (t, i, a) { return t && a.indexOf(t) === i; }).sort());
         var sType = el('select', null, types.map(function (t) { return el('option', { value: t, text: t }); }));
         zone.appendChild(el('div', { class: 'champs-ligne' }, [champ('pr-q', 'Chercher', iCherche), champ('pr-s', 'Statut', sStatut), champ('pr-t', 'Type', sType)]));
@@ -482,7 +484,7 @@
         function afficher() {
           var q = normaliser(iCherche.value);
           var l = tous.filter(function (x) {
-            return (!q || normaliser(x.Commune + ' ' + x.Nom).indexOf(q) >= 0) && (sStatut.value === 'Tous' || x.Statut === sStatut.value || (sStatut.value === 'relancer' && etatRelance(x) === 'relancer')) && (sType.value === 'Tous' || x.Type === sType.value);
+            return (!q || normaliser(x.Commune + ' ' + x.Nom).indexOf(q) >= 0) && (sStatut.value === 'Tous' || x.Statut === sStatut.value || (sStatut.value === 'relancer' && etatRelance(x) === 'relancer') || (sStatut.value === 'proche' && /📍/.test(x.Notes || '') && x.Statut === 'À contacter')) && (sType.value === 'Tous' || x.Type === sType.value);
           });
           compte.textContent = l.length + ' structure' + (l.length > 1 ? 's' : '') + (l.length > 60 ? ' (60 premières affichées : affinez la recherche)' : '');
           ul.innerHTML = '';
@@ -492,6 +494,7 @@
             sel.addEventListener('change', function () { action({ action: 'v-prospect-maj', ligne: x.ligne, statut: sel.value }).then(function () { x.Statut = sel.value; toast('Statut enregistré : ' + sel.value + '.'); }); });
             ul.appendChild(el('li', { class: 'carte-atelier' }, [
               el('p', { class: 'quoi', text: x.Nom }), el('p', { class: 'petit', text: x.Type + ' – ' + x.Commune + (x.Adresse ? ' – ' + x.Adresse : '') + (x['Contacté le'] ? ' – contacté le ' + x['Contacté le'].slice(0, 10) : '') + (x['Relancé le'] ? ' – relancé le ' + x['Relancé le'].slice(0, 10) : '') }),
+              /📍/.test(x.Notes || '') ? el('p', { class: 'petit', text: (x.Notes.match(/📍[^|]*/) || [''])[0].trim() }) : null,
               er === 'relancer' ? el('p', { class: 'retour info', text: '⏰ Contacté il y a plus de 14 jours, sans réponse : une relance, une seule.' }) : null,
               er === 'sans-reponse' ? el('p', { class: 'retour info', text: 'Relancé il y a plus de 3 semaines : passez-le en « Sans réponse » (pas de troisième message).' }) : null,
               er === 'relancer' ? el('p', { class: 'choix' }, [
