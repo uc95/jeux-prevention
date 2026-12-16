@@ -1664,6 +1664,7 @@
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-theme-modules]'), function (n) {
       var ids = n.getAttribute('data-theme-modules').split(','), faits = ids.filter(function (id) { return p[id] && p[id].valide; }).length;
+      n.style.setProperty('--avance', Math.round(100 * faits / ids.length) + '%');   // barre de progression de la carte
       var badge = n.querySelector('.etat');
       if (badge) { badge.textContent = (faits === ids.length ? '✔ ' : '') + 'Jeux réussis : ' + faits + ' / ' + ids.length; badge.className = 'etat ' + (faits === ids.length ? 'valide' : ''); }
     });

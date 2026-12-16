@@ -3,13 +3,17 @@
    Gros caractères, fort contraste, gros boutons : pensé pour les seniors,
    et utilisable au clavier et avec un lecteur d’écran. */
 
+/* Police Atkinson Hyperlegible : dessinée pour les personnes malvoyantes (Braille Institute), licence libre OFL. */
+@font-face { font-family: 'Atkinson Hyperlegible'; src: url('fonts/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Atkinson Hyperlegible'; src: url('fonts/atkinson-hyperlegible-latin-700-normal.woff2') format('woff2'); font-weight: 600 900; font-display: swap; }
+
 :root {
   --orange: #F39200;
   --orange-fonce: #B45309;
-  --creme: #FFF8F0;
-  --blanc: #FFFDF9;
-  --carte: #FFEBD2;
-  --bord: #F2C99B;
+  --creme: #F3F5F8;      /* fond de page : gris très clair, les cartes blanches ressortent */
+  --blanc: #FFFFFF;
+  --carte: #E9EEF4;      /* aplats doux (pastilles, bulles) */
+  --bord: #C9D2DD;       /* bordures */
   --bleu-nuit: #1F2A44;
   --gris: #4A5568;
   --vert: #22703A;
@@ -27,7 +31,7 @@ html.grand { --taille: 27px; }
 html { background: var(--creme); }
 body {
   margin: 0;
-  font-family: "Nunito", Verdana, Arial, sans-serif;
+  font-family: "Atkinson Hyperlegible", Verdana, Arial, sans-serif;
   font-size: var(--taille);
   line-height: 1.45;
   color: var(--bleu-nuit);
@@ -806,3 +810,61 @@ ul.chiffres span { display: block; font-size: 0.95em; }
 .temoignage figcaption { font-weight: bold; }
 .form-agenda.alerte { border: 2px dashed #1F2A44; border-radius: 12px; padding: 12px 16px; margin: 1em 0; }
 .form-agenda.alerte h2 { margin-top: 0; }
+
+/* ==================================================================== Habillage (décembre 2026)
+   Une couleur par thème (--teinte, posée par outils/build.py) : on la retrouve sur la carte de l’accueil,
+   la page du thème et chaque jeu. Le reste reste sobre : fond gris clair, surfaces blanches, texte bleu nuit. */
+.bandeau { border-bottom: 6px solid var(--teinte, var(--bleu-nuit)); }
+h1 { font-size: 1.75em; font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-weight: 700; }
+
+/* Carnet des numéros à connaître (accueil) */
+.carnet-numeros { display: block; margin: 18px 0 8px; padding: 16px 20px 14px; border-radius: 18px; background: var(--bleu-nuit); color: #fff; text-decoration: none; }
+.carnet-numeros .carnet-titre { display: block; font-weight: 700; font-size: 0.95em; }
+.carnet-numeros .carnet-liste { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0 6px; }
+.carnet-numeros .carnet-liste span { display: flex; flex-direction: column; align-items: flex-start; font-size: 0.8em; border-left: 4px solid var(--orange); padding: 0 0 0 10px; }
+.carnet-numeros .carnet-liste b { font-size: 2.2em; line-height: 1; }
+.carnet-numeros .carnet-plus { font-size: 0.8em; text-decoration: underline; text-underline-offset: 3px; }
+.carnet-numeros:hover .carnet-plus { text-decoration-thickness: 3px; }
+@media (max-width: 560px) { .carnet-numeros .carnet-liste { grid-template-columns: repeat(2, 1fr); row-gap: 12px; } }
+
+/* Cartes des thèmes : bande de couleur, pastille, barre de progression */
+.carte-jeu.carte-theme {
+  align-items: flex-start; text-align: left; gap: 6px; padding: 18px 20px 16px;
+  border: 2px solid var(--bord); border-top: 10px solid var(--teinte); border-radius: 18px; box-shadow: none; transition: border-color .15s;
+}
+.carte-jeu.carte-theme:hover { border-color: var(--teinte); transform: none; }
+.carte-theme .emoji {
+  font-size: 2em; width: 1.9em; height: 1.9em; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%;
+  background: #EEF2F7; background: color-mix(in srgb, var(--teinte) 13%, #fff); margin-bottom: 4px;
+}
+.carte-theme strong { font-size: 1.12em; line-height: 1.25; }
+.carte-theme .etat { background: none; padding: 0; color: var(--teinte); margin-top: auto; padding-top: 6px; }
+.carte-theme .etat.valide { color: var(--vert); }
+.carte-theme::after { content: ""; display: block; width: 100%; height: 8px; border-radius: 999px; margin-top: 6px;
+  background: linear-gradient(to right, var(--teinte) var(--avance, 0%), var(--carte) var(--avance, 0%)); }
+.jeux-themes { gap: 16px; }
+
+/* Page d’un thème et jeux : la couleur du thème */
+body[style*="--teinte"] .carte-module { border-left: 10px solid var(--teinte); box-shadow: none; border-radius: 16px; border-width: 2px 2px 2px 10px; }
+body[style*="--teinte"] .carte-module:hover { border-color: var(--teinte); transform: none; }
+.barre > div { background: var(--teinte, var(--orange)); }
+.progression { color: var(--teinte, var(--orange-fonce)); }
+.question { border-width: 2px; border-radius: 20px; }
+.etoiles { border-width: 2px; }
+
+/* Liens rapides et encadrés : plus légers */
+.lien-rapide { border-width: 2px; }
+.lien-rapide:hover { border-color: var(--bleu-nuit); }
+.qdj { border-top: 10px solid var(--orange); }
+footer { background: var(--blanc); border-top: 2px solid var(--bord); }
+
+/* Modes d’affichage existants : on garde leurs réglages */
+html.projection .carte-theme::after, html.integre .carte-theme::after { display: none; }
+html.dys .carnet-numeros .carnet-liste b { font-size: 1.8em; }
+@media (max-width: 560px) {
+  .jeux-themes .carte-jeu.carte-theme { grid-template-areas: "e t" "e s" "b b" "p p"; padding: 12px 14px 12px; border-top-width: 8px; }
+  .jeux-themes .carte-theme .emoji { font-size: 1.6em; margin: 0; }
+  .jeux-themes .carte-theme .etat { padding-top: 4px; }
+  .jeux-themes .carte-theme::after { grid-area: p; margin-top: 2px; }
+}

@@ -226,6 +226,17 @@ PIED = '''<footer>
 </footer>'''
 
 PAGES = []
+# Une couleur par thème : on la retrouve sur la carte de l’accueil, la page du thème et chaque jeu (contraste AA sur blanc).
+TEINTES = {'arnaques': '#1F4FA8', 'chutes': '#1E7A3C', 'ia': '#6B3FB0', 'demarches': '#0F6E7A', 'achats': '#A8430F', 'messageries': '#A3166B',
+           'motsdepasse': '#5B6300', 'demarchage': '#8A5A00', 'gestes': '#374151', 'urgences': '#B3261E'}
+def teinte_de(jeu_id):
+    if jeu_id in TEINTES: return TEINTES[jeu_id]
+    for t in THEMES:
+        if any(m['id'] == jeu_id for m in t['modules']): return TEINTES.get(t['id'])
+    for d in DIAPOS.DECKS:
+        if jeu_id in (d['id'], 'diapo-' + d['id'], 'deroule-' + d['id'], 'sondage-' + d['id']): return TEINTES.get(d.get('theme') or d['id'])
+    return None
+
 def page(fichier, titre, h1, intro, corps, phrases, script='', jeu=False, lecture_page=None, jeu_id='accueil', extra_js=None, noindex=False):
     phrases = list(phrases) + [h1, intro] + (lecture_page or [])
     manifeste = {}
@@ -254,7 +265,7 @@ def page(fichier, titre, h1, intro, corps, phrases, script='', jeu=False, lectur
 <link rel="apple-touch-icon" href="img/icone-180.png">
 <link rel="stylesheet" href="style.min.css">
 </head>
-<body{" class=\"page-module\"" if jeu else ""}>
+<body{" class=\"page-module\"" if jeu else ""}{f' style="--teinte:{teinte_de(jeu_id)}"' if teinte_de(jeu_id) else ""}>
 {ENTETE}
 <main id="contenu" tabindex="-1">
 <div id="entete-page">
@@ -384,7 +395,7 @@ for t in THEMES:
 
 # ---------------- accueil
 cartes = ''.join(
-    f'<a class="carte-jeu" href="{t["id"]}.html" data-theme-modules="{",".join(m["id"] for m in t["modules"])}"><span class="emoji" aria-hidden="true">{t["emoji"]}</span>'
+    f'<a class="carte-jeu carte-theme" style="--teinte:{TEINTES.get(t["id"], "#1F2A44")}" href="{t["id"]}.html" data-theme-modules="{",".join(m["id"] for m in t["modules"])}"><span class="emoji" aria-hidden="true">{t["emoji"]}</span>'
     f'<strong>{esc(t["titre"])}</strong><span class="sous">{esc(t["sous"])}</span><span class="etat">Jeux réussis : 0</span></a>' for t in THEMES)
 astuce = "Astuce : le bouton Écouter lit la page à voix haute. Le bouton Réglages permet de ralentir la voix, d’avoir des textes faciles à lire ou une police adaptée à la dyslexie."
 LANGUES_LIENS = ' · '.join(f'<a href="{c}.html" lang="{c}" hreflang="{c}">{X["nom"]}</a>' for c, X in __import__('traductions').LANGUES.items())
@@ -400,7 +411,9 @@ GROUPES = [
 blocs = ''.join(f'<section class="groupe-liens" aria-labelledby="g{i}"><h2 id="g{i}"><span aria-hidden="true">{e} </span>{esc(t)}</h2><div class="liens-rapides">{"".join(l)}</div>{x}</section>'
                 for i, (e, t, l, x) in enumerate(GROUPES))
 corps = ('<div id="reprendre"></div>'
-         '<p class="raccourci-numeros"><a class="btn btn-numeros" href="numeros.html"><span aria-hidden="true">☎️ </span>Numéros utiles : 15, 17, 18, 112…</a></p>'
+         '<a class="carnet-numeros" href="numeros.html"><span class="carnet-titre"><span aria-hidden="true">☎️ </span>Les numéros à connaître</span>'
+         '<span class="carnet-liste"><span><b>15</b> SAMU</span><span><b>17</b> Police</span><span><b>18</b> Pompiers</span><span><b>112</b> Urgences</span></span>'
+         '<span class="carnet-plus">Tous les numéros utiles</span></a>'
          f'<h2 class="titre-themes">Choisissez un thème</h2><nav class="jeux jeux-themes" aria-label="Choisir un thème">{cartes}</nav>'
          '<section class="prochains" id="prochains-ateliers" hidden></section>'
          f'{blocs}<p class="intro astuce">{astuce}</p>')
@@ -869,7 +882,8 @@ for src, dst in [('app.js', 'app.min.js'), ('agenda.js', 'agenda.min.js'), ('vol
     open(os.path.join(R, dst), 'w').write(ENTETE_MIN + _min_js(open(os.path.join(R, src)).read()))
 open(os.path.join(R, 'style.min.css'), 'w').write(ENTETE_MIN + _min_css(open(os.path.join(R, 'style.css')).read()))
 
-coquille = PAGES + ['style.min.css', 'textes.js', 'app.min.js', 'agenda.min.js', 'trad.min.js', 'qdj.json', 'manifest.webmanifest', 'img/unis-cite.png', 'img/service-civique.png', 'img/icone-192.png', 'img/icone-512.png',
+coquille = PAGES + ['style.min.css', 'textes.js', 'app.min.js', 'agenda.min.js', 'trad.min.js', 'qdj.json', 'manifest.webmanifest',
+            'fonts/atkinson-hyperlegible-latin-400-normal.woff2', 'fonts/atkinson-hyperlegible-latin-700-normal.woff2', 'img/unis-cite.png', 'img/service-civique.png', 'img/icone-192.png', 'img/icone-512.png',
                     'fonts/opendyslexic-latin-400-normal.woff2', 'fonts/opendyslexic-latin-700-normal.woff2']
 h = hashlib.sha1()
 for f in sorted(coquille): h.update(open(os.path.join(R, f), 'rb').read())
