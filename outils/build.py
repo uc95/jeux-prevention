@@ -886,7 +886,7 @@ coquille = PAGES + ['style.min.css', 'textes.js', 'app.min.js', 'agenda.min.js',
             'fonts/atkinson-hyperlegible-latin-400-normal.woff2', 'fonts/atkinson-hyperlegible-latin-700-normal.woff2', 'img/unis-cite.png', 'img/service-civique.png', 'img/icone-192.png', 'img/icone-512.png',
                     'fonts/opendyslexic-latin-400-normal.woff2', 'fonts/opendyslexic-latin-700-normal.woff2']
 h = hashlib.sha1()
-for f in sorted(coquille): h.update(open(os.path.join(R, f), 'rb').read())
+for f in sorted(coquille + ['volontaires.min.js']): h.update   # volontaires.min.js : hors coquille, mais un changement doit vider l’ancien cache(open(os.path.join(R, f), 'rb').read())
 version = h.hexdigest()[:10]
 sw = f'''/* Service worker : le site marche aussi sans internet (pages déjà visitées et voix déjà écoutées).
    © 2026 Unis-Cité Val-d’Oise. Tous droits réservés. Reproduction interdite sans autorisation écrite. */
