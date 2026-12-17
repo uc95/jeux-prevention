@@ -557,7 +557,7 @@ form = (
  + '<div class="champ"><p class="label-like" id="d-creneaux-titre">Créneaux choisis dans l’agenda</p><div id="d-creneaux" class="creneaux-choisis" tabindex="-1" aria-labelledby="d-creneaux-titre" aria-live="polite"></div></div>'
  + _champ('d-dates', 'Ou vos dates et horaires possibles', '<textarea id="d-dates" rows="2" maxlength="300" aria-describedby="d-dates-aide"></textarea>', 'En semaine, entre 10 h et 17 h. Par exemple : les mercredis après-midi de février.')
  + _champ('d-participants', 'Nombre de participants (environ)', '<input id="d-participants" type="text" inputmode="numeric" maxlength="20">')
- + _champ('d-lieu', 'Adresse de l’atelier', '<input id="d-lieu" type="text" autocomplete="street-address" maxlength="200">')
+ + _champ('d-lieu', 'Adresse où aura lieu l’atelier (Val-d’Oise)', '<input id="d-lieu" type="text" autocomplete="off" maxlength="200" placeholder="Exemple : 12 rue des Lilas, 95120 Ermont">')
  + '<fieldset class="groupe-cases"><legend>Sur place, vous avez…</legend>' + cases_equip + '</fieldset>'
  + _champ('d-message', 'Un message pour nous (facultatif)', '<textarea id="d-message" rows="3" maxlength="1500"></textarea>')
  + '<p class="piege" aria-hidden="true"><label for="d-site">Ne pas remplir</label><input id="d-site" type="text" tabindex="-1" autocomplete="off"></p>'

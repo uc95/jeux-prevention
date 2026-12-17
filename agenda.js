@@ -297,6 +297,8 @@
       if (!themes.length) { var t0 = form.querySelector('input[name=theme]'); erreurs.push([t0, 'Choisissez au moins un atelier.']); }
       var cycle = form.querySelector('#d-cycle') && form.querySelector('#d-cycle').checked;
       if (!communeValide(v('d-commune'))) verifier('d-commune', false, v('d-commune') ? 'Nous intervenons seulement dans le Val-d’Oise (95) : choisissez votre commune dans la liste.' : 'Indiquez la commune.');
+      var cpLieu = (v('d-lieu').match(/\b(\d{5})\b/) || [])[1];
+      if (cpLieu && cpLieu.slice(0, 2) !== '95') verifier('d-lieu', false, 'Cette adresse est hors du Val-d’Oise (' + cpLieu + ') : indiquez l’adresse où aura lieu l’atelier, dans votre établissement. Votre navigateur a peut-être rempli une autre adresse tout seul.');
       if (!choisis.length && !v('d-dates')) verifier('d-dates', false, 'Choisissez un ou plusieurs créneaux dans l’agenda, ou proposez des dates.');
       else if (cycle && choisis.length && choisis.length < 3 && !v('d-dates')) verifier('d-dates', false, 'Pour un cycle de 3 ateliers, choisissez 3 créneaux, ou proposez d’autres dates.');
       verifier('d-accord', form.querySelector('#d-accord').checked, 'Cochez la case pour accepter que nous gardions vos coordonnées pour organiser l’atelier.');

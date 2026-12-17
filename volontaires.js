@@ -142,6 +142,8 @@
     function carteDemande(x, d) {
       var c = el('article', { class: 'question v-demande statut-' + x.Statut.toLowerCase().replace(/\s/g, '-') });
       c.appendChild(el('h3', { text: x.Structure + ' – ' + x.Commune }));
+      var cpLieu = (String(x.Lieu || '').match(/\b(\d{5})\b/) || [])[1];
+      if (cpLieu && cpLieu.slice(0, 2) !== '95') c.appendChild(el('p', { class: 'retour info', text: '⚠️ L’adresse indiquée est hors du Val-d’Oise (' + cpLieu + '), alors que la structure est à ' + x.Commune + '. Son navigateur l’a sans doute remplie tout seul : vérifiez l’adresse avec le contact et corrigez-la avant d’accepter.' }));
       var dl = el('dl', { class: 'v-infos' });
       [['Référence', x['Référence'] + ' (reçue le ' + x['Reçue le'] + ')'], ['Statut', x.Statut], ['Type', x.Type], ['Contact', x.Contact],
        ['E-mail', x['E-mail']], ['Téléphone', x['Téléphone']], ['Ateliers', x['Ateliers souhaités']], ['Créneau demandé', x['Créneau demandé']],
