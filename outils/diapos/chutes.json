@@ -62,13 +62,13 @@
     "personne de 65 ans et plus chute chaque année",
     "175 000",
     "hospitalisations liées à une chute en 2024",
-    "20 000",
-    "décès (au moins) liés à une chute en 2024",
-    "Et c’est en hausse : +20 % d’hospitalisations entre 2019 et 2024.",
+    "15 %",
+    "des chutes graves à la maison arrivent pendant la toilette",
+    "On tombe surtout en se lavant, en marchant ou en se levant.",
     "La bonne nouvelle : des gestes simples réduisent le risque.",
-    "Source : Santé publique France, personnes de 65 ans et plus, données 2024 (publiées en mars 2026)."
+    "Sources : Santé publique France, 65 ans et plus : hospitalisations 2024 ; enquête ChuPADom sur les chutes à domicile (2018)."
    ],
-   "notes": "La chute est la première cause de décès accidentel chez les plus de 65 ans. Ne pas faire peur : insister sur le fait qu’on peut agir, et que c’est le but de l’atelier. Le « +20 % » est le taux d’hospitalisation (corrigé de l’âge) entre 2019 et 2024.",
+   "notes": "Ne pas faire peur : on parle de « pourquoi on tombe », pas de la gravité. Les chutes arrivent surtout pendant des gestes ordinaires (la toilette, la marche, se lever), souvent quand on se presse. C’est justement là qu’on peut agir, et c’est le but de l’atelier. Si quelqu’un demande : oui, les chutes peuvent avoir des conséquences graves, c’est pour ça qu’on en parle, mais la plupart sont évitables.",
    "video": null
   },
   {
@@ -77,18 +77,18 @@
    "masquee": false,
    "textes": [
     "🤔 Pourquoi tombe-t-on ?",
-    "💪",
-    "Mon corps",
-    "Muscles moins forts\nÉquilibre plus fragile\nVue qui baisse\nPieds douloureux",
+    "🏃",
+    "Mes gestes",
+    "Se presser\nÊtre distrait\nMonter sur une chaise\nLes bras chargés",
     "💊",
-    "Ma santé",
-    "Certains médicaments\nVertiges en se levant\nFatigue\nNe pas assez boire",
+    "Ma forme du jour",
+    "Fatigue\nNe pas assez boire\nVertige en se levant\nCertains médicaments",
     "🏠",
     "Ce qui m’entoure",
     "Tapis, fils, objets au sol\nMauvais éclairage\nChaussures usées\nTrottoirs glissants",
-    "Souvent, ce sont plusieurs petites causes en même temps. On peut agir sur chacune !"
+    "Ça peut arriver à tout le monde, à tout âge. On peut agir sur chaque cause !"
    ],
-   "notes": "Faire deviner les causes avant d’afficher les cartes (elles apparaissent à l’arrivée de la diapo, on peut aussi juste les lire ensemble). Point important : se presser (le téléphone qui sonne, le bus qui arrive) est un déclencheur classique.",
+   "notes": "Faire deviner les causes avant de lire les cartes. Message clé : on ne tombe pas « parce qu’on est vieux ». Tout le monde peut tomber : on se presse (le téléphone qui sonne, le bus qui arrive), on est distrait, on monte sur une chaise, on a les bras chargés, on est fatigué. Souvent, plusieurs petites causes se cumulent, et on peut agir sur chacune. Si le groupe en parle : garder ses muscles et son équilibre en bougeant, et faire vérifier sa vue, aident aussi (on y revient plus loin).",
    "video": null
   },
   {
