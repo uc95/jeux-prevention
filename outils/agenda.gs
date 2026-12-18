@@ -610,6 +610,30 @@ function volontaire_(d) {
       viderCache_(); CacheService.getScriptCache().remove('chiffres_publics');
       return { ok: true, libere: libere };
     }
+    case 'v-theme': {   // changer l’atelier prévu sur une séance déjà acceptée (même date, même heure)
+      var e3 = cal.getEventById(texte_(d.id, 200));
+      if (!e3 || typeEvenement_(e3) !== 'atelier') return { ok: false, erreur: 'introuvable' };
+      if (!THEMES[d.theme]) return { ok: false, erreur: 'champs' };
+      if (e3.getStartTime() < new Date()) return { ok: false, erreur: 'passe' };
+      var ancien3 = e3.getTag('jp_titre') || '', titre3 = THEMES[d.theme];
+      var structure3 = (e3.getTitle().split('» – ')[1] || '');
+      e3.setTitle('Atelier « ' + titre3 + ' »' + (structure3 ? ' – ' + structure3 : ''));
+      e3.setDescription(String(e3.getDescription() || '').replace(/Thème : .*/, 'Thème : ' + titre3));
+      e3.setTag('jp_theme', d.theme); e3.setTag('jp_titre', titre3);
+      journal_('Atelier changé : ' + ancien3 + ' → ' + titre3, lisible_(e3.getStartTime()), par);
+      var ref3 = e3.getTag('jp_demande'), kit3 = false;
+      if (d.kit && ref3) {
+        var l3 = ligneDemande_(ref3);
+        if (l3) {
+          var seances3 = ateliersDeDemande_(l3).map(function (ev) {
+            return { id: ev.getId(), titre: ev.getTag('jp_titre') || ev.getTitle(), quand: plageLisible_(ev.getStartTime(), ev.getEndTime()), lieu: ev.getLocation(), deb: ev.getStartTime(), fin: ev.getEndTime() };
+          });
+          try { kit3 = envoyerKit_(l3, seances3); } catch (err3) { kit3 = false; }
+        }
+      }
+      viderCache_();
+      return { ok: true, kit: kit3 };
+    }
     case 'v-public': {
       var e2 = cal.getEventById(texte_(d.id, 200));
       if (!e2) return { ok: false, erreur: 'introuvable' };

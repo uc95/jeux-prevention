@@ -174,6 +174,31 @@
       return c;
     }
 
+    // Changer l’atelier prévu sur une séance (même date et même heure), par exemple pour remettre un cycle dans l’ordre voulu.
+    function changerTheme(x, bouton) {
+      var zone = bouton.closest('li');
+      if (zone.querySelector('.v-theme')) return;
+      var id = 'ct-' + x.id.replace(/[^\w]/g, '');
+      var sT = selectThemes(id, x.theme);
+      var cKit = el('input', { type: 'checkbox', id: id + '-kit' });
+      var f = el('form', { class: 'form-agenda v-theme', novalidate: true }, [
+        champ(id, 'Nouvel atelier pour cette séance', sT),
+        x.demande ? el('p', { class: 'case' }, [cKit, el('label', { for: cKit.id, text: 'Renvoyer la confirmation au partenaire, avec l’affiche à jour' })]) : null,
+        el('div', { class: 'choix' }, [el('button', { class: 'btn btn-principal', type: 'submit', text: 'Changer' }), el('button', { class: 'btn', type: 'button', text: 'Annuler', onclick: function () { f.remove(); } })])
+      ]);
+      f.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (sT.value === x.theme) { f.remove(); return; }
+        var dur = (new Date(x.fin) - new Date(x.debut)) / 60000;
+        if (DUREES[sT.value] && dur < DUREES[sT.value]) { toast('Cette séance est plus courte que l’atelier « ' + THEMES[sT.value] + ' » (environ ' + hLisible(DUREES[sT.value]) + ').'); return; }
+        var b = f.querySelector('button[type=submit]'); b.disabled = true; b.textContent = 'Enregistrement…';
+        action({ action: 'v-theme', id: x.id, theme: sT.value, kit: cKit.checked })
+          .then(function (r) { if (!r.ok) throw r; ouvrir('Atelier changé : « ' + THEMES[sT.value] + ' » le ' + plage(x) + '.' + (r.kit ? ' Nouvelle confirmation envoyée au partenaire.' : '')); })
+          .catch(function () { b.disabled = false; b.textContent = 'Changer'; toast('Le changement a échoué.'); });
+      });
+      zone.appendChild(f); focus(sT);
+    }
+
     function formAccepter(x, d) {
       var R = x['Référence'];
       var f = el('form', { class: 'form-agenda v-accepter', novalidate: true });
@@ -319,6 +344,7 @@
           el('p', { class: 'choix' }, [
             ajouterAgenda(x, x.titre, x.lieu),
             x.theme && x.theme !== 'autre' && x.theme !== 'numerique' ? el('a', { class: 'btn', href: 'deroule-' + x.theme + '.html', text: '🖨️ Déroulé' }) : null,
+            x.theme && THEMES[x.theme] ? el('button', { class: 'btn', type: 'button', text: '🔁 Changer d’atelier', onclick: function (e) { changerTheme(x, e.target); } }) : null,
             el('button', { class: 'btn', type: 'button', text: 'Annuler l’atelier', onclick: function () {
               if (!window.confirm('Annuler l’atelier du ' + plage(x) + ' ? Il sera supprimé de l’agenda et le créneau redeviendra libre. Pensez à prévenir le partenaire.')) return;
               action({ action: 'v-supprimer', id: x.id, annuler: true }).then(function (r) { ouvrir(r && r.libere ? 'Atelier annulé : le créneau est de nouveau libre.' : 'Atelier annulé.'); });
