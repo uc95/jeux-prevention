@@ -537,7 +537,7 @@
             var er = etatRelance(x);
             sel.addEventListener('change', function () { action({ action: 'v-prospect-maj', ligne: x.ligne, statut: sel.value }).then(function () { x.Statut = sel.value; toast('Statut enregistré : ' + sel.value + '.'); }); });
             ul.appendChild(el('li', { class: 'carte-atelier' }, [
-              el('p', { class: 'quoi', text: x.Nom }), el('p', { class: 'petit', text: x.Type + ' – ' + x.Commune + (x.Adresse ? ' – ' + x.Adresse : '') + (x['Contacté le'] ? ' – contacté le ' + x['Contacté le'].slice(0, 10) : '') + (x['Relancé le'] ? ' – relancé le ' + x['Relancé le'].slice(0, 10) : '') }),
+              el('p', { class: 'quoi', text: x.Nom }), el('p', { class: 'petit', text: (x['E-mail'] ? '✉️ ' + x['E-mail'] + ' – ' : '✉️ pas d’adresse e-mail – ') + x.Type + ' – ' + x.Commune + (x.Adresse ? ' – ' + x.Adresse : '') + (x['Contacté le'] ? ' – contacté le ' + x['Contacté le'].slice(0, 10) : '') + (x['Relancé le'] ? ' – relancé le ' + x['Relancé le'].slice(0, 10) : '') }),
               /📍/.test(x.Notes || '') ? el('p', { class: 'petit', text: (x.Notes.match(/📍[^|]*/) || [''])[0].trim() })
                 : x.km !== null ? el('p', { class: 'petit', text: 'Environ ' + String(x.km).replace('.', ',') + ' km du local (centre de la commune)' }) : null,
               er === 'relancer' ? el('p', { class: 'retour info', text: '⏰ Contacté il y a plus de 14 jours, sans réponse : une relance, une seule.' }) : null,
@@ -556,10 +556,36 @@
                   if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { toast('Message copié : collez-le dans votre messagerie.'); }); else window.prompt('Copiez le message :', t);
                 } }),
                 x['Téléphone'] ? el('a', { class: 'btn', href: 'tel:' + x['Téléphone'].replace(/[^\d+]/g, ''), text: '📞 ' + x['Téléphone'] }) : null,
-                x.Site ? el('a', { class: 'btn', href: x.Site, target: '_blank', rel: 'noopener', text: '🌐 Site' }) : null]),
+                x.Site ? el('a', { class: 'btn', href: x.Site, target: '_blank', rel: 'noopener', text: '🌐 Site' }) : null,
+                el('button', { class: 'btn', type: 'button', text: x['E-mail'] ? '✏️ Corriger l’e-mail' : '✏️ Ajouter un e-mail', onclick: function (e) { corrigerEmail(x, e.target.closest('li')); } })]),
               el('p', null, [sel])
             ]));
           });
+        }
+        // Mail revenu (« adresse introuvable ») ou adresse trouvée au téléphone : on corrige la fiche, et la structure repasse « À contacter ».
+        function corrigerEmail(x, li) {
+          if (li.querySelector('.v-email')) return;
+          var id = 'pe-' + x.ligne, ancien = x['E-mail'] || '';
+          var iE = el('input', { id: id, type: 'email', value: ancien, autocomplete: 'off', placeholder: 'adresse@mairie-exemple.fr' });
+          var cR = el('input', { type: 'checkbox', id: id + '-r', checked: !!ancien && x.Statut === 'Contacté' });
+          var f = el('form', { class: 'form-agenda v-email', novalidate: true }, [
+            champ(id, 'Nouvelle adresse e-mail', iE),
+            ancien ? el('p', { class: 'case' }, [cR, el('label', { for: cR.id, text: 'Le mail à ' + ancien + ' est revenu (adresse introuvable) : repasser la structure « À contacter »' })]) : null,
+            el('div', { class: 'choix' }, [el('button', { class: 'btn btn-principal', type: 'submit', text: 'Enregistrer' }), el('button', { class: 'btn', type: 'button', text: 'Annuler', onclick: function () { f.remove(); } })])
+          ]);
+          f.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var em = iE.value.trim();
+            if (em && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(em)) { toast('Cette adresse e-mail n’est pas valide.'); focus(iE); return; }
+            var revenu = ancien && cR.checked, d = { action: 'v-prospect-maj', ligne: x.ligne, statut: revenu ? 'À contacter' : x.Statut, email: em };
+            if (revenu) d.notes = ('Adresse ' + ancien + ' rejetée le ' + new Date().toLocaleDateString('fr-FR') + '. ' + (x.Notes || '')).slice(0, 500);
+            action(d).then(function (r) {
+              if (!r.ok) throw r;
+              x['E-mail'] = em; if (revenu) { x.Statut = 'À contacter'; x['Contacté le'] = ''; x.Notes = d.notes; }
+              toast('Adresse enregistrée' + (revenu ? ' : la structure est de nouveau « À contacter ».' : '.')); afficher();
+            }).catch(function () { toast('L’enregistrement a échoué.'); });
+          });
+          li.appendChild(f); focus(iE);
         }
         iCherche.addEventListener('input', afficher); sStatut.addEventListener('change', afficher); sType.addEventListener('change', afficher); sTri.addEventListener('change', afficher);
         afficher();

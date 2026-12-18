@@ -714,6 +714,12 @@ function volontaire_(d) {
       if (st2 === 'Contacté' && !fm.getRange(lm, 9).getValue()) fm.getRange(lm, 9).setValue(new Date());
       if (d.relance) fm.getRange(lm, 11).setValue(new Date());
       if (d.notes !== undefined) fm.getRange(lm, 10).setValue(cellule_(texteLong_(d.notes, 500)));
+      if (d.email !== undefined) {   // corriger une adresse (par exemple après un mail revenu « adresse introuvable »)
+        var em = texte_(d.email, 120);
+        if (em && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(em)) return { ok: false, erreur: 'email' };
+        fm.getRange(lm, 4).setValue(em);
+        if (d.statut === 'À contacter') fm.getRange(lm, 9).setValue('');
+      }
       return { ok: true };
     }
     case 'v-atelier': return accepter_(d, par);
