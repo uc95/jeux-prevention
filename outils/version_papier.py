@@ -182,8 +182,8 @@ def construire(d):
     L = DIAPOS.charger(d, MODS)
     pages = [mode_emploi(d, 0), feuille_comptage(d['id'])]
     for x in L:
-        if x['type'] == 'image':
-            pages.append(f'<section class="page img"><img src="{image(x["src"])}" alt=""></section>')
+        if x['type'] in ('image', 'film'):   # la vidéo devient sur papier la diapo qu’elle remplace
+            pages.append(f'<section class="page img"><img src="{image(x["src"] if x["type"] == "image" else x["papier"])}" alt=""></section>')
         elif x['type'] == 'exercice':
             mid = x['module']
             if mid.startswith('sondage-'):

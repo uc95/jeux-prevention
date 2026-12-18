@@ -1273,6 +1273,7 @@
     // Ce que montre une diapo. apercu = petite vignette (mode présentateur) : rien d'interactif.
     function contenu(d, apercu) {
       if (d.type === 'image') return el('img', { src: d.src, alt: '', width: '1600', height: '900', class: 'diapo-img', draggable: 'false' });
+      if (d.type === 'film') return apercu ? el('img', { src: d.poster, alt: '', width: '1024', height: '576', class: 'diapo-img', draggable: 'false' }) : zoneFilm(d);
       if (d.type === 'video') {
         var zone = carte('carte-video', [deco('p', { class: 'diapo-emoji', text: '🎬' }), el('h2', { text: d.titre }), apercu ? null : el('p', { text: d.texte })]);
         if (!apercu && d.youtube) {
@@ -1289,6 +1290,33 @@
       }
       return carte('carte-exercice', enfants);
     }
+    // Vidéo du site (fichier .mp4 sans son) : chargée en entier puis lue sur place, pour marcher aussi hors ligne.
+    // Elle s'arrête toute seule sur la question (d.pause, en secondes) : le groupe cherche, puis « Voir les réponses ».
+    function zoneFilm(d) {
+      var v = el('video', { class: 'diapo-film', poster: d.poster, preload: 'none', controls: true, 'aria-label': d.titre });
+      v.muted = true; v.playsInline = true; v.setAttribute('playsinline', '');
+      var b = el('button', { class: 'btn btn-principal btn-grand film-bouton', type: 'button', text: T.lancerVideo });
+      var zone = el('div', { class: 'diapo-film-zone' }, [v, b]), pret = null, arrete = false;
+      function charger() {
+        if (!pret) pret = fetch(d.src).then(function (r) { if (!r.ok) throw r; return r.blob(); }).then(function (bl) { v.src = URL.createObjectURL(bl); });
+        return pret;
+      }
+      function lire() {
+        b.hidden = true;
+        if (v.ended) { v.currentTime = 0; arrete = false; }
+        charger().then(function () { return v.play(); }).catch(function () { pret = null; b.textContent = T.videoErreur; b.hidden = false; });
+      }
+      v.addEventListener('timeupdate', function () {
+        if (d.pause && !arrete && v.currentTime >= d.pause) { arrete = true; v.pause(); b.textContent = T.voirReponses; b.hidden = false; }
+      });
+      v.addEventListener('play', function () { b.hidden = true; });
+      v.addEventListener('ended', function () { b.textContent = T.revoirVideo; b.hidden = false; });
+      b.addEventListener('click', function () { lire(); envoyer({ jp: 'film', lancer: true }); });
+      // Touche « suivante » : lance ou relance la vidéo si elle est arrêtée ; sinon (en cours ou finie), on passe à la suite.
+      scene.filmSuivant = function () { if (v.paused && !v.ended) { lire(); return true; } return false; };
+      scene.filmLancer = function () { if (v.paused) lire(); };
+      return zone;
+    }
     function lancerVideo(d) {
       var f = el('iframe', { class: 'diapo-video', src: 'https://www.youtube-nocookie.com/embed/' + d.youtube + '?autoplay=1&rel=0&cc_load_policy=1&cc_lang_pref=fr&hl=fr',
         title: d.titre, allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen', allowfullscreen: true });
@@ -1301,7 +1329,7 @@
     }
 
     function rendre(d, k) {
-      scene.innerHTML = '';
+      scene.innerHTML = ''; scene.filmSuivant = scene.filmLancer = null;
       scene.className = 'diapo-scene type-' + d.type;
       scene.setAttribute('aria-label', nomDiapo(k) + ' : ' + d.titre);
       scene.appendChild(contenu(d, false));
@@ -1340,7 +1368,7 @@
     // ---------------- Sommaire, texte, notes
     var ol = el('ol');
     L.forEach(function (d, k) {
-      ol.appendChild(el('li', null, [el('button', { type: 'button', class: 'lien-sommaire', text: (d.type === 'exercice' ? '🎮 ' : d.type === 'video' ? '🎬 ' : '') + d.titre, onclick: function () {
+      ol.appendChild(el('li', null, [el('button', { type: 'button', class: 'lien-sommaire', text: (d.type === 'exercice' ? '🎮 ' : d.type === 'video' || d.type === 'film' ? '🎬 ' : '') + d.titre, onclick: function () {
         basculerSommaire(false); aller(k, { focus: true });
       } })]));
     });
@@ -1405,6 +1433,10 @@
       if (f && f.contentWindow) f.contentWindow.postMessage({ jp: 'touche-suivant' }, location.origin);
     }
     function suivantTelecommande() {
+      if (L[i].type === 'film') {
+        if (presentateur) { envoyer({ jp: 'film' }); return; }
+        if (scene.filmSuivant && scene.filmSuivant()) { envoyer({ jp: 'film', lancer: true }); return; }
+      }
       var d = L[i], media = d.type === 'exercice' || (d.type === 'video' && d.youtube);
       if (media && presentateur) {
         if (!distant.lance) { distant.lance = true; envoyer({ jp: d.type === 'exercice' ? 'exercice' : 'video' }); return; }
@@ -1457,6 +1489,7 @@
       else if (m.jp === 'exercice' && presentateur) distant.lance = true;
       else if (m.jp === 'video' && !presentateur && L[i].type === 'video' && L[i].youtube && !exerciceOuvert()) lancerVideo(L[i]);
       else if (m.jp === 'video' && presentateur) distant.lance = true;
+      else if (m.jp === 'film' && !presentateur && L[i].type === 'film') { if (m.lancer) { if (scene.filmLancer) scene.filmLancer(); } else if (!(scene.filmSuivant && scene.filmSuivant())) aller(i + 1); }
       else if (m.jp === 'touche-suivant' && !presentateur) { if (L[i].type === 'exercice' && !scene.classList.contains('ouvert')) lancerExercice(L[i]); else pousserExercice(); }
       else if (m.jp === 'noir') basculerNoir(!!m.v, true);
       else if (m.jp === 'ou-en-est-on' && !PUBLIC) envoyer({ jp: 'aller', i: i });
@@ -1502,6 +1535,7 @@
       var d = L[i];
       var cur = pres.querySelector('.pres-courante'); cur.innerHTML = '';
       cur.appendChild(contenu(d, true));
+      if (d.type === 'film') cur.appendChild(el('div', { class: 'pres-action' }, [el('button', { type: 'button', class: 'btn btn-principal', text: T.lancerVideoProjetee, onclick: function () { envoyer({ jp: 'film', lancer: true }); } })]));
       if (d.type === 'exercice' || (d.type === 'video' && d.youtube)) {
         cur.appendChild(el('div', { class: 'pres-action' }, [
           el('button', { type: 'button', class: 'btn btn-principal', text: d.type === 'exercice' ? T.lancerExerciceProjete : T.lancerVideoProjetee,

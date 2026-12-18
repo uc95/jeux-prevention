@@ -55,7 +55,7 @@
   {
    "n": 4,
    "id": "p4",
-   "masquee": false,
+   "masquee": true,
    "textes": [
     "📊 Les chutes en chiffres",
     "1 sur 5",

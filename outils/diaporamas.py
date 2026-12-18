@@ -77,9 +77,12 @@ DECKS = [
   }},
  {"id": "chutes", "theme": "chutes", "emoji": "🚶", "titre": "Prévention des chutes : restons debout !",
   "sous": "Les bons réflexes à la maison, dehors… et si on tombe.",
-  # p6 (« Combien de dangers voyez-vous ? ») est remplacée par le jeu du salon, qui montre le même salon.
-  "masquer": ["p6"],
-  "exercices": {"p5": [{"module": "chutes-salon", "notes": "MISE EN SITUATION : LE SALON DE MME MARTIN (4 min) • « Voici le salon de Mme Martin. Combien de dangers voyez-vous ? » • Laisser le groupe chercher 1 à 2 minutes : chacun montre du doigt ce qu’il voit, puis on touche les dangers un par un sur l’écran. • Il y a 6 dangers : le tapis au coin relevé, le fil électrique au sol, le carton qui traîne, le tabouret pour attraper l’étagère, le chat dans les pieds, la lampe éteinte (on traverse dans la pénombre). • Si le groupe bloque, toucher « Un indice ». • La diapo suivante reprend les 6 dangers : demander « Et chez vous, il y a ça ? »."}],
+  # p6 (« Combien de dangers voyez-vous ? ») est remplacée par la vidéo du salon (le jeu du salon reste dans les exercices du site).
+  "films": {"p6": {"src": "videos/chutes-salon.mp4", "poster": "videos/chutes-salon.webp", "pause": 13.6,
+                   "titre": "Le salon de Mme Martin",
+                   "texte": "Une petite vidéo sans son. Elle s’arrête sur la question « Combien de dangers voyez-vous ? » : cherchez ensemble, puis regardez les réponses.",
+                   "notes": "MISE EN SITUATION : LE SALON DE MME MARTIN (4 min) • Lancer la vidéo (sans son). Elle s’arrête toute seule sur « Combien de dangers voyez-vous ? ». • Laisser le groupe chercher 1 à 2 minutes : chacun montre du doigt ce qu’il voit. • Toucher « Voir les réponses » (ou la touche suivante) : les 6 dangers s’affichent un par un, avec le bon réflexe. • Les 6 dangers : le tapis qui glisse, le fil électrique au sol, les objets qui traînent, le tabouret pour attraper en hauteur, le chat dans les pieds, la lampe éteinte. • La diapo suivante reprend les 6 dangers : demander « Et chez vous, il y a ça ? »."}},
+  "exercices": {
                 # la diapo vrai/faux reprend déjà le lever, les médicaments, le sport et la vue : on prend les autres
                 "p12": [{"module": "chutes-vf", "q": [3, 4, 5]}],
                 # après la téléassistance et les aides : on vérifie de mémoire, et non juste après la diapo des 5 étapes
@@ -212,7 +215,12 @@ def charger(deck, modules_par_id):
         if d['id'] in masquer:
             for e in ex: out.append(_exercice(e, modules_par_id))
             continue
-        if d['video']:
+        if d['id'] in deck.get('films', {}):
+            v = deck['films'][d['id']]
+            item = {"type": "film", "src": v['src'], "poster": v['poster'], "pause": v.get('pause'), "titre": v['titre'], "texte": v['texte'],
+                    "notes": v['notes'].replace(' • ', '\n• '), "papier": f"diapos/{deck['id']}/{d['n']:02d}.webp", "parties": [v['titre'], v['texte']]}
+            item['minutes'] = minutes_diapo(deck, {"notes": v['notes']})
+        elif d['video']:
             v = deck['videos'][d['video']['id']]
             item = {"type": "video", "titre": v['titre'], "texte": v['texte'], "notes": d['notes']}
             if d['video']['source'] == 'YOUTUBE': item['youtube'] = d['video']['id']

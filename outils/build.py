@@ -643,7 +643,7 @@ for d in DIAPOS.DECKS:
     # Tout ce qu'il faut pour projeter ce diaporama sans internet (bouton « Préparer l'atelier hors connexion »)
     pages_ex = sorted({f"m-{x['module']}.html" for x in L if x['type'] == 'exercice'})
     audio_ex = sorted({'audio/' + f for x in pages_ex for f in tous[x[:-5]].values()})
-    hors_ligne = [f"diapo-{d['id']}.html", f"deroule-{d['id']}.html"] + pages_ex + [x['src'] for x in L if x['type'] == 'image'] + audio_ex
+    hors_ligne = [f"diapo-{d['id']}.html", f"deroule-{d['id']}.html"] + pages_ex + [x['src'] for x in L if x['type'] == 'image'] + [y for x in L if x['type'] == 'film' for y in (x['src'], x['poster'])] + audio_ex
     tous['diapo-' + d['id']] = page(f"diapo-{d['id']}.html", 'Diaporama : ' + d['titre'], h1, intro, VISIONNEUSE, phrases,
         lecture_page=[h1, intro], jeu_id='diapo-' + d['id'], extra_js={"DIAPO": {"id": d['id'], "diapos": L, "deroule": f"deroule-{d['id']}.html", "horsLigne": f"hors-ligne-{d['id']}.json"}})
     open(os.path.join(R, f"hors-ligne-{d['id']}.json"), 'w').write(J(hors_ligne))
@@ -665,8 +665,8 @@ for d in DIAPOS.DECKS:
     lignes, cumul = [], 0
     for k, x in enumerate(L):
         mn = x.get('minutes', 2)
-        icone = {'exercice': '🎮', 'video': '🎬'}.get(x['type'], '')
-        vignette = f'<img src="{miniature(x["src"])}" alt="" width="160" height="90" loading="lazy">' if x['type'] == 'image' else ''
+        icone = {'exercice': '🎮', 'video': '🎬', 'film': '🎬'}.get(x['type'], '')
+        vignette = f'<img src="{miniature(x["src"] if x["type"] == "image" else x["papier"])}" alt="" width="160" height="90" loading="lazy">' if x['type'] in ('image', 'film') else ''
         lignes.append(f'<tr class="type-{x["type"]}"><td class="deroule-heure" data-debut="{cumul}">{int(cumul) // 60}:{int(cumul) % 60:02d}</td>'
                       f'<td>{mn_txt(mn)}</td><td class="deroule-diapo"><span class="deroule-num">{k + 1}</span>{vignette}<strong>{esc(icone + " " if icone else "")}{esc(x["titre"])}</strong></td>'
                       f'<td class="deroule-notes">{esc(x.get("notes") or "")}</td></tr>')
